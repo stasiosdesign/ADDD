@@ -138,16 +138,13 @@ const gridRatio = firstGrid ? +lineGridRatio(firstGrid).toFixed(5) : undefined;
         <div class="mega-nav__bar-end">
           <!-- Below 992px the bar carries Contact itself, beside the menu. -->
           <a href={contactHref} {...linkTarget(contactHref)} class="mega-nav__bar-end-cta" data-page-field="nav.contact.label">{t("nav.contact.label")}</a>
-          <!-- The menu's mark: four of the logo's triangles round a square,
-               each pointing on to the next — right, down, left, up — and
-               turned to point at the middle while the menu is open
-               (animateBurger, site.js). -->
-          <button type="button" data-burger-toggle aria-label="Menu" aria-expanded="false" aria-controls="mega-nav-menu" class="mega-nav__burger">
-            {[0, 90, 270, 180].map((turn) => (
-              <svg data-burger-mark={turn} style={`transform:rotate(${turn}deg)`} class="mega-nav__burger-mark" viewBox="0 0 10 10" aria-hidden="true">
-                <polygon points="1.5,1 9,5 1.5,9" fill="currentColor" />
-              </svg>
-            ))}
+          <!-- The menu button (2026-11-29, at the user's word, in place of
+               the four turning triangles): three lines, the top and foot
+               meeting in the middle and turning into a cross while the
+               menu is open, drawn by nav.css from aria-expanded, so the
+               mark and the button's state can never disagree. -->
+          <button type="button" data-burger-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mega-nav-menu" class="mega-nav__burger">
+            <span class="mega-nav__burger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
           </button>
         </div>
         <div data-mobile-back class="mega-nav__back">

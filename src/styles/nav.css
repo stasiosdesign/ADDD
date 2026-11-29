@@ -321,14 +321,15 @@
   white-space: nowrap;
 }
 
-/* The menu button: four of the logo's triangles on a 2 × 2 grid, each
-   pointing on to the next round the square (Nav.astro). */
+/* The menu button (Nav.astro; 2026-11-29): three lines, which become a
+   cross while the menu is open. Opening, the top and foot lines first
+   close on the middle as it fades, then turn; closing, they turn back
+   first, then part. Transitions rather than a timeline, so a tap in the
+   middle of one reverses it from wherever it is. Read from
+   aria-expanded, which nav.js keeps with the menu's state. */
 .mega-nav__burger {
   display: grid;
-  grid-template-columns: repeat(2, .5em);
-  grid-template-rows: repeat(2, .5em);
-  gap: .3em;
-  place-content: center;
+  place-items: center;
   width: 2.5em;
   height: 2.5em;
   padding: 0;
@@ -337,8 +338,43 @@
   background-color: var(--nav-burger-bg);
   color: var(--nav-fg);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
-.mega-nav__burger-mark { display: block; width: .5em; height: .5em; }
+.mega-nav__burger-lines {
+  position: relative;
+  display: block;
+  width: 1.125em;
+  height: .75em;
+}
+.mega-nav__burger-lines > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    top .2s cubic-bezier(.4, 0, .2, 1) .16s,
+    transform .2s cubic-bezier(.4, 0, .2, 1),
+    opacity .15s linear .1s;
+}
+.mega-nav__burger-lines > span:nth-child(1) { top: 0; }
+.mega-nav__burger-lines > span:nth-child(2) { top: calc(50% - 1px); }
+.mega-nav__burger-lines > span:nth-child(3) { top: calc(100% - 2px); }
+.mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span {
+  transition:
+    top .2s cubic-bezier(.4, 0, .2, 1),
+    transform .28s cubic-bezier(.3, 1.35, .5, 1) .16s,
+    opacity .1s linear;
+}
+.mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span:nth-child(1) { top: calc(50% - 1px); transform: rotate(45deg); }
+.mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span:nth-child(2) { opacity: 0; transform: scaleX(.3); }
+.mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span:nth-child(3) { top: calc(50% - 1px); transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) {
+  .mega-nav__burger-lines > span,
+  .mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span { transition-duration: .01s; transition-delay: 0s; }
+}
 
 /* Stands in for the logo block while a drawer panel is open, inset by
    the bar's gutter. */
@@ -1078,7 +1114,6 @@ a.resource-tile::after {
   }
   .mega-nav__bar-link.is--dropdown { justify-content: space-between; align-items: center; }
   .mega-nav__bar-link.is--back::after { content: none; }
-  .mega-nav { --nav-text-size: 1.25em; }
   .mega-nav__bar-link-icon { width: 1.25em; }
   /* in the drawer a toggle slides its panel over from the right, so it
      points on, not down */
@@ -1190,9 +1225,28 @@ a.resource-tile::after {
   .service-card__title { font-size: 1.5rem; }
   .service-card { row-gap: .5rem; }
   .service-card { --sc-card-bg: var(--nav-bg); --sc-bleed: 0 1px 0 var(--sc-card-bg); }
+
+  /* The drawer, refined (2026-11-29, the responsive pass, at the user's
+     word): the links a size up, each row a comfortable 56px or more, on
+     the logo's left edge (the bar's inset and the logo block's padding);
+     the foot clear of a phone's home indicator. While the menu is open
+     the bar's own Contact steps aside, so the close button stands alone
+     at the bar's end and the drawer's foot is the one Contact. */
+  .mega-nav { --nav-text-size: 1.75em; }
+  .mega-nav__bar-inner { padding: 1.5em 1.75em max(1.25em, env(safe-area-inset-bottom)); }
+  .mega-nav__bar-link { padding: .5em 0; min-height: 3.5rem; letter-spacing: calc(var(--primary-tracking) - .02em); }
+  .mega-nav__feature { margin-bottom: .75em; padding: .75em 1em; }
+  .mega-nav__bar-list.is--actions { padding-top: 1.5em; }
+  .mega-nav__bar-end-cta { transition: opacity .2s ease, visibility 0s linear .2s; }
+  .mega-nav[data-menu-open="true"] .mega-nav__bar-end-cta {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .mega-nav[data-menu-open="false"] .mega-nav__bar-end-cta { transition: opacity .25s ease .15s, visibility 0s; }
 }
 
 @media screen and (max-width: 479px) {
-  .mega-nav { --nav-text-size: 1.0625em; }
+  .mega-nav { --nav-text-size: 1.5625em; }
   .mega-nav__bar-link-icon { width: 1.125em; }
 }
