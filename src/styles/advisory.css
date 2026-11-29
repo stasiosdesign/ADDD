@@ -170,7 +170,11 @@
   .adv-bento { --bento-pad: 1.5rem; grid-template-columns: minmax(0, 1fr); }
   .adv-bento__cell { min-height: 0; }
   .adv-chips, .adv-between, .adv-path, .adv-members { padding-top: 2rem; }
-  /* the two lines a little tighter, so they fit the panel's width */
+}
+/* the two lines a little tighter, so they fit the panel's width: on a
+   phone, and (2026-11-29) on a tablet and a narrower desktop too, where
+   the third card's line ran out past its panel */
+@media screen and (max-width: 1199px) {
   .adv-between__row, .adv-path { gap: 0.5rem; }
   .adv-between__end, .adv-path__end { font-size: max(11px, 0.6875rem); letter-spacing: 0; }
   .adv-between__line, .adv-path__line { min-width: 0.5rem; }

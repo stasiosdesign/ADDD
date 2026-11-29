@@ -798,6 +798,15 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 }
 .hero--centred .hero__tagline { margin: 0 0 2rem; color: rgba(255, 255, 255, 0.72); }
 .hero--centred .hero__heading { margin: 0; max-width: 13em; text-wrap: balance; }
+/* (2026-11-29) stacked, the centred hero's headline at the service heroes'
+   size; on a phone its column the page's width rather than eight
+   twelfths of it (215px at 375) */
+@media screen and (max-width: 991px) {
+  .hero--centred .hero__heading { font-size: var(--t-h1); }
+}
+@media screen and (max-width: 767px) {
+  .hero__centre { max-width: none; }
+}
 .hero--centred .hero__lede { margin: 2rem 0 0; max-width: 30em; color: rgba(255, 255, 255, 0.8); text-wrap: pretty; }
 .hero--centred .actions { justify-content: center; margin-top: 2.5rem; }
 .hero--centred .hero__arrow {
@@ -1133,6 +1142,11 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 }
 @media screen and (max-width: 991px) {
   .logo-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* from a phone on its side to a tablet, five across as on desktop: two
+   columns made a wall five rows tall, mostly empty band (2026-11-29) */
+@media screen and (min-width: 600px) and (max-width: 991px) {
+  .logo-wall { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 /* Logo Wall Cycle (logo-wall-cycle.js): every card shows, and two at a
    time trade logos. The logo's box fills the card, so the outgoing and
@@ -2055,6 +2069,11 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 }
 /* only the one showing, until the script takes them over */
 .testimonial-slider__quote:not(.is--active) { visibility: hidden; }
+/* on a phone a long quote at its desktop leading ran to a dense block:
+   a step smaller, and more open (2026-11-29) */
+@media screen and (max-width: 767px) {
+  .testimonial-slider__quote { font-size: 1.375rem; line-height: 1.2; }
+}
 
 /* All on the quote's left edge: the count over it, small, in the label
    face (.tagline--sm), a short step above; who said it under it, a
@@ -3353,6 +3372,10 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   .newsletter-audience { row-gap: 0; }
   :root .legal__toc-link { padding-block: 0.8125rem; }
   :root .sd__view { height: 44px; }
+  /* every text field at 16px or more: below it iOS zooms the page in when
+     a field is focused (at 375 the body size is 15.4px) */
+  :root :is(input:not([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="hidden"]), select, textarea) { font-size: max(16px, var(--t-rg)); }
+  :root .checkbox { min-height: 2.75rem; }
 }
 
 /* ============================================================
@@ -3416,12 +3439,12 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
      The markup keeps the desktop's two columns, the lede's first; here
      they give up their boxes and their parts take their places. The
      headline the largest words on the page, as on desktop. */
-  .hero:not(.hero--split) .hero__col { display: contents; }
-  .hero:not(.hero--split) .hero__grid { gap: 0; }
-  .hero:not(.hero--split) .hero__col--lede .tagline { order: 1; margin: 0 0 1rem; }
-  .hero:not(.hero--split) .hero__heading { order: 2; font-size: 3.5rem; max-width: 11em; }
-  .hero:not(.hero--split) .hero__col--lede .text-md { order: 3; margin-top: 1.5rem; max-width: 34em; }
-  .hero:not(.hero--split) .hero__cta-row { order: 4; width: 100%; }
+  .hero:not(.hero--split, .hero--centred) .hero__col { display: contents; }
+  .hero:not(.hero--split, .hero--centred) .hero__grid { gap: 0; }
+  .hero:not(.hero--split, .hero--centred) .hero__col--lede .tagline { order: 1; margin: 0 0 1rem; }
+  .hero:not(.hero--split, .hero--centred) .hero__heading { order: 2; font-size: 3.5rem; max-width: 11em; }
+  .hero:not(.hero--split, .hero--centred) .hero__col--lede .text-md { order: 3; margin-top: 1.5rem; max-width: 34em; }
+  .hero:not(.hero--split, .hero--centred) .hero__cta-row { order: 4; width: 100%; }
 
   /* A row of buttons that no longer fits the column wraps onto the next
      line rather than squeezing its buttons narrower than their labels. */
@@ -3469,7 +3492,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 @media (max-width: 767px) {
   :root { --t-h1: 2.375rem; --t-h2: 2rem; --t-h3: 1.75rem; --t-h4: 1.5rem; --page-pad: 1.25rem; }
   .hero__heading { font-size: 2.14rem; }
-  .hero:not(.hero--split) .hero__heading { font-size: 2.625rem; }
+  .hero:not(.hero--split, .hero--centred) .hero__heading { font-size: 2.625rem; }
   .cta__heading { font-size: 2.5rem; }
   /* the marks' names too small to read on a phone: the marks alone */
   /* Held to a share of the height, as on tablet, for a phone on its side. */

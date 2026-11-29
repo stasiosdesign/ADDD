@@ -107,6 +107,11 @@
   margin-bottom: 4rem;
 }
 .ws-expect__head .tagline { margin: 0 0 0.875rem; }
+/* on a phone the heading and its lede one under the other, not two
+   narrow columns (2026-11-29) */
+@media screen and (max-width: 767px) {
+  .ws-expect__head { flex-direction: column; align-items: flex-start; gap: 1rem; margin-bottom: 2.5rem; }
+}
 .ws-expect__lede {
   max-width: 24rem;
   margin: 0;

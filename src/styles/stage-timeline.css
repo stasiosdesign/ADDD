@@ -133,7 +133,10 @@
 .stage-timeline__key li { font-family: var(--font-mono); font-size: max(11px, 0.6875rem); letter-spacing: var(--label-tracking); color: var(--tl-soft); }
 
 /* Below 992px: every box takes the row's width */
-@media screen and (max-width: 991px) {
+/* (2026-11-29, the responsive pass: to 1199px) between 992 and 1200 a
+   week was about 110px wide, too narrow for its words, and the last
+   stage's ran out past the box */
+@media screen and (max-width: 1199px) {
   .stage-timeline { --tl-num: 3rem; }
   .stage-timeline__box { grid-column: 2 / -1 !important; }
 }
