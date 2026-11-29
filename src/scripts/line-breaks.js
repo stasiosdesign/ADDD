@@ -84,7 +84,12 @@ function keepHyphenatedWhole(el) {
 }
 
 export function initLineBreaks(container) {
-  container.querySelectorAll(HEADINGS).forEach(keepHyphenatedWhole);
+  // below 992px only, where it is used: desktop's text stays exactly as
+  // written, untouched by an added span
+  const narrow = window.matchMedia("(max-width: 991px)");
+  const wrapHyphens = () => narrow.matches && container.querySelectorAll(HEADINGS).forEach(keepHyphenatedWhole);
+  wrapHyphens();
+  narrow.addEventListener("change", wrapHyphens);
   const lineEls = (el) => el.querySelectorAll(":scope > [data-line]");
   // a break the copy holds: a newline between words in one run of text,
   // not the markup's own indentation between two elements
@@ -96,7 +101,10 @@ export function initLineBreaks(container) {
   const headings = [...container.querySelectorAll(HEADINGS)].filter((el) =>
     (lineEls(el).length > 1 || writtenBreak(el)) && !el.querySelector(HEADINGS)
   );
-  if (!headings.length) return;
+  if (!headings.length) {
+    registerPageCleanup(() => narrow.removeEventListener("change", wrapHyphens));
+    return;
+  }
 
   const decide = (el) => {
     el.dataset.breaks = "kept";
@@ -134,6 +142,7 @@ export function initLineBreaks(container) {
   headings.forEach((el) => observer.observe(el));
 
   registerPageCleanup(() => {
+    narrow.removeEventListener("change", wrapHyphens);
     observer.disconnect();
     cancelAnimationFrame(frame);
     headings.forEach((el) => delete el.dataset.breaks);
