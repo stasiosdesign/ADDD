@@ -85,7 +85,7 @@ const year = new Date().getFullYear();
                   <p class="lanyard__top"><span data-page-field="pass.label">{t("pass.label")}</span><span>{year}</span></p>
                   <!-- Allister's portrait, in place of the ADDD mark (2026-11-16) -->
                   <span class="lanyard__lockup">
-                    <span class="lanyard__portrait"><img src={portrait.src} width="560" height="700" alt="" decoding="async" draggable="false" data-page-field="pass.portrait" data-page-width="800"></span>
+                    <span class="lanyard__portrait"><img src={portrait.src} width="560" height="700" alt="" fetchpriority="high" decoding="async" draggable="false" data-page-field="pass.portrait" data-page-width="800"></span>
                   </span>
                   <div class="lanyard__person">
                     <p class="lanyard__name" data-page-field="pass.name">{t("pass.name")}</p>

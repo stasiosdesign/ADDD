@@ -1,4 +1,4 @@
-import {defineArrayMember, defineField} from 'sanity'
+import {defineArrayMember, defineField, type ArrayRule} from 'sanity'
 import {pageSection, SectionField} from '@stasiosdesign/sanity-cms'
 
 /* The building blocks of the page documents (schemaTypes/pages): one section
@@ -60,6 +60,14 @@ export const imageField = (description?: string, name = 'image', title = 'Pictur
       }),
     ],
   })
+
+/**
+ * A field the site no longer reads, kept out of the form (the audit of
+ * 2026-11-29). Its words stay in the datasets: a field taken out of the
+ * schema would show them as unknown fields on its document instead, and the
+ * code on main may still read them. Fields no document holds were deleted.
+ */
+export const retired = <T extends object>(field: T): T => ({...field, hidden: true})
 
 /**
  * A list's description. Until 2026-11-25 every list ended with how to use
@@ -324,3 +332,27 @@ export const quoteSection = (description?: string) =>
     options: {collapsible: true, collapsed: true},
     components: {field: SectionField},
   })
+
+/**
+ * A list the page sets out for a given number of blocks (2026-11-29): the
+ * Studio holds it to that and says so, so an editor adds or takes away a
+ * block and the page lays the rest out again.
+ */
+export const counted = <T extends object>(field: T, min: number, max: number, description: string): T => ({
+  ...field,
+  description,
+  validation: (rule: ArrayRule<unknown[]>) => rule.min(min).max(max),
+})
+
+/**
+ * A list the page draws block by block in places of its own, each block
+ * with its own drawing or paper (2026-11-29): its blocks are changed in
+ * place, never added, taken away or moved, since the page would pair a
+ * block's words with another's drawing. The description says what each
+ * block is paired with.
+ */
+export const placed = <T extends object>(field: T, description: string): T => ({
+  ...field,
+  description,
+  options: {...(field as {options?: object}).options, sortable: false, disableActions: ['add', 'addBefore', 'addAfter', 'remove', 'duplicate', 'copy']},
+})

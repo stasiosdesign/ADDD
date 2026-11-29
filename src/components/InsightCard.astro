@@ -27,16 +27,21 @@ export interface Props {
   filter?: boolean;
   editorial?: boolean;
   n?: number;
+  /** the title's heading level: 3 under a section's heading (default), 2
+      where the cards follow the page's h1 directly (the Reports and
+      Newsletter pages) */
+  level?: 2 | 3;
 }
 
-const { href, image, category, title, description, meta, filter = false, editorial = false, n } = Astro.props;
+const { href, image, category, title, description, meta, filter = false, editorial = false, n, level = 3 } = Astro.props;
+const Heading = level === 2 ? "h2" : "h3";
 ---
 {editorial ? (
 <a class="insight-card is--editorial" href={href}>
   <span class="insight-card__rule" aria-hidden="true"></span>
   <div class="insight-card__top">
     <span class="insight-card__mark" aria-hidden="true">{n !== undefined ? String(n).padStart(2, "0") : ""}</span>
-    <h3 class="insight-card__h">{title}</h3>
+    <Heading class="insight-card__h">{title}</Heading>
     <span class="insight-card__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9.5M8.5 4l4 4-4 4" /></svg></span>
   </div>
   {description && <p class="insight-card__p">{description}</p>}
@@ -52,7 +57,7 @@ const { href, image, category, title, description, meta, filter = false, editori
     <span class="insight-card__arrow" aria-hidden="true"><ArrowIcon /></span>
   </div>
   <div class="insight-card__body">
-    <h3 class="insight-card__h">{title}</h3>
+    <Heading class="insight-card__h">{title}</Heading>
     {description && <p class="insight-card__p">{description}</p>}
     <span class="insight-card__meta">{meta.map((item) => <span>{item}</span>)}</span>
   </div>

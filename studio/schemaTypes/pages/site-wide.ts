@@ -160,7 +160,8 @@ export const closingCtaExtras = [
     name: 'marks',
     title: 'Software marks',
     type: 'array',
-    description: 'Square, on a transparent background.',
+    description: 'Square, on a transparent background. Six to eight stand round the words, one per mark; more take turns in eight places.',
+    validation: (rule) => rule.min(6).warning('Six marks or more: fewer repeat.'),
     of: [
       defineArrayMember({
         type: 'object',

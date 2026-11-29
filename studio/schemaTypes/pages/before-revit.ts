@@ -1,6 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {EditIcon} from '@sanity/icons/Edit'
-import {buttonField, headingField, hrefField, imageField, itemsField, leadField, linesField, pageSection, seoSection, taglineField, textField} from '../shared/fields'
+import {buttonField, headingField, hrefField, imageField, itemsField, leadField, linesField, pageSection, seoSection, taglineField, textField, counted} from '../shared/fields'
 
 /* The Before Revit page, one section per part of the page, in the order the
    page shows them (src/pages/before-revit.astro; the page's own words in
@@ -33,7 +33,7 @@ export const beforeRevitPage = defineType({
       headingField(undefined, 'figureFrame', 'Drawing: frame label'),
       linesField('figureNote', 'Drawing: note'),
       headingField(undefined, 'figurePlatform', 'Drawing: platform'),
-      linesField('figureTags', 'Drawing: tags'),
+      counted(linesField('figureTags', 'Drawing: tags'), 1, 3, 'Up to three, drawn round the press.'),
       headingField(undefined, 'trustLabel', 'Practices: label'),
       defineField({
         name: 'practices',
@@ -48,7 +48,7 @@ export const beforeRevitPage = defineType({
       taglineField(),
       headingField(),
       leadField(),
-      itemsField('tiles', 'Cards', 'tile'),
+      counted(itemsField('tiles', 'Cards', 'tile'), 2, 4, 'Two to four cards, side by side in one strip. A fourth card repeats the first drawing.'),
     ]),
     pageSection('scope', 'The scope', '', [
       taglineField(),
@@ -67,7 +67,7 @@ export const beforeRevitPage = defineType({
       leadField(),
       taglineField(),
       headingField(),
-      itemsField('deliverables', 'Deliverables', 'tile'),
+      counted(itemsField('deliverables', 'Deliverables', 'tile'), 3, 4, 'Three or four cards, in one row.'),
       textField(undefined, 'statement', 'Line under the cards', 2),
     ]),
     pageSection('why', 'Why ADDD', '', [

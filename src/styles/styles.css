@@ -1389,9 +1389,19 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 /* The cards level, each stretched to the row's height, so every
    card's top, foot, picture and title stand on the same lines
    whatever the length of its words. */
+/* Two to four cards, one row of them whatever their number (2026-11-29):
+   the Studio holds each strip to that, and the strip shares its width
+   among them, its outer corners on whichever cards stand at its ends */
+.problem-grid { --pc-cards: 3; }
+.problem-grid:has(> :nth-child(4)) { --pc-cards: 4; }
+.problem-grid:not(:has(> :nth-child(3))) { --pc-cards: 2; }
+/* two cards the size three are, centred, not two halves of the row */
+@media screen and (min-width: 992px) {
+  .problem-grid:not(:has(> :nth-child(3))) { width: calc(200% / 3); margin-inline: auto; }
+}
 .problem-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--pc-cards), minmax(0, 1fr));
   /* the routes row's gutter, so the cards space like every other
      card row on the page */
   gap: 1.25rem;
@@ -1419,12 +1429,12 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   overflow: hidden;
   color: var(--c-white);
 }
-.problem-card:nth-child(2) {
+.problem-card:nth-child(3n + 2) {
   --pc-field: var(--c-dark-fg);
   --pc-dots: rgba(255, 255, 255, 0.3);
   --pc-body: color-mix(in srgb, var(--c-dark-bg), #000 14%);
 }
-.problem-card:nth-child(3) {
+.problem-card:nth-child(3n + 3) {
   --pc-field: #737373;
   --pc-dots: color-mix(in srgb, var(--c-text) 55%, transparent);
   --pc-body: var(--c-dark-bg);
@@ -1494,14 +1504,14 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
    white field; the second's a dark frame a step lighter than its black
    field, the figure in white; the third's a frame a step darker than its
    grey field, the figure in light lines */
-.problem-card:nth-child(2) .problem-card__frame.is--figure {
+.problem-card:nth-child(3n + 2) .problem-card__frame.is--figure {
   --pc-frame: #1e1e1e;
   --pc-fig-hi: #f4f4f4;
   --pc-fig-edge: #a2a2a2;
   --pc-fig-mid: #5e5e5e;
   --pc-fig-lo: #363636;
 }
-.problem-card:nth-child(3) .problem-card__frame.is--figure {
+.problem-card:nth-child(3n + 3) .problem-card__frame.is--figure {
   --pc-frame: #5c5c5c;
   --pc-fig-hi: #f6f6f6;
   --pc-fig-edge: #cfcfcf;
@@ -1584,9 +1594,9 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   /* Flush neighbours overlap by a pixel (see "Seams", the end of this
      file): each card but the last runs a pixel on under the next. */
   .problem-card:not(:last-child) { margin-right: -1px; }
-  .problem-card:nth-child(1) { border-radius: var(--radius) 0 0 var(--radius); }
-  .problem-card:nth-child(2) { border-radius: 0; }
-  .problem-card:nth-child(3) { border-radius: 0 var(--radius) var(--radius) 0; }
+  .problem-card:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .problem-card:not(:first-child, :last-child) { border-radius: 0; }
+  .problem-card:last-child:not(:first-child) { border-radius: 0 var(--radius) var(--radius) 0; }
 }
 
 /* Stacked: the cards one under another, the heading and its coins
@@ -2801,116 +2811,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   margin-top: 3rem;
 }
 
-/* ------------------------------------------------------------
-   Split hero (SplitHero.astro): a service page's opening in two
-   columns set down at the foot, the next section's top showing under
-   them (the Workflow Workshop's reference of 2026-11-04; the Technology
-   Blueprint's after it)
-   ------------------------------------------------------------
-   On the 12-Column Grid (column-grid.css): the label and the heading on
-   Grid Columns 1–8, on white; the panel from the middle of the gutter
-   before Grid Column 9 out to the window's edge, on the light grey with a
-   hairline down its left side, its words in from that edge as the
-   reference sets them. Both sides end the same distance over the red.
-   The opening is a screen tall less the red block's top (--split-peek), so
-   on arrival the red shows as a band across the foot of the screen. */
-.split-hero {
-  /* how much of the red block shows under the opening (2026-11-04: a
-     little less of it than at first) */
-  --split-peek: 5rem;
-  /* one Grid Column, of the opening's full width */
-  --split-col: calc((100% - 2 * var(--grid-margin) - 11 * var(--grid-gutter)) / 12);
-  --split-foot: 2.5rem;
-  display: grid;
-  grid-template-columns: calc(var(--grid-margin) + 8 * (var(--split-col) + var(--grid-gutter)) - var(--grid-gutter) / 2) minmax(0, 1fr);
-  height: calc(100svh - var(--split-peek));
-  min-height: 38rem;
-  background: var(--c-white);
-}
-.split-hero__main,
-.split-hero__aside {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
-  padding-bottom: var(--split-foot);
-}
-.split-hero__main { padding: calc(var(--nav-h) + 3rem) 2rem var(--split-foot) var(--grid-margin); }
-.split-hero__aside {
-  padding: calc(var(--nav-h) + 3rem) var(--grid-margin) var(--split-foot) calc(var(--grid-gutter) / 2 + 2rem);
-  background: var(--c-light-bg);
-  border-left: 1px solid rgba(10, 10, 10, 0.08);
-}
-/* the label: a small red square, then the name in the label face */
-/* the label: an editorial tag, its words in the label face in a small
-   off-white box, a hairline round it, the corners barely rounded */
-.split-hero__label {
-  display: inline-flex;
-  align-items: center;
-  margin-bottom: 2rem;
-  padding: 0.5rem 0.625rem 0.4375rem;
-  border: 1px solid rgba(10, 10, 10, 0.06);
-  border-radius: 3px;
-  background: var(--c-light-bg);
-  font-family: var(--font-mono);
-  font-size: max(11.5px, 0.75rem);
-  line-height: 1;
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
-  color: var(--c-text);
-}
-/* the heading large and closed up, a step nearer the homepage hero's
-   scale than the reference's (2026-11-04): its lines evened out, so no
-   word is left alone on the last */
-.split-hero__heading {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: var(--fw-heading-bold);
-  font-size: 6rem;
-  line-height: 0.95;
-  letter-spacing: calc(var(--primary-tracking) - 0.04em);
-  text-wrap: balance;
-}
-/* on three lines from 992px: a measure narrower than "Find out where
-   your" and wider than "your practice is" */
-@media screen and (min-width: 992px) {
-  .split-hero__heading { max-width: var(--split-hero-measure, 8.1em); }
-}
-/* the standfirst at the site's standfirst size (--t-md), the homepage
-   hero's a step under it */
-/* the standfirst at the homepage hero's standfirst size (1rem, Hero.astro,
-   "text-md" in its lede column), a little more open in its lines here,
-   where it runs longer */
-.split-hero__lede {
-  max-width: 25rem;
-  margin-bottom: 2.75rem;
-  font-size: var(--t-rg);
-  line-height: 1.45;
-}
-.split-hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-
-/* the red block under it: the window's width and a screen tall (a plain
-   red for now) */
-.split-hero__red {
-  height: 100svh;
-  background: var(--c-red);
-}
-/* on a dark page: the ink, the panel a charcoal a step off it */
-.split-hero.is--dark { background: var(--c-dark-fg); color: var(--c-white); }
-.split-hero.is--dark .split-hero__aside { background: #161616; border-left-color: rgba(255, 255, 255, 0.08); }
-@media screen and (max-width: 991px) {
-  .split-hero__red { height: 50svh; }
-  /* the opening stacks: the heading, then the panel under it */
-  .split-hero { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
-  .split-hero__main { padding-right: var(--grid-margin); }
-  .split-hero__aside { padding-top: 2.5rem; padding-left: var(--grid-margin); border-left: 0; }
-  .split-hero__heading { font-size: 3.75rem; }
-}
-@media screen and (max-width: 767px) {
-  .split-hero__heading { font-size: 2.875rem; }
-  .split-hero__lede { font-size: var(--t-rg); }
-}
-
 /* ============================================================
    Book a Call, floating (BookCallFloat.astro, book-float.js): the
    same button, held at the screen's foot on the nav's right edge (the
@@ -3167,6 +3067,10 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
      the logo's row, which takes the room left (.site-footer__grid) */
   height: 100vh;
   height: 100svh;
+  /* never so short that the logo shrinks to a sliver (a laptop's
+     650px-tall window, 2026-11-29): there the panel runs on past the
+     screen, as it does below 992px */
+  min-height: 42rem;
   background: var(--c-red);
   color: var(--c-white);
   /* the content starts the bar's height down, as under the bar
@@ -3181,23 +3085,26 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 @media screen and (min-width: 992px) and (orientation: portrait) {
   .site-footer { height: min(100svh, 80vw); }
 }
-/* The grid, the overlay's tracks a gutter apart, filling the panel: a
-   row for the site map and Company at the top, one for the signup under
-   Company, the logo's row taking the room between, and a row for the
-   foot. Each part in its own area, so the composition is set here and
-   below 992px set again, not left to the order of the markup. */
+/* The grid, the overlay's tracks a gutter apart, filling the panel
+   (2026-11-29, the footer's refinement): two bands. At the top
+   everything that is read, on one line of names: the four link groups,
+   two Grid Columns each on 1–8, and the signup on 9–12. At the foot the
+   logo across Grid Columns 1–8, standing on the panel's foot, and the
+   social marks under the signup, level with the logo's base. The room
+   between the bands is the logo's row, so a taller screen gives the
+   logo the room and nothing is stranded in it. Each part in its own
+   area, so the composition is set here and again below 1200px and
+   992px, not left to the order of the markup. */
 .site-footer__grid {
   flex: 1;
   display: grid;
   grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   grid-template-areas:
-    "svc svc svc res res res . . com com com com"
-    ". . . . . . . . sig sig sig sig"
-    "logo logo logo logo logo logo logo . . . . ."
-    "soc soc soc soc . . . . con con con con";
+    "svc svc res res com com con con sig sig sig sig"
+    "logo logo logo logo logo logo logo logo soc soc soc soc";
   column-gap: var(--grid-gutter);
-  row-gap: 2.5rem;
+  row-gap: 4rem;
   align-items: start;
   width: 100%;
   min-height: 0;
@@ -3206,19 +3113,34 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 .site-footer__group.is--services { grid-area: svc; }
 .site-footer__group.is--resources { grid-area: res; }
 .site-footer__group.is--company { grid-area: com; }
-.site-footer__group.is--contact { grid-area: con; align-self: end; }
+.site-footer__group.is--contact { grid-area: con; }
 .site-footer__signup { grid-area: sig; }
 .site-footer__social { grid-area: soc; align-self: end; }
+/* A laptop's narrower desktop (992–1199px), where two Grid Columns are too
+   narrow for the longer links: the groups in pairs on 1–6, the signup on
+   7–12 beside both pairs */
+@media screen and (min-width: 992px) and (max-width: 1199px) {
+  .site-footer__grid {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "svc svc svc res res res sig sig sig sig sig sig"
+      "com com com con con con sig sig sig sig sig sig"
+      "logo logo logo logo logo logo soc soc soc soc soc soc";
+    row-gap: 2.5rem;
+  }
+  .site-footer__logo { margin-top: 1rem; }
+}
 
 /* The logo, the anchor: its four forms (assets/logo.svg, Footer.astro),
-   solid white, the width of Grid Columns 1–7, at the middle of the room
-   between the top rows and the foot. A link home; pointed at, it holds
-   still and only a reader's focus rings it. */
+   solid white, the width of Grid Columns 1–8, standing on the foot of
+   the room under the top band, its base level with the social marks'.
+   A link home; pointed at, it holds still and only a reader's focus
+   rings it. */
 .site-footer__logo {
   grid-area: logo;
   align-self: stretch;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   width: 100%;
   min-height: 0;
   color: var(--c-white);
@@ -3307,7 +3229,32 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 .site-footer .newsletter-form__submit { background: var(--c-text); color: var(--c-white); }
 .site-footer .newsletter-form__submit:hover { box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.14); }
 .site-footer .newsletter-form__submit:focus-visible { outline-color: var(--c-white); }
-.site-footer .newsletter-audience input { accent-color: var(--c-text); }
+/* the form across its Grid Columns, its right edge on the grid's */
+.site-footer .newsletter-signup { max-width: none; }
+/* a sign-up's error in the panel's white: the red it takes elsewhere
+   would vanish into the red ground */
+.site-footer .signup-status[data-tone="error"] { color: var(--c-white); }
+/* The audience choice drawn in the panel's white, not the browser's grey
+   buttons: a ring, filled with a red-ringed white dot when chosen */
+.site-footer .newsletter-audience input {
+  flex: none;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.site-footer .newsletter-audience input:hover { border-color: var(--c-white); }
+.site-footer .newsletter-audience input:checked {
+  border-color: var(--c-white);
+  background: var(--c-white);
+  box-shadow: inset 0 0 0 0.25rem var(--c-red);
+}
+.site-footer .newsletter-audience input:focus-visible { outline: 1px solid var(--c-white); outline-offset: 2px; }
 
 
 /* ============================================================
@@ -3417,8 +3364,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
    column of single words (2026-11-29) */
 @media (max-width: 479px) {
   :root .hero:not(.hero--split, .hero--centred) .hero__heading,
-  :root .br-hero__heading,
-  :root .split-hero__heading { font-size: 2.25rem; line-height: 1.06; }
+  :root .br-hero__heading { font-size: 2.25rem; line-height: 1.06; }
   :root .cta__heading { font-size: 2.25rem; }
   /* the AEC Tech Partners' statement in its square: three lines, not four
      with a word alone */
@@ -3430,8 +3376,8 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
    hanging from the left edge. The homepage hero's scroll arrow is a
    desktop cue; on a phone the next section is already in view. */
 @media (max-width: 767px) {
-  :is(.actions--pair, .bp-hero__actions, .br-hero__actions, .split-hero__actions) { width: 100%; }
-  html :is(.actions--pair, .bp-hero__actions, .br-hero__actions, .split-hero__actions) > .action-button { flex: 1 1 auto; }
+  :is(.actions--pair, .bp-hero__actions, .br-hero__actions) { width: 100%; }
+  html :is(.actions--pair, .bp-hero__actions, .br-hero__actions) > .action-button { flex: 1 1 auto; }
   .hero:not(.hero--split, .hero--centred) .hero__arrow { display: none; }
 }
 

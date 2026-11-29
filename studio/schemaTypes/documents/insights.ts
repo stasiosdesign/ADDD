@@ -162,11 +162,6 @@ export const report = defineType({
         defineField({name: 'hubspotForm', title: 'HubSpot form ID', type: 'string', hidden: ({parent}) => parent?.method !== 'hubspot'}),
         defineField({name: 'buttonLabel', title: 'Button words', type: 'string', description: 'Empty: “Get it free” or “Buy now”.'}),
         defineField({name: 'note', title: 'Small print', type: 'text', rows: 2}),
-        // the automation by name, from the hand-typed list before 19 Nov 2026,
-        // and the note asking Stas to connect one: none was ever set; kept,
-        // hidden, so nothing written before is lost
-        defineField({name: 'automation', title: 'beehiiv automation (by name, before 19 Nov 2026)', type: 'string', hidden: true}),
-        defineField({name: 'automationNote', title: 'Automation not in the list?', type: 'text', rows: 2, hidden: true}),
       ],
     }),
     defineField({name: 'price', title: 'Price', type: 'string', description: 'E.g. “£99”. Empty: free.'}),

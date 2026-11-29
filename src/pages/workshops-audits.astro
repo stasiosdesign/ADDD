@@ -139,7 +139,7 @@ const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup"
         {symptoms.map((tile, i) => (
         <ProblemCard title={tile.title} text={tile.text} titleField={`symptoms.tiles.${i}.title`} textField={`symptoms.tiles.${i}.text`}>
           <div class="problem-card__frame is--figure">
-            <div class="problem-card__figure" data-problem-figure={PROBLEM_FIGURES[i]?.figure} data-label={PROBLEM_FIGURES[i]?.label}></div>
+            <div class="problem-card__figure" data-problem-figure={PROBLEM_FIGURES[i % PROBLEM_FIGURES.length].figure} data-label={PROBLEM_FIGURES[i % PROBLEM_FIGURES.length].label}></div>
           </div>
         </ProblemCard>
         ))}

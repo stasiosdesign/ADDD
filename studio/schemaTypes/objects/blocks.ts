@@ -1,4 +1,4 @@
-import {defineField, defineType} from 'sanity'
+import {defineField, defineType, type Path} from 'sanity'
 import {BlockContentIcon} from '@sanity/icons/BlockContent'
 import {CommentIcon} from '@sanity/icons/Comment'
 import {HelpCircleIcon} from '@sanity/icons/HelpCircle'
@@ -14,6 +14,60 @@ import {buttonField, hrefField, imageField, linesField, textField} from '../shar
    list of them replaces the page's own list once it has any; while it is
    empty the page keeps the blocks it was built with. */
 
+/* What each list leaves out of its blocks (the audit of 2026-11-29): the
+   parts of a shared block (a card, a step, a price card) that the list's
+   place on the page never shows, hidden in that list's blocks only, so an
+   editor sees the parts that reach the page. Keyed by the page document's
+   type and the list's path; a list not here shows every part. A part
+   hidden here keeps whatever it holds. */
+const CARD_EXTRAS = ['number', 'tagline', 'linkLabel', 'image']
+const OMITS: Record<string, string[]> = {
+  // cards (tile)
+  'aboutPage.perspective.tiles': ['number', 'tagline', 'image'],
+  'advisoryPage.structure.tiles': CARD_EXTRAS,
+  'advisoryPage.impact.tiles': ['linkLabel', 'image'],
+  'beforeRevitPage.problem.tiles': CARD_EXTRAS,
+  'beforeRevitPage.scope.areas': CARD_EXTRAS,
+  'beforeRevitPage.output.deliverables': CARD_EXTRAS,
+  'beforeRevitPage.why.points': CARD_EXTRAS,
+  'blueprintPage.benefits.tiles': CARD_EXTRAS,
+  'homePage.cost.cards': ['number', 'tagline', 'linkLabel'],
+  'licensingAuditPage.fit.tiles': ['number', 'tagline', 'image'],
+  'licensingAuditPage.fit.alternatives': ['number', 'tagline', 'image'],
+  'licensingAuditPage.next.tiles': ['number', 'tagline', 'image'],
+  'techFirmsPage.why.tiles': ['tagline', 'linkLabel'],
+  'workshopPage.symptoms.tiles': CARD_EXTRAS,
+  'workshopPage.pricing.tiles': CARD_EXTRAS,
+  // steps
+  'homePage.approach.steps': ['label'],
+  // price cards: the pricing panels, and the partnerships' folders
+  'workshopPage.pricing.cards': ['audience', 'conditions'],
+  'beforeRevitPage.pricing.cards': ['audience', 'conditions'],
+  'advisoryPage.pricing.cards': ['audience', 'conditions'],
+  'techFirmsPage.options.cards': ['badge', 'pricePrefix', 'price', 'priceSuffix', 'href'],
+  'techFirmsPage.more.cards': ['badge', 'pricePrefix', 'price', 'priceSuffix', 'href'],
+}
+
+/** Hidden in the blocks of a list that leaves this part out (OMITS) */
+const omitted =
+  (part: string) =>
+  ({document, path}: {document?: {_type?: string}; path: Path}) => {
+    // the block's field: [...the list's path, the block, the part]
+    const list = path.slice(0, -2).filter((segment) => typeof segment === 'string').join('.')
+    return OMITS[`${document?._type}.${list}`]?.includes(part) ?? false
+  }
+
+/** A part of a block that some lists leave out */
+const optional = <T extends object>(part: string, field: T): T => ({...field, hidden: omitted(part)})
+
+/* The cards whose text link leads where the card says (2026-11-29): until
+   then each list's links were fixed by the card's place in it, so moving a
+   card moved its words and left its address behind. Empty, a card's link
+   keeps the page it led to before. */
+const LINKED = ['aboutPage.perspective.tiles', 'licensingAuditPage.fit.alternatives', 'licensingAuditPage.next.tiles']
+const linked = ({document, path}: {document?: {_type?: string}; path: Path}) =>
+  !LINKED.includes(`${document?._type}.${path.slice(0, -2).filter((segment) => typeof segment === 'string').join('.')}`)
+
 /** A card in a grid: a title and a line of text, with an optional tagline, number, picture and text link */
 export const tile = defineType({
   name: 'tile',
@@ -22,12 +76,13 @@ export const tile = defineType({
   icon: SquareIcon,
   components: {item: BlockItem},
   fields: [
-    defineField({name: 'number', title: 'Number', type: 'string', description: 'E.g. 01.'}),
-    defineField({name: 'tagline', title: 'Tagline', type: 'string'}),
+    optional('number', defineField({name: 'number', title: 'Number', type: 'string', description: 'E.g. 01.'})),
+    optional('tagline', defineField({name: 'tagline', title: 'Tagline', type: 'string'})),
     defineField({name: 'title', title: 'Title', type: 'string'}),
     textField(),
-    defineField({name: 'linkLabel', title: 'Link label', type: 'string'}),
-    imageField(),
+    optional('linkLabel', defineField({name: 'linkLabel', title: 'Link label', type: 'string'})),
+    {...hrefField('A page (/about) or a website (https://…). Empty: the page it leads to now.', 'href', 'Link'), hidden: linked},
+    optional('image', imageField()),
   ],
   preview: {select: {title: 'title', subtitle: 'text', media: 'image'}},
 })
@@ -40,7 +95,7 @@ export const step = defineType({
   icon: ListIcon,
   components: {item: BlockItem},
   fields: [
-    defineField({name: 'label', title: 'Label', type: 'string', description: 'E.g. “Week 1”.'}),
+    optional('label', defineField({name: 'label', title: 'Label', type: 'string', description: 'E.g. “Week 1”.'})),
     defineField({name: 'title', title: 'Title', type: 'string'}),
     textField(),
   ],
@@ -91,18 +146,18 @@ export const priceCard = defineType({
   components: {item: BlockItem},
   fields: [
     defineField({name: 'title', title: 'Title', type: 'string'}),
-    defineField({name: 'audience', title: 'Best suited to', type: 'text', rows: 2}),
-    defineField({name: 'badge', title: 'Badge', type: 'string'}),
+    optional('audience', defineField({name: 'audience', title: 'Best suited to', type: 'text', rows: 2})),
+    optional('badge', defineField({name: 'badge', title: 'Badge', type: 'string'})),
     defineField({name: 'subtitle', title: 'Line under the title', type: 'text', rows: 2}),
-    defineField({name: 'pricePrefix', title: 'Before the price', type: 'string', description: 'E.g. “From”.'}),
-    defineField({name: 'price', title: 'Price', type: 'string', description: 'E.g. “£1,995”.'}),
-    defineField({name: 'priceSuffix', title: 'After the price', type: 'string', description: 'E.g. “/mo”.'}),
+    optional('pricePrefix', defineField({name: 'pricePrefix', title: 'Before the price', type: 'string', description: 'E.g. “From”.'})),
+    optional('price', defineField({name: 'price', title: 'Price', type: 'string', description: 'E.g. “£1,995”.'})),
+    optional('priceSuffix', defineField({name: 'priceSuffix', title: 'After the price', type: 'string', description: 'E.g. “/mo”.'})),
     defineField({name: 'note', title: 'Note under the price', type: 'string'}),
     defineField({name: 'includesLabel', title: 'List label', type: 'string', description: 'E.g. “Includes”.'}),
     linesField('includes', 'What it includes'),
-    defineField({name: 'conditions', title: 'Conditions', type: 'text', rows: 2}),
+    optional('conditions', defineField({name: 'conditions', title: 'Conditions', type: 'text', rows: 2})),
     buttonField(),
-    hrefField('Leave empty for the default.', 'href', 'Button link'),
+    optional('href', hrefField('Leave empty for the default.', 'href', 'Button link')),
   ],
   preview: {select: {title: 'title', subtitle: 'price'}},
 })

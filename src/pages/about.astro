@@ -14,8 +14,9 @@ import NavLinkLabel from "../components/NavLinkLabel.astro";
 // write drafts into it.
 const { t, list, bg } = reader(await pageDocument(Astro.locals.sanity, "aboutPage"), D);
 
-// The perspective cards' destinations, by position
-const tiles = list<{ _key: string; title?: string; text?: string; linkLabel?: string }>("perspective.tiles");
+// The perspective cards' destinations when a card sets none of its own
+// (its Link in the Studio), by position
+const tiles = list<{ _key: string; title?: string; text?: string; linkLabel?: string; href?: string }>("perspective.tiles");
 const tileHrefs = ["/newsletter", "/workshops-audits", "/tech-firms"];
 ---
 <BaseLayout
@@ -72,7 +73,7 @@ const tileHrefs = ["/newsletter", "/workshops-audits", "/tech-firms"];
         <article class="tile" style="background:var(--c-paper)" data-page-item={tile._key}>
           <h3 class="h4" data-page-item-field="title">{tile.title}</h3>
           <p data-page-item-field="text">{tile.text}</p>
-          <a class="btn btn--link nav-link" href={tileHrefs[i] ?? "/contact"}><NavLinkLabel data-page-item-field="linkLabel">{tile.linkLabel}</NavLinkLabel> <img class="icon" src="assets/icons/chevron_right.svg" alt=""></a>
+          {tile.linkLabel && <a class="btn btn--link nav-link" href={tile.href || tileHrefs[i] || "/contact"}><NavLinkLabel data-page-item-field="linkLabel">{tile.linkLabel}</NavLinkLabel> <img class="icon" src="/assets/icons/chevron_right.svg" alt=""></a>}
         </article>
         ))}
       </div>

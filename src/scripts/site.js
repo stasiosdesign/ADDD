@@ -25,7 +25,7 @@ import { lenis, resetScroll, glideTo, anchorY } from "./scroll.js";
 import { initNav } from "./nav.js";
 import { initTextScramble } from "./text-scramble.js";
 import { initHeroParallax, initDepthTransitions, initGlobalParallax, initProblemParallax, initBandSteps } from "./parallax.js";
-import { initLineReveal, initHeroRise, initStackCards, LINE_REVEAL } from "./reveals.js";
+import { initLineReveal, LINE_REVEAL } from "./reveals.js";
 import { initInsightSlider } from "./insight-slider.js";
 import { initApproachSlides, initShutterScrollTransition } from "./approach-slides.js";
 import { initLineBreaks } from "./line-breaks.js";
@@ -485,8 +485,6 @@ const PAGE_COMPONENTS = [
   ["[data-shutter-scroll-transition]", initShutterScrollTransition],
   ["[data-accordion-init]", initAccordions],
   ["[data-split=\"heading\"]", initLineReveal],
-  ["[data-hero-rise]", initHeroRise],
-  ["[data-stack-cards]", initStackCards],
   ["[data-service-tabs]", initServiceTabs],
   ["[data-iso-field]", initIsoFields],
   [".dot-grid", initDotGrids],

@@ -34,6 +34,51 @@ const deployment =
 // round are built once, as files
 const onDemand = deployment === "staging" || deployment === "development";
 
+// The site's public address (2026-11-29, the SEO audit), which the canonical
+// links, the sharing tags, the sitemap and robots.txt name: PUBLIC_SITE_URL
+// when it is set, else Vercel's production address for the project (its
+// custom domain once one is connected, else the vercel.app one), else the
+// vercel.app address. Every deployment names production's, staging too, so
+// a canonical link always points at the live page.
+const { PUBLIC_SITE_URL, VERCEL_PROJECT_PRODUCTION_URL } = process.env;
+const site = (PUBLIC_SITE_URL || (VERCEL_PROJECT_PRODUCTION_URL ? `https://${VERCEL_PROJECT_PRODUCTION_URL}` : "https://addd-io.vercel.app")).replace(/\/+$/, "");
+
+// Production and a review round: robots.txt and, for production, the
+// sitemap, written once the pages are built. The sitemap lists every built
+// page that doesn't ask not to be indexed (its robots meta: the held pages,
+// the templates, the 404, the internal pages), at its clean address. A
+// review round is never crawled.
+/** @returns {import('astro').AstroIntegration} */
+const crawlFiles = () => ({
+  name: "addd:crawl-files",
+  hooks: {
+    "astro:build:done": async ({ dir, pages }) => {
+      const { readFile, writeFile } = await import("node:fs/promises");
+      if (deployment !== "production") {
+        await writeFile(new URL("robots.txt", dir), "User-agent: *\nDisallow: /\n");
+        return;
+      }
+      const urls = [];
+      for (const { pathname } of pages) {
+        const path = pathname.replace(/\.html$/, "").replace(/\/+$/, "");
+        let html = "";
+        try {
+          html = await readFile(new URL(`${path || "index"}.html`, dir), "utf8");
+        } catch {
+          continue;
+        }
+        if (/<meta name="robots" content="[^"]*noindex/.test(html)) continue;
+        // the page's canonical address: the homepage with its slash
+        urls.push(path ? `${site}/${path}` : `${site}/`);
+      }
+      const escape = (/** @type {string} */ s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...new Set(urls)].sort().map((url) => `  <url><loc>${escape(url)}</loc></url>`).join("\n")}\n</urlset>\n`;
+      await writeFile(new URL("sitemap.xml", dir), sitemap);
+      await writeFile(new URL("robots.txt", dir), `User-agent: *\nAllow: /\n\nSitemap: ${site}/sitemap.xml\n`);
+    },
+  },
+});
+
 // Staging and development only: the routes that switch draft mode on and off,
 // and the Studio's publishing route. Production is built without them.
 /** @returns {import('astro').AstroIntegration} */
@@ -92,7 +137,9 @@ export default defineConfig({
   output: onDemand ? "server" : "static",
   adapter: onDemand ? vercel() : undefined,
 
-  integrations: [...(deployment === "production" ? [buildStamp()] : []), ...(onDemand ? [sanityRoutes()] : [])],
+  site,
+
+  integrations: [...(deployment === "production" ? [buildStamp()] : []), ...(onDemand ? [sanityRoutes()] : [crawlFiles()])],
 
   // Astro's own cross-site POST check would refuse the Studio's publishing
   // requests (they come from the Studio's origin). The publishing route
@@ -159,8 +206,16 @@ export default defineConfig({
       // drops -webkit-backdrop-filter; the JS one introduces ES2021 syntax
       // the ES2020 source never used. Either would change how the site runs
       // in browsers it works in today. Vercel compresses both in transit.
+      //
+      // The stylesheet is minified since 2026-11-29 (the performance audit):
+      // it holds the first paint, and minified it is 44 KB on the wire
+      // instead of 122 KB. The rewrite above was Lightning CSS's (Vite's
+      // default) aimed at Safari 16: esbuild, aimed at Safari 14, writes no
+      // range syntax and keeps every -webkit- property (it adds a few
+      // prefixes), checked on the whole bundle. The script stays as written.
       minify: false,
-      cssMinify: false,
+      cssMinify: "esbuild",
+      cssTarget: ["safari14", "chrome100", "firefox100", "edge100"],
     },
   },
 });

@@ -1,6 +1,6 @@
 import {defineType} from 'sanity'
 import {EnvelopeIcon} from '@sanity/icons/Envelope'
-import {buttonField, headingField, imageField, leadField, linesField, pageSection, taglineField, seoSection, textField} from '../shared/fields'
+import {buttonField, headingField, imageField, leadField, linesField, pageSection, retired, taglineField, seoSection, textField} from '../shared/fields'
 
 /* The Contact page (src/pages/contact.astro; the page's own words in
    src/sanity/defaults/contact.ts): Allister's details on the pass on the
@@ -16,15 +16,18 @@ export const contactPage = defineType({
   fields: [
     seoSection(),
     pageSection('hero', 'Opening', '', [
-      taglineField(),
-      headingField(),
-      leadField(),
       headingField('Hidden; for screen readers.', 'contactHeading', 'Details heading (hidden)'),
-      headingField('Hidden; for screen readers.', 'formHeading', 'Form heading (hidden)'),
       headingField(undefined, 'email', 'Email'),
       headingField('E.g. +44 (0) 207 183 3675', 'phone', 'Phone'),
-      headingField('On one line.', 'address', 'Address'),
       buttonField(undefined, 'button', 'Button label'),
+      // the opening's words, the form's hidden heading and the address,
+      // from the page before the pass (2026-11-04): the pass and the form
+      // are the page now
+      retired(taglineField()),
+      retired(headingField()),
+      retired(leadField()),
+      retired(headingField(undefined, 'formHeading', 'Form heading (hidden)')),
+      retired(headingField(undefined, 'address', 'Address')),
     ]),
     pageSection('pass', 'The pass', '', [
       headingField(undefined, 'label', 'Label'),

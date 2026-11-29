@@ -8,15 +8,10 @@ export const contactPage = {
     description: 'Send your enquiry to ADDD. Tell us what you need.',
   },
   hero: {
-    tagline: 'Enquire',
-    heading: 'Send your enquiry',
     // the two rows' headings (2026-11-16): Allister's details, and the form
     contactHeading: 'Contact',
-    formHeading: 'Contact Form',
-    lede: 'Tell us what you need',
     email: 'allister@addd.io',
     phone: '+44 (0) 207 183 3675',
-    address: '123 Sample St, Sydney NSW 2000 AU',
     button: 'Send enquiry',
   },
   // the pass on the lanyard: its label, Allister's portrait, name and role,

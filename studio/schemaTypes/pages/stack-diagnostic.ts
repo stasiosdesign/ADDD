@@ -1,6 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {SearchIcon} from '@sanity/icons/Search'
-import {buttonField, headingField, hrefField, itemsField, leadField, pageSection, sectionHead, taglineField, textField, seoSection} from '../shared/fields'
+import {buttonField, headingField, hrefField, itemsField, leadField, pageSection, retired, sectionHead, taglineField, textField, seoSection} from '../shared/fields'
 
 /* The Tech Stacks page (Free Tech Stacks), one section per part of the
    page, in the order the page shows them (src/pages/stack-diagnostic.astro;
@@ -17,13 +17,15 @@ export const stackDiagnosticPage = defineType({
   fields: [
     seoSection(),
     pageSection('hero', 'Opening', '', [
-      taglineField(),
       headingField(),
       leadField(),
       buttonField(undefined, 'button'),
       hrefField('Also each stack’s default link.', 'buttonHref', 'Free Stack link'),
-      defineField({name: 'linkLabel', title: 'Link label', type: 'string', description: 'Scrolls to How it works.'}),
-      defineField({name: 'legend', title: 'How to read the cards', type: 'text', rows: 2, description: 'Not shown on the page.'}),
+      // the tagline, the link to How it works and the cards' legend, from
+      // the page before its rebuild (2026-11-16)
+      retired(taglineField()),
+      retired(defineField({name: 'linkLabel', title: 'Link label', type: 'string'})),
+      retired(defineField({name: 'legend', title: 'How to read the cards', type: 'text', rows: 2})),
     ]),
     // the stacks themselves (2026-11-16: a collection before; part of the
     // page now, in its order)
@@ -48,22 +50,24 @@ export const stackDiagnosticPage = defineType({
       textField(undefined, 'openText', 'Open text', 2),
       buttonField(),
     ]),
-    pageSection('fit', 'Who it’s for', '', [
+    // the sections of the page before its rebuild (2026-11-16): the page is
+    // the stacks alone now
+    retired(pageSection('fit', 'Who it’s for', '', [
       ...sectionHead(),
       itemsField('tiles', 'Cards', 'tile'),
-      itemsField('alternatives', 'Outlined cards', 'tile', 'Link to the Workflow Workshop, then the Technology Blueprint.'),
-    ]),
-    pageSection('method', 'How it works', '', [
+      itemsField('alternatives', 'Outlined cards', 'tile'),
+    ])),
+    retired(pageSection('method', 'How it works', '', [
       ...sectionHead(),
       itemsField('steps', 'Stages', 'step'),
-      buttonField('Links to Contact.', 'button'),
-      defineField({name: 'linkLabel', title: 'Link label', type: 'string', description: 'Links to the Technology Blueprint.'}),
-    ]),
-    pageSection('next', 'Where it leads', '', [
+      buttonField(undefined, 'button'),
+      defineField({name: 'linkLabel', title: 'Link label', type: 'string'}),
+    ])),
+    retired(pageSection('next', 'Where it leads', '', [
       leadField(),
       headingField(),
-      itemsField('tiles', 'Cards', 'tile', 'Link to the Workshop, Blueprint and Advisory pages.'),
-    ]),
+      itemsField('tiles', 'Cards', 'tile'),
+    ])),
   ],
   preview: {prepare: () => ({title: 'Tech Stacks page'})},
 })

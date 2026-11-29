@@ -113,28 +113,6 @@ export const workshopPage = {
     lede: 'Four stages, from a short questionnaire before the session to a written report and a clear place to start.',
     tagline: 'Journey',
     heading: 'Workshop Process',
-    steps: keyed('step', [
-      { label: 'Prepare', title: 'You complete the questionnaire', text: 'A short questionnaire helps you choose a project that exposed real workflow problems, and tells you who should attend.' },
-      { label: 'Attend', title: 'Half a day in the room', text: 'Four hours tracing how work, information and decisions move through your practice, around your chosen project.' },
-      { label: 'Review', title: 'The report arrives', text: 'A tailored written report, delivered within one week: findings, priority areas and practical recommendations.' },
-      { label: 'Act', title: 'What you leave with', text: 'A clear map of where time disappears, which problems to address first, and a practical starting point for change.' },
-    ]),
-    // each step's timing and the more it tells when opened (StageTimeline.astro),
-    // in the steps' order
-    details: keyed('detail', [
-      { meta: 'Before the session', more: 'The questionnaire arrives with guidance on choosing the project and on who should come: four to eight people, such as a director or partner, the project lead and whoever owns BIM, IT or operations. Nothing else needs to be produced in advance.' },
-      { meta: 'Half a day · four hours', more: 'ADDD facilitates a structured session in person, with everyone in the room working through the real project. Together you map the actual flow, identify where friction occurs and agree on what matters most.' },
-      { meta: 'Within one week', more: 'The report is specific to your practice and the project examined, with suggested next steps. An optional executive readout presents the findings to leadership.' },
-      { meta: 'After the report', more: 'Quick wins and next steps are set out, so the team can begin with what matters most, without a larger commitment or further investment.' },
-    ]),
-    // what each stage holds on the timeline, each point marked by who does
-    // it (by: you, optional; ADDD when not given), in the steps' order
-    stageItems: keyed('stage', [
-      { items: keyed('point', [{ label: 'Questionnaire', by: 'you' }, { label: 'Project selection', by: 'you' }, { label: 'Who should attend', by: 'you' }]) },
-      { items: keyed('point', [{ label: 'Map the actual flow', by: 'addd' }, { label: 'Find the friction', by: 'addd' }, { label: 'Agree what matters most', by: 'addd' }]) },
-      { items: keyed('point', [{ label: 'Written report', by: 'addd' }, { label: 'Priority areas', by: 'addd' }, { label: 'Executive readout', by: 'optional' }]) },
-      { items: keyed('point', [{ label: 'Quick wins', by: 'you' }, { label: 'Next steps', by: 'you' }]) },
-    ]),
     // the timeline, all of it in one field (2026-11-17): each stage its title,
     // its length in the unit (drawn to scale), its timing words (empty: the
     // weeks it runs) and its points; the lists above stay for the code on main
@@ -204,7 +182,6 @@ export const workshopPage = {
   },
   faq: {
     heading: 'Before You Book',
-    footLine: 'Have any other questions?',
     questions: keyed('question', [
       { question: 'Who should attend the workshop?', answer: 'Anyone who shapes how work moves through the practice — a director or partner, the project lead for the chosen project, and whoever owns BIM, IT or operations. Between them they should be able to describe every stage of the project, from the brief to the last issue of drawings.' },
       { question: 'How many people should come?', answer: 'Between four and eight. Enough perspectives to see the whole flow, few enough that everyone contributes. If more people want a say, their views can be gathered through the questionnaire before the session.' },

@@ -51,8 +51,6 @@ export const homePage = {
     ]),
   },
   cost: {
-    lede: 'Tools multiply. Workflows drift. Information fragments. AI gets added without clear direction or ownership.',
-    tagline: 'The cost of standing still',
     heading: 'What actually costs you time',
     cards: keyed('card', [
       { title: 'Too Many Tools.', text: 'New tools get added, old licences remain, and costs keep rising. Yet nobody has a clear picture of what’s actually being used or delivering value.', image: { path: '/assets/images/team-model-review.webp', alt: '' } },
@@ -61,8 +59,6 @@ export const homePage = {
     ]),
   },
   routes: {
-    lede: 'From a focused workflow problem or early-stage design to practice-wide strategy and ongoing guidance. Choose the route that fits the issue.',
-    tagline: 'Ways to work with ADDD',
     heading: 'Start with what needs solving',
     button: 'Free Tech Stacks',
     buttonHref: '/stack-diagnostic',
@@ -80,7 +76,6 @@ export const homePage = {
     ]),
   },
   testimonials: {
-    heading: 'Trusted by leading firms',
     items: keyed('quote', [
       {
         quote: 'We are extremely pleased with the Technology Blueprint delivered by ADDD. Their team combined deep industry knowledge with a clear, collaborative approach, resulting in a comprehensive yet highly practical strategy... The work has given us real clarity and confidence... and we would highly recommend ADDD to any practice seeking expert digital and technology advice.',
@@ -106,19 +101,14 @@ export const homePage = {
     image: { path: '', alt: '' },
   },
   fit: {
-    lede: 'ADDD is most useful when the problem is no longer isolated to one tool, one project or one team.',
-    tagline: 'Fit',
-    heading: 'For practices where technology is now a leadership issue.',
     faqHeading: 'Questions & Answers',
     forQuestion: 'Who is this for?',
     notQuestion: 'Who is this not for?',
-    forTitle: 'Best suited to',
     forItems: [
       'Established architecture practices, usually around 25–200 people.',
       'Practices facing connected questions around workflows, software, costs, data, AI or ownership.',
       'Firms ready to act, but unclear about what should happen first.',
     ],
-    notTitle: 'Not primarily for',
     notItems: [
       'Firms seeking implementation without taking part in the strategic decisions.',
       'One-off software training, tactical BIM production support or outsourced IT management.',
@@ -132,20 +122,14 @@ export const homePage = {
     ]),
   },
   research: {
-    // the standfirst is no longer shown (2026-11-05)
-    lede: 'The Process of Architecture: the people, process and projects behind how technology actually gets used to make architecture.',
     // on two lines: a line break written here starts the second
     heading: 'Research\n& Insights',
-    signupTagline: 'ADDDitive newsletter',
-    signupHeading: 'Get ADDDitive in your inbox',
   },
   closingCta: {
-    label: 'For architecture practices',
     // (2026-11-16, at the user's word: much shorter; was "Make sense of
     // your technology setup")
     heading: 'Start with clarity.',
     primaryButton: 'Free Tech Stacks',
-    secondaryButton: 'Contact',
     primaryHref: '/stack-diagnostic',
     // the software marks that turn in the tiles round the words, in order
     // (ClosingCta.astro, cta-tiles.js)

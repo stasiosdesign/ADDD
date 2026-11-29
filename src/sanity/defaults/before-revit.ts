@@ -130,8 +130,6 @@ export const beforeRevitPage = {
         href: '/workshops-audits',
       },
     ]),
-    // no longer shown (2026-11-05: each panel has its own question)
-    nextHeading: 'Looking for something different?',
     // the second panel, on to the Technology Blueprint
     blueprintQuestion: 'Need a practice-wide technology strategy?',
     blueprintTitle: 'Technology Blueprint',

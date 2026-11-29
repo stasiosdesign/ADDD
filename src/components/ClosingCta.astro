@@ -52,8 +52,8 @@ const {
 const field = (doc as { field?: string }).field ?? "closingCta";
 
 // The marks, the vendors' own files in their own colours
-// (public/assets/logos/software/): the first six stand in the tiles, and
-// the rest come in as the tiles change (cta-tiles.js).
+// (public/assets/logos/software/): the first stand in the tiles, one each,
+// and the rest come in as the tiles change (cta-tiles.js).
 // The software marks that turn in the tiles, in order: the Home page
 // document's closingCta.marks in Sanity (2026-11-16), shared by every page,
 // falling back to the files the block was built with
@@ -71,7 +71,7 @@ const primaryHref = (primary.href as string | undefined) || site.t("closingCta.p
 // A tablet keeps four, one at each corner of the inner cells (tablet:
 // false for the two it leaves out); a phone four of its own.
 type Tile = { at: [number, number]; narrow: [number, number]; tablet?: false; phone?: [number, number] | null };
-const TILES: Tile[] = [
+const SIX: Tile[] = [
   { at: [0.12, 0], narrow: [0, 0] },
   { at: [0, 0.4], narrow: [1, 0.12], tablet: false, phone: [1, 0.12] },
   { at: [0.06, 1], narrow: [0, 1], phone: null },
@@ -79,6 +79,22 @@ const TILES: Tile[] = [
   { at: [1, 0.6], narrow: [0, 1], tablet: false, phone: [0, 1] },
   { at: [0.88, 1], narrow: [1, 1] },
 ];
+// As many places as there are marks, six to eight (2026-11-29, at the
+// user's word), so an editor adds or takes away a mark and the call sets
+// them out: a seventh crowns the words, in the row over them on the page's
+// middle; an eighth pair takes the rows over and under the words either
+// side of the middle, the one turned half round from the other, as the six
+// are. More than eight marks take turns in the eight places; fewer than six
+// fill the six, repeating. The extra places are the wide screen's alone: a
+// tablet's and a phone's grid have room for four, and the marks take turns
+// in those.
+const EXTRA = (at: [number, number]): Tile => ({ at, narrow: at, tablet: false, phone: null });
+const PLACES: Record<number, Tile[]> = {
+  6: SIX,
+  7: [...SIX, EXTRA([0.5, 0])],
+  8: [...SIX, EXTRA([0.42, 0]), EXTRA([0.58, 1])],
+};
+const TILES = PLACES[Math.min(8, Math.max(6, LOGOS.length))];
 const { t } = doc.id === "homePage" && doc.defaults === (homePage as Doc) ? site : reader(await pageDocument(Astro.locals.sanity, doc.id), doc.defaults);
 // The block names its document for the Visual editor: the Home page's,
 // unless the page passed its own

@@ -61,7 +61,7 @@ const filters = [...new Map((items ?? []).filter((item) => item.category).map((i
         </div>
 
         <div class="insight-grid">
-          {articles.map((article) => <InsightCard {...article} filter />)}
+          {articles.map((article) => <InsightCard {...article} filter level={2} />)}
         </div>
       </div>
       )}

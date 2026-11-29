@@ -45,6 +45,19 @@ export const config: VercelConfig = {
       }
     : { cleanUrls: true }),
   headers: [
+    // Caching (2026-11-29, the performance audit). The bundled styles and
+    // scripts are named by their content (/_astro/name.<hash>.js), so a
+    // browser keeps them for good: a change is a new name. The library
+    // (/assets/: pictures, logos, icons, the fonts) keeps its names, so it
+    // is kept a day, then checked again in the background for a week.
+    {
+      source: '/_astro/(.*)',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+    },
+    {
+      source: '/assets/(.*)',
+      headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+    },
     // The build stamp (astro.config.mjs): read by the Studio, on another
     // origin, and never from a cache, so it always says when the site was
     // last built

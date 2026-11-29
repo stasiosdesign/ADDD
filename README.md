@@ -184,6 +184,12 @@ Set in Vercel (Settings → Environment Variables) and locally in
 | `BEEHIIV_RSS_URL` (instead of the two above) | set | set               | optional                  |
 | `BEEHIIV_WEBHOOK_SECRET` (secret)  | set        | not set                  | not set                   |
 | `CRON_SECRET` (secret)             | set        | not set                  | not set                   |
+| `PUBLIC_SITE_URL` (optional)       | optional   | not set                  | not set                   |
+
+`PUBLIC_SITE_URL` is the site's public address for the canonical links, the
+sharing tags, the sitemap and robots.txt (`astro.config.mjs`, `site`). Left
+unset, Vercel's own production address for the project is used, which is the
+custom domain once one is connected (after the next build).
 
 The Studio's, in committed files: `SANITY_STUDIO_PREVIEW_ORIGIN` (staging's
 URL in `studio/.env.production`, http://localhost:4321 in
@@ -255,7 +261,29 @@ No code changes: add the domain to the Vercel project for Production (and a
 `staging.` domain for the Git branch `staging`, if wanted); set
 `SANITY_STUDIO_PRODUCTION_ORIGIN` (and the preview origin, for a staging
 domain) in `studio/.env.production`, add any new staging origin to Sanity's
-CORS origins, then `npm run studio:deploy`.
+CORS origins, then `npm run studio:deploy`. Rebuild production afterwards (a
+redeploy, or a publish): the canonical links, the sitemap and robots.txt name
+the domain the build saw.
+
+## Search and sharing
+
+Since 2026-11-29 (the SEO and performance audit), in production:
+
+- Every indexable page has a canonical link to its clean address, Open Graph
+  and Twitter tags, and the default share card (`/assets/images/share-card.png`)
+  unless it passes its own picture (a report's cover). `BaseLayout.astro`.
+- The homepage carries ADDD's `Organization` and `WebSite` structured data
+  (the footer's social links as `sameAs` once they are full addresses); each
+  report its `Report`.
+- `sitemap.xml` and `robots.txt` are written after the build
+  (`astro.config.mjs`, `crawlFiles`): the sitemap lists every page that
+  doesn't ask not to be indexed. A held page, the templates, the 404 and the
+  internal pages carry `noindex` and stay out. A review round's robots.txt
+  turns every crawler away; staging sends `X-Robots-Tag: noindex`.
+- Caching (`vercel.ts`): `/_astro/*` for a year (named by content),
+  `/assets/*` a day.
+- Geist Mono is served from `/assets/fonts/` (`src/styles/fonts.css`),
+  Parabolica from the Adobe Fonts kit.
 
 ## The CMS
 
@@ -433,9 +461,12 @@ navigation onto that page.
   with the Lenis version.
 - One inline script sits in `<head>`: it classifies the document load before
   the first paint (see *Page transitions* below).
-- Neither bundle is minified (see `astro.config.mjs`): the minifiers rewrite
-  code for their target browsers, which would change how the site behaves in
-  some of the browsers it supports today. Vercel compresses both in transit.
+- The stylesheet is minified by esbuild aimed at Safari 14 (since 2026-11-29:
+  44 KB on the wire instead of 122 KB, ahead of the first paint); Vite's
+  default, Lightning CSS aimed at Safari 16, wrote media-query range syntax
+  older Safari ignores and dropped `-webkit-backdrop-filter`. The script is
+  not minified: the minifier writes newer syntax than the source uses. See
+  `astro.config.mjs`. Vercel compresses both in transit.
 - `compressHTML` is off. Astro 7 otherwise strips the whitespace between
   elements, which closes up the spaces between inline elements.
 

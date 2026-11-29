@@ -7,7 +7,8 @@
    ============================================================ */
 
 :root {
-  --img-photo: url("/assets/images/allister-presenting.jpg");
+  /* the photograph as WebP (2026-11-29): 31 KB where the JPEG was 604 KB */
+  --img-photo: url("/assets/images/allister-presenting.webp");
 }
 
 /* every former placeholder */

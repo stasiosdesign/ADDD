@@ -156,9 +156,11 @@ const folders: Folder[] = partnerships.map((offer, i) => ({
         {whyTiles.map((item, i) => (
         <ProblemCard title={item.title} text={item.text} titleField={`why.tiles.${i}.title`} textField={`why.tiles.${i}.text`}>
           <span class="tf-why__num" data-page-field={`why.tiles.${i}.number`}>{item.number}</span>
+          {item.photo.src && (
           <div class="problem-card__frame">
             <img class="problem-card__image" src={item.photo.src} width={item.photo.width} height={item.photo.height} alt="" loading="lazy" decoding="async" draggable="false" data-page-field={`why.tiles.${i}.image`} data-page-width="1200">
           </div>
+          )}
         </ProblemCard>
         ))}
       </div>

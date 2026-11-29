@@ -141,9 +141,11 @@
      9–12, and the two joins fall inside the gutters between them, a
      third of a gutter off their middles, never across a column. Equal,
      so the three fields are one size and the bands level. */
+  /* two cards: Grid Columns 3–10, four each, the size three are */
+  .page--grid .problem-grid:not(:has(> :nth-child(3))) { grid-column: 3 / 11; width: auto; margin-inline: 0; }
   .page--grid .problem-grid {
     grid-column: 1 / -1;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--pc-cards), minmax(0, 1fr));
     column-gap: 0;
   }
 

@@ -12,7 +12,6 @@ export const advisoryPage = {
     description: 'Ongoing Advisory is strategic guidance for architecture practices, after or alongside the main strategic work: a regular place to make sense of AI, BIM, software, workflows and digital priorities.',
   },
   hero: {
-    tagline: 'Ongoing Advisory',
     heading: 'Ongoing strategic guidance for architecture practices',
     lede: 'After or alongside the main strategic work, Ongoing Advisory gives practice leaders a regular place to make sense of AI, BIM, software, workflows and digital priorities—before isolated decisions create more complexity.',
     primaryButton: 'Enquire',
@@ -85,8 +84,6 @@ export const advisoryPage = {
     ]),
   },
   difference: {
-    lede: 'Most advisory stops at recommendations. We stay for the decisions.',
-    tagline: 'Difference',
     heading: 'Why Ongoing Advisory stands apart',
     rows: keyed('row', [
       { label: 'Diagnoses root causes, not symptoms', ours: 'Ongoing', others: 'One-off' },
@@ -140,11 +137,6 @@ export const advisoryPage = {
       },
     ]),
   },
-  quote: {
-    quote: 'We thought our problem was choosing between software platforms. It turned out we had no shared understanding of what we actually needed.',
-    name: 'Sarah Mitchell',
-    role: 'Operations director, ADAM Architecture',
-  },
   faq: {
     heading: 'About ADDDvisory',
     questions: keyed('question', [
@@ -154,6 +146,5 @@ export const advisoryPage = {
       { question: 'What if we already have a BIM or digital lead?', answer: 'They benefit most. Ongoing Advisory gives them an external reference point and a framework to bring back to leadership. It also gives their recommendations independent support when decisions reach partner level.' },
       { question: 'When should we choose a Technology Blueprint instead?', answer: 'When you need one evidence-based view of the whole practice before deciding anything, rather than monthly guidance. Many practices begin with a blueprint and continue with Ongoing Advisory once the roadmap is in place.' },
     ]),
-    footLine: 'Have any other questions?',
   },
 };

@@ -34,10 +34,13 @@ import DraftModeLabel from "../components/DraftModeLabel.astro";
 import HoldingPage from "../components/HoldingPage.astro";
 import { BUILD_STAMP } from "../build-stamp.js";
 import { HOLD } from "../holding";
+import { reader, siteDocument, type Doc } from "../sanity/content";
+import { homePage as homeDefaults } from "../sanity/defaults/home";
 
 // Site stylesheets, bundled into one file in this order — the cascade order
 // the pages have always loaded them in, after the scaling system that sets
-// the size every other sheet is measured in.
+// the size every other sheet is measured in. The site's own font first.
+import "../styles/fonts.css";
 import "../styles/scaling.css";
 import "../styles/lenis.css";
 import "../styles/styles.css";
@@ -56,7 +59,6 @@ import "../styles/page-grid.css";
 import "../styles/approach-stack.css";
 import "../styles/coin-stack.css";
 import "../styles/sticky-title.css";
-import "../styles/stack-cards.css";
 import "../styles/stack-space.css";
 import "../styles/service-deck.css";
 import "../styles/folder-doc.css";
@@ -93,9 +95,15 @@ interface Props {
   /** For sharing (2026-11-16, the newsletter's issues): the picture a link
       to the page shows, and that the page is an article; none by default. */
   share?: { image?: string; article?: boolean };
+  /** A page search engines should leave out (the 404); a held page and
+      every deployment but production are left out anyway. */
+  noindex?: boolean;
+  /** The page's structured data (schema.org, as JSON-LD), beside the
+      site's own on the homepage: a report's Article, say. */
+  schema?: Record<string, unknown>;
 }
 
-const { title, description, pageName, home = false, held = false, theme: pageTheme = "light", doc, footer = true, share } = Astro.props;
+const { title, description, pageName, home = false, held = false, theme: pageTheme = "light", doc, footer = true, share, noindex = false, schema } = Astro.props;
 // A held page (src/holding.ts) shows the holding page in place of its own,
 // on black: the page's own content is not rendered, and is back as it was
 // once the switch is off or the page is no longer held
@@ -114,6 +122,34 @@ const page = pageName.toLowerCase().replace(/\s+/g, "-");
 const staging = __DEPLOYMENT__ !== "production";
 const editable = __DEPLOYMENT__ === "staging" || __DEPLOYMENT__ === "development";
 const draftMode = staging && Astro.locals.draftMode;
+
+// Search and sharing (2026-11-29, the SEO audit). The page's canonical
+// address is its clean one on the live site (astro.config.mjs, `site`): no
+// .html, no trailing slash. A page shared without a picture of its own
+// shows the site's card. A held page, the 404 and every deployment but
+// production ask not to be indexed; the sitemap leaves out every page that
+// asks (astro.config.mjs, crawlFiles).
+const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").replace(/(.)\/$/, "$1");
+const canonical = new URL(path, Astro.site).href;
+const shareImage = new URL(share?.image ?? "/assets/images/share-card.png", Astro.site).href;
+const indexable = !staging && !holding && !noindex;
+// The site's own structured data, on the homepage: ADDD as an organisation,
+// with its social profiles from the footer (the Home page document), and the
+// website it publishes
+const site = home ? reader(await siteDocument(Astro.locals), homeDefaults as Doc) : null;
+const sameAs = site ? ["footer.linkedin", "footer.instagram", "footer.youtube"].map((f) => site.t(f)).filter((href) => /^https?:\/\//.test(href)) : [];
+const origin = new URL("/", Astro.site).href;
+const structured = [
+  ...(home
+    ? [
+        { "@context": "https://schema.org", "@type": "Organization", "@id": `${origin}#organization`, name: "ADDD", url: origin, logo: new URL("/assets/icons/webclip.png", Astro.site).href, ...(sameAs.length ? { sameAs } : {}) },
+        { "@context": "https://schema.org", "@type": "WebSite", "@id": `${origin}#website`, name: "ADDD", url: origin, inLanguage: "en-GB", publisher: { "@id": `${origin}#organization` } },
+      ]
+    : []),
+  ...(schema && indexable ? [{ "@context": "https://schema.org", ...schema }] : []),
+];
+// JSON inside a <script>: "<" escaped so no value can close the element
+const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
 ---
 <!DOCTYPE html>
 <html lang="en-GB" data-page={page} data-theme={theme} data-draft={draftMode ? "" : undefined}>
@@ -122,15 +158,18 @@ const draftMode = staging && Astro.locals.draftMode;
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content={description}>
-{share && (<>
-<meta property="og:type" content={share.article ? "article" : "website"}>
+{indexable && <link rel="canonical" href={canonical}>}
+<meta property="og:type" content={share?.article ? "article" : "website"}>
+<meta property="og:site_name" content="ADDD">
+<meta property="og:locale" content="en_GB">
 <meta property="og:title" content={title}>
 <meta property="og:description" content={description}>
-{share.image && <meta property="og:image" content={share.image}>}
-<meta name="twitter:card" content={share.image ? "summary_large_image" : "summary"}>
-</>)}
+<meta property="og:url" content={canonical}>
+<meta property="og:image" content={shareImage}>
+<meta name="twitter:card" content="summary_large_image">
 <meta name="build" content={BUILD_STAMP}>
-{staging && <meta name="robots" content="noindex, nofollow">}
+{staging ? <meta name="robots" content="noindex, nofollow"> : !indexable && <meta name="robots" content="noindex">}
+{structured.map((data) => <script type="application/ld+json" set:html={jsonLd(data)} />)}
 {/* How this document load arrives — the logo intro or the wipe's reveal —
     decided before the first paint, so a loader that is not going to play is
     never shown. The intro is the homepage's, and only a genuine load of it
@@ -162,11 +201,16 @@ const draftMode = staging && Astro.locals.draftMode;
 <noscript><style>.morph-loader { display: none; }</style></noscript>
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icons/webclip.png">
+{/* The fonts: Parabolica from Adobe Fonts (the kit's stylesheet imports
+    Adobe's p.typekit.net one, so that connection opens early too), Geist
+    Mono from the site (src/styles/fonts.css), its Latin file fetched at
+    once. Early connections to the script CDN and Sanity's image CDN. */}
 <link rel="preconnect" href="https://use.typekit.net" crossorigin>
+<link rel="preconnect" href="https://p.typekit.net">
 <link rel="stylesheet" href="https://use.typekit.net/lzu8hkz.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap">
+<link rel="preload" href="/assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://cdn.sanity.io">
 </head>
 <body data-barba="wrapper">
 <MorphLoader />
@@ -201,7 +245,8 @@ const draftMode = staging && Astro.locals.draftMode;
     and so does a review round, which is never edited. */}
 {editable && (
 <script>
-  if (window.self !== window.top) import("../sanity/live-preview");
+  // the deployment checked here too, so a production build has no file of it
+  if ((__DEPLOYMENT__ === "staging" || __DEPLOYMENT__ === "development") && window.self !== window.top) import("../sanity/live-preview");
 </script>
 )}
 {/* Staging, a review round and development: website comments, the CMS
@@ -212,7 +257,7 @@ const draftMode = staging && Astro.locals.draftMode;
     its seeds. */}
 {staging && (
 <script>
-  if (window.opener && window.self === window.top) {
+  if (__DEPLOYMENT__ !== "production" && window.opener && window.self === window.top) {
     const studio = import.meta.env.DEV ? "http://localhost:3333" : "https://addd.sanity.studio";
     import("../sanity/review-notes").then(({ designer, seeds }) => {
       (window as unknown as { cmsComments?: object }).cmsComments = { users: [designer], seeds };

@@ -1,6 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {HomeIcon} from '@sanity/icons/Home'
-import {buttonField, headingField, hrefField, imageField, itemsField, leadField, linesField, pageSection, sectionHead, seoSection, taglineField, textField} from '../shared/fields'
+import {buttonField, headingField, hrefField, imageField, itemsField, leadField, linesField, pageSection, retired, sectionHead, seoSection, taglineField, textField, counted} from '../shared/fields'
 import {bookingSection, closingCtaExtras, footerSection, navSection, signupSection} from './site-wide'
 
 /* The Home page, one section per part of the page, in the order the page
@@ -34,8 +34,8 @@ export const homePage = defineType({
       hrefField(undefined, 'primaryHref', 'First button link'),
       buttonField(undefined, 'secondaryButton', 'Second button label'),
       hrefField(undefined, 'secondaryHref', 'Second button link'),
-      linesField('fieldWords', 'Words over the pattern', 'Ten, one per line.'),
-      linesField('screenWords', 'Words lower down', 'Ten, one per line.'),
+      counted(linesField('fieldWords', 'Words over the pattern'), 10, 10, 'Ten words, each with its own place on the pattern. Short words read best.'),
+      counted(linesField('screenWords', 'Words lower down'), 10, 10, 'Ten words, each with its own place. Short words read best.'),
       textField('Subjects separated by ·.', 'fieldText', 'Pattern text', 3),
     ]),
     pageSection('logos', 'Logo strip', '', [
@@ -71,11 +71,17 @@ export const homePage = defineType({
       itemsField('steps', 'Steps', 'step'),
     ]),
     pageSection('cost', 'The cost of standing still', '', [
-      ...sectionHead(),
+      headingField(),
+      // the standfirst and the tagline, not shown by the page
+      retired(leadField()),
+      retired(taglineField()),
       itemsField('cards', 'Cards', 'tile'),
     ]),
     pageSection('routes', 'Ways to work with ADDD', '', [
-      ...sectionHead(),
+      headingField(),
+      // the standfirst and the tagline, not shown by the folders' deck
+      retired(leadField()),
+      retired(taglineField()),
       buttonField(),
       hrefField(undefined, 'buttonHref', 'Button link'),
       headingField('E.g. “Service” (Service N°01).', 'label', 'Folder label'),
@@ -83,7 +89,8 @@ export const homePage = defineType({
       itemsField('cards', 'Folders', 'routeCard'),
     ]),
     pageSection('testimonials', 'Testimonials', '', [
-      headingField(),
+      // the heading, not shown: the slider opens on the quotes
+      retired(headingField()),
       itemsField('items', 'Quotes', 'quote'),
     ]),
     pageSection('credentials', 'Credentials', '', [
@@ -103,25 +110,26 @@ export const homePage = defineType({
       itemsField('questions', 'More questions', 'faqItem'),
       // the comparison the questions replaced: no longer shown, kept while
       // the live site still reads them
-      ...sectionHead().map((f) => ({...f, hidden: true})),
-      {...headingField('The left side’s title (no longer shown).', 'forTitle', 'Left title'), hidden: true},
-      {...headingField('The right side’s title (no longer shown).', 'notTitle', 'Right title'), hidden: true},
+      ...sectionHead().map(retired),
+      retired(headingField(undefined, 'forTitle', 'Left title')),
+      retired(headingField(undefined, 'notTitle', 'Right title')),
     ]),
     pageSection('research', 'Research & Insights', '', [
-      // the standfirst, no longer shown (2026-11-05)
-      {...leadField('No longer shown.'), hidden: true},
       textField('A line break starts line two.', 'heading', 'Heading', 2),
-      taglineField(undefined, 'signupTagline', 'Signup tagline'),
-      headingField(undefined, 'signupHeading', 'Signup heading'),
+      // the standfirst, no longer shown (2026-11-05), and a signup's words:
+      // the signup is the Newsletter signup section's (the footer's)
+      retired(leadField()),
+      retired(taglineField(undefined, 'signupTagline', 'Signup tagline')),
+      retired(headingField(undefined, 'signupHeading', 'Signup heading')),
     ]),
     pageSection('closingCta', 'Closing call to action', 'Shown on most pages.', [
       // the label on the left, no longer shown (2026-11-04); kept so the
       // code on main can still read it, hidden from the form
-      {...taglineField('No longer shown.', 'label', 'Label'), hidden: true},
+      retired(taglineField(undefined, 'label', 'Label')),
       headingField(),
       buttonField(undefined, 'primaryButton', 'First button label'),
       // the second button, no longer shown (one button since 2026-11-16)
-      {...buttonField('No longer shown.', 'secondaryButton', 'Second button label'), hidden: true},
+      retired(buttonField(undefined, 'secondaryButton', 'Second button label')),
       ...closingCtaExtras,
     ]),
     navSection,

@@ -1,6 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {RocketIcon} from '@sanity/icons/Rocket'
-import {buttonField, headingField, itemsField, leadField, linesField, pageSection, sectionHead, seoSection, stageItemsField, taglineField, textField, timelineField, timelineKeyFields} from '../shared/fields'
+import {buttonField, headingField, itemsField, leadField, linesField, pageSection, retired, sectionHead, seoSection, stageItemsField, taglineField, textField, timelineField, timelineKeyFields, counted, placed} from '../shared/fields'
 
 /* The AEC Tech Partners page, one section per part of the page, in the
    order the page shows them (src/pages/tech-firms.astro; the page's own
@@ -44,18 +44,18 @@ export const techFirmsPage = defineType({
     ]),
     pageSection('why', 'Why ADDD', '', [
       ...sectionHead(),
-      itemsField('tiles', 'Cards', 'tile'),
+      counted(itemsField('tiles', 'Cards', 'tile'), 2, 4, 'Two to four cards, side by side in one strip.'),
       headingField(undefined, 'benefitsTitle', 'Benefits heading'),
       linesField('benefits', 'Benefits'),
       textField(undefined, 'note', 'Note', 3),
     ]),
-    pageSection('routes', 'Objectives (no longer shown)', '', [
-      itemsField('items', 'Objectives', 'tile'),
-    ]),
+    // the objectives, removed from the page (2026-11-04)
+    retired(pageSection('routes', 'Objectives', '', [itemsField('items', 'Objectives', 'tile')])),
     pageSection('services', 'Ways to work with ADDD', '', [
       taglineField(undefined, 'tagline', 'Heading'),
       linesField('statements', 'Statements', 'One per line; three reads best.'),
-      itemsField('cards', 'Routes (no longer shown)', 'tile'),
+      // the routes' cards, replaced by the statements
+      retired(itemsField('cards', 'Routes', 'tile')),
     ]),
     pageSection('example', 'Episode format', '', [
       ...sectionHead(),
@@ -63,10 +63,10 @@ export const techFirmsPage = defineType({
     ]),
     pageSection('options', 'Partnership options', '', [
       // the standfirst, no longer shown (2026-11-05)
-      {...leadField('No longer shown.'), hidden: true},
+      retired(leadField()),
       taglineField(),
       headingField(),
-      itemsField('cards', 'Partnerships', 'priceCard', 'The first three folders.'),
+      placed(itemsField('cards', 'Partnerships', 'priceCard'), 'The first three folders; each opens its paper in Partnership papers.'),
       headingField('E.g. “Partnership” (Partnership N°01).', 'folderLabel', 'Folder label'),
       headingField(undefined, 'folderGo', 'Folder link words'),
       headingField('E.g. “ADDD :: AEC Tech Partners”.', 'series', 'Papers: series'),
@@ -79,39 +79,37 @@ export const techFirmsPage = defineType({
       buttonField('Unless a card has its own.', 'ctaLabel', 'Papers: button'),
     ]),
     pageSection('more', 'Smaller placements', 'The last two folders.', [
-      {...headingField('No longer shown.'), hidden: true},
-      itemsField('cards', 'Placements', 'priceCard'),
+      retired(headingField()),
+      placed(itemsField('cards', 'Placements', 'priceCard'), 'The last two folders; each opens its paper in Partnership papers.'),
     ]),
     pageSection('documents', 'Partnership papers', 'One per folder, in order.', [
-      defineField({name: 'items', title: 'Papers', type: 'array', of: [partnerDocument]}),
+      placed(defineField({name: 'items', title: 'Papers', type: 'array', of: [partnerDocument]}), 'One per folder: the three partnerships, then the two placements.'),
     ]),
     pageSection('process', 'Process and independence', '', [
       ...sectionHead(),
       timelineField(),
       // the timeline is one field since 2026-11-17 (timelineField); the old
       // lists are kept so the code on main can still read them, hidden
-      {...itemsField('tiles', 'Steps', 'tile', 'No longer shown.'), hidden: true},
-      {...linesField('phases', 'Phases', 'No longer shown.'), hidden: true},
+      retired(itemsField('tiles', 'Steps', 'tile')),
+      retired(linesField('phases', 'Phases')),
       headingField(undefined, 'measurementTitle', 'Measurement heading'),
       textField('For promotional partnerships.', 'measurement', 'Measurement'),
       textField(undefined, 'intelligenceMeasurement', 'Intelligence measurement', 3),
       headingField(undefined, 'independenceTitle', 'Independence heading'),
       linesField('independence', 'Independence statement'),
-      {...stageItemsField('No longer shown.'), hidden: true},
+      retired(stageItemsField()),
       ...timelineKeyFields(),
     ]),
     pageSection('closingCta', 'Closing call to action', 'Only on this page.', [
       // the label on the left, no longer shown (2026-11-04); kept so the
       // code on main can still read it, hidden from the form
-      {...taglineField('No longer shown.', 'label', 'Label'), hidden: true},
+      retired(taglineField(undefined, 'label', 'Label')),
       headingField(),
       leadField(),
       buttonField('Opens the enquiry form.', 'primaryButton', 'First button label'),
-      buttonField('Scrolls to the options.', 'secondaryButton', 'Second button label'),
+      // the second button, not shown (the call to action has one)
+      retired(buttonField(undefined, 'secondaryButton', 'Second button label')),
     ]),
-    // The four cards the page showed before its redesign, kept so the code
-    // on main can still read them; hidden from the form.
-    defineField({...pageSection('opportunities', 'Opportunities (retired)', 'No longer shown.', [itemsField('items', 'Opportunities', 'tile')]), hidden: true}),
   ],
   preview: {prepare: () => ({title: 'AEC Tech Partners page'})},
 })

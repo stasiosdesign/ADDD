@@ -1,6 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {PresentationIcon} from '@sanity/icons/Presentation'
-import {buttonField, headingField, hrefField, itemsField, leadField, linesField, pageSection, sectionHead, seoSection, stageDetailsField, stageItemsField, taglineField, textField, timelineField, timelineKeyFields} from '../shared/fields'
+import {buttonField, headingField, hrefField, itemsField, leadField, linesField, pageSection, retired, sectionHead, seoSection, stageDetailsField, stageItemsField, taglineField, textField, timelineField, timelineKeyFields, counted, placed} from '../shared/fields'
 
 /* The Workflow Workshop page, one section per part of the page, in the
    order the page shows them (src/pages/workshops-audits.astro; the page's
@@ -48,50 +48,41 @@ export const workshopPage = defineType({
       linesField('figureNote', 'Drawing: note'),
     ]),
     pageSection('symptoms', 'Does this sound like your practice?', '', [
-      ...sectionHead(),
-      itemsField('tiles', 'Cards', 'tile'),
+      headingField(),
+      counted(itemsField('tiles', 'Cards', 'tile'), 2, 4, 'Two to four cards, side by side in one strip. A fourth card repeats the first drawing.'),
     ]),
     pageSection('method', 'Inside the Workshop', '', [
-      // the line under the heading, no longer shown (2026-11-04); kept so
-      // the code on main can still read it, hidden from the form
-      {...leadField('No longer shown.'), hidden: true},
       taglineField(),
       headingField(),
       headingField('E.g. “Outcome” (Outcome N°01).', 'folderLabel', 'Folder label'),
       headingField(undefined, 'folderGo', 'Folder link words'),
-      itemsField('tiles', 'Folders', 'folderCard'),
+      placed(itemsField('tiles', 'Folders', 'folderCard'), 'Each folder opens the document in the same place below.'),
       headingField('E.g. “ADDD :: Workflow Workshop”.', 'series', 'Papers: series'),
       headingField(undefined, 'summaryLabel', 'Papers: summary label'),
       headingField(undefined, 'pointsLabel', 'Papers: list label'),
-      defineField({name: 'documents', title: 'Folder documents', type: 'array', description: 'In the folders’ order.', of: [folderDocument]}),
+      placed(defineField({name: 'documents', title: 'Folder documents', type: 'array', of: [folderDocument]}), 'One per folder, in the folders’ order.'),
     ]),
     pageSection('journey', 'Workshop Process', '', [
       ...sectionHead(),
       timelineField(),
       // the timeline is one field since 2026-11-17 (timelineField); the old
       // lists are kept so the code on main can still read them, hidden
-      {...itemsField('steps', 'Stages', 'step', 'No longer shown.'), hidden: true},
-      {...stageDetailsField('No longer shown.'), hidden: true},
-      {...stageItemsField('No longer shown.'), hidden: true},
+      retired(itemsField('steps', 'Stages', 'step')),
+      retired(stageDetailsField()),
+      retired(stageItemsField()),
       ...timelineKeyFields(),
     ]),
     pageSection('pricing', 'Pricing', '', [
-      // the standfirst and the small tab over the heading, no longer shown
-      // (2026-11-05); kept so the code on main can still read them
-      {...leadField('No longer shown.'), hidden: true},
-      {...taglineField('No longer shown.'), hidden: true},
       defineField({name: 'headingLead', title: 'Heading, first words', type: 'string', description: 'E.g. “Half a day.”'}),
       headingField('E.g. “A clear place to start.”'),
       itemsField('tiles', 'Rows', 'tile'),
       {...itemsField('cards', 'Price cards', 'priceCard', '“Title — detail” adds a detail; the second card makes the Blueprint panel.'), options: FIXED},
     ]),
     pageSection('faq', 'Common questions', '', [
-      // the small tab over the heading, no longer shown (2026-11-04); kept
-      // so the code on main can still read it, hidden from the form
-      {...taglineField('No longer shown.'), hidden: true},
       headingField(),
       itemsField('questions', 'Questions', 'faqItem'),
-      defineField({name: 'footLine', title: 'Line under the questions', type: 'string'}),
+      // a line under the questions, not shown by the FAQ panel
+      retired(defineField({name: 'footLine', title: 'Line under the questions', type: 'string'})),
     ]),
     pageSection('closing', 'Closing call to action', 'The heading is edited on the Home page.', [
       buttonField(),

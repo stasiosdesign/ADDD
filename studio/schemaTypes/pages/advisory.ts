@@ -1,6 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {UsersIcon} from '@sanity/icons/Users'
-import {headingField, heroSection, imageField, itemsField, leadField, linesField, pageSection, quoteSection, sectionHead, seoSection, taglineField} from '../shared/fields'
+import {buttonField, headingField, imageField, itemsField, leadField, linesField, pageSection, quoteSection, retired, sectionHead, seoSection, taglineField, placed, counted} from '../shared/fields'
 
 /* The Ongoing Advisory page, one section per part of the page, in the order the
    page shows them (src/pages/advisory.astro; the page's own words in
@@ -19,19 +19,22 @@ export const advisoryPage = defineType({
   icon: UsersIcon,
   fields: [
     seoSection(),
-    heroSection('', 'Opens the booking calendar.', 'Scrolls to the pricing.', [
+    pageSection('hero', 'Opening', '', [
+      headingField(),
+      leadField(),
+      buttonField('Opens the booking calendar.', 'primaryButton', 'First button label'),
+      buttonField('Scrolls to the pricing.', 'secondaryButton', 'Second button label'),
       headingField(undefined, 'figureFrame', 'Drawing: frame label'),
       headingField(undefined, 'figurePlatform', 'Drawing: middle'),
-      linesField('figureTags', 'Drawing: parts'),
+      placed(linesField('figureTags', 'Drawing: parts'), 'One per part of the drawing, round the loop.'),
+      // the tagline, not shown by the cycle hero
+      retired(taglineField()),
     ]),
     pageSection('statement', 'Statement', '', [leadField('A line break starts a new line.', 'statement', 'Statement', 3)]),
     pageSection('structure', 'How it works', '', [
-      // the standfirst, no longer shown (2026-11-05); kept so the code on
-      // main can still read it
-      {...leadField('No longer shown.'), hidden: true},
       taglineField(),
       headingField(),
-      itemsField('tiles', 'Panels', 'tile', 'Only the first four show.'),
+      placed(itemsField('tiles', 'Panels', 'tile'), 'Each panel has its own drawing: themes, members, photos, membership.'),
       defineField({
         name: 'chips',
         title: 'First panel: themes',
@@ -76,21 +79,15 @@ export const advisoryPage = defineType({
           }),
         ],
       }),
-      // the four squares before 2026-11-05, no longer shown; kept so the code
-      // on main can still read them
-      ...[1, 2, 3, 4].flatMap((n) => [
-        {...imageField('No longer shown.', `image${n}`, `Picture ${n}`), hidden: true},
-        {...defineField({name: `title${n}`, title: `Theme ${n}`, type: 'string', description: 'No longer shown.'}), hidden: true},
-      ]),
     ]),
     pageSection('impact', 'Impact', '', [
       ...sectionHead(),
-      itemsField('tiles', 'Cards', 'tile'),
+      counted(itemsField('tiles', 'Cards', 'tile'), 3, 4, 'Three or four cards, in one row.'),
     ]),
     pageSection('difference', 'Difference', '', [
       // the standfirst and the small tab, no longer shown (2026-11-05)
-      {...leadField('No longer shown.'), hidden: true},
-      {...taglineField('No longer shown.'), hidden: true},
+      retired(leadField()),
+      retired(taglineField()),
       headingField(),
       itemsField('rows', 'Rows', 'compareRow'),
       headingField(undefined, 'oursLabel', 'Column: ours'),
@@ -101,11 +98,13 @@ export const advisoryPage = defineType({
       ...sectionHead(),
       itemsField('cards', 'Cards', 'priceCard'),
     ]),
-    quoteSection('Not shown on the page.'),
+    // the page's own quote, not shown: the page has the site's testimonials
+    retired(quoteSection()),
     pageSection('faq', 'Answers', '', [
       headingField(),
       itemsField('questions', 'Questions', 'faqItem'),
-      defineField({name: 'footLine', title: 'Line under the questions', type: 'string'}),
+      // a line under the questions, not shown by the FAQ panel
+      retired(defineField({name: 'footLine', title: 'Line under the questions', type: 'string'})),
     ]),
   ],
   preview: {prepare: () => ({title: 'Ongoing Advisory page'})},

@@ -21,7 +21,8 @@
      - now and then (EVERY, give or take JITTER), while the section is on
        the screen and the tab in front, one tile (never the one before)
        has a fine red line round its cell and its mark fades into one not
-       standing in a tile just then, and the line fades. Nothing moves with
+       standing in a tile just then (or, every mark standing, trades marks
+       with another tile far from it), and the line fades. Nothing moves with
        reduced motion; the grid and tiles are laid out all the same.
 
    Laid out again whenever the field is set out (dotgrid:set: its pitch,
@@ -197,14 +198,26 @@ export function initCtaTiles(container) {
       last = tile;
       const showing = new Set(shown.map((t) => front(t).getAttribute("src")));
       const fresh = pool.filter((src) => !showing.has(src));
-      if (!fresh.length) return;
-      const next = fresh[Math.floor(Math.random() * fresh.length)];
-      tile.classList.add("is--turning");
-      later(() => {
-        back(tile).setAttribute("src", next);
-        tile.classList.toggle("is--b");
-      }, LINE_IN);
-      later(() => tile.classList.remove("is--turning"), LINE_IN + LINE_HOLD);
+      // every mark standing in a place (as many marks as places): the tile
+      // trades its mark with another's, the farthest of three picked at
+      // random, so the two lines are never side by side
+      let pair = [];
+      if (fresh.length) pair = [[tile, fresh[Math.floor(Math.random() * fresh.length)]]];
+      else {
+        const others = shown.filter((t) => t !== tile).sort(() => Math.random() - 0.5).slice(0, 3);
+        const at = (t) => [parseFloat(t.style.getPropertyValue("--cell-x")), parseFloat(t.style.getPropertyValue("--cell-y"))];
+        const [tx, ty] = at(tile);
+        const other = others.reduce((a, b) => (Math.hypot(...at(b).map((v, k) => v - [tx, ty][k])) > Math.hypot(...at(a).map((v, k) => v - [tx, ty][k])) ? b : a));
+        pair = [[tile, front(other).getAttribute("src")], [other, front(tile).getAttribute("src")]];
+      }
+      pair.forEach(([t, next]) => {
+        t.classList.add("is--turning");
+        later(() => {
+          back(t).setAttribute("src", next);
+          t.classList.toggle("is--b");
+        }, LINE_IN);
+        later(() => t.classList.remove("is--turning"), LINE_IN + LINE_HOLD);
+      });
     }
     const schedule = () => {
       clearTimeout(timer);

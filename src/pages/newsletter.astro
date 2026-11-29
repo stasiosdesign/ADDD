@@ -71,7 +71,7 @@ const filters = items?.length
       <div class="insight-archive">
         {posts.length ? (
         <div class="insight-grid">
-          {articles.map((article) => <InsightCard {...article} />)}
+          {articles.map((article) => <InsightCard {...article} level={2} />)}
         </div>
         ) : (
         <p class="text-md" data-page-field="archive.empty">{t("archive.empty")}</p>
@@ -88,7 +88,7 @@ const filters = items?.length
         </div>
 
         <div class="insight-grid">
-          {articles.map((article) => <InsightCard {...article} filter />)}
+          {articles.map((article) => <InsightCard {...article} filter level={2} />)}
         </div>
       </div>
       )}

@@ -148,7 +148,16 @@ const related: Card[] = others.slice(0, 6).map((other) => {
   description={item.summary ?? item.standfirst ?? ""}
   pageName={item.title}
   doc={{ id: item._id, type: "report" }}
-  share={cover ? { image: cover.src } : undefined}
+  share={cover ? { image: cover.src, article: true } : { article: true }}
+  schema={{
+    "@type": "Report",
+    headline: item.title,
+    ...(text(item.summary ?? item.standfirst) ? { description: text(item.summary ?? item.standfirst) } : {}),
+    ...(cover ? { image: cover.src } : {}),
+    ...(/^\d{4}-\d{2}-\d{2}/.test(item.publishedAt ?? "") ? { datePublished: item.publishedAt } : {}),
+    ...(text(item.author) ? { author: { "@type": "Person", name: text(item.author) } } : {}),
+    publisher: { "@type": "Organization", name: "ADDD", url: new URL("/", Astro.site).href },
+  }}
 >
 <main class="page--grid page--report">
 

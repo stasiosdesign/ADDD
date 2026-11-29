@@ -184,6 +184,24 @@ the package as an option that is off by default, switched on in
   laid out by `src/sanity/timeline.ts` for the page and the live preview.
   The old split lists (`steps`, `details`, `stageItems`, `tiles`, `phases`)
   stay hidden in the schema for the code on `main`.
+- **A field the site stops reading** (the audit of 29 Nov 2026): wrap it in
+  `retired()` (`studio/schemaTypes/shared/fields.ts`), which hides it and keeps
+  its words in the datasets; deleting it from the schema would show them as
+  unknown fields. Delete a field outright only when no document in either
+  dataset holds it, and take its words out of the defaults. A shared block
+  (card, step, price card) shows in each list only the parts the page draws:
+  `OMITS` in `studio/schemaTypes/objects/blocks.ts`, by page and list.
+- **Lists and their counts** (29 Nov 2026): a list the page lays out
+  for a range of blocks says so and is held to it with `counted()` (the
+  problem-card strips 2–4, the gains rows 3–4); the layout adapts to the
+  count in CSS (`:has(> :nth-child(n))`), never by a block's place. A
+  list whose blocks are paired by position with a drawing or a paper
+  (folders and their papers, the bento, the Blueprint's cards, the cycle's
+  parts) is `placed()`: changed in place, never added, removed or moved.
+  Never pair a block with anything by its index in new code: give the
+  block the field (as cards' own `href`, `LINKED` in `blocks.ts`). The
+  closing CTA sets out one place per software mark, 6 to 8
+  (`ClosingCta.astro`, `PLACES`); more marks take turns.
 - `studio/package.json` pins an exact release. A CMS release updates this
   Studio by itself: `.github/workflows/studio-update.yml` (started by the
   package's release, or by hand from the Actions tab) installs the version
