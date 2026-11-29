@@ -23,6 +23,10 @@ export const config: VercelConfig = {
   // (scripts/vercel-ignore.sh), and Vercel lists a skipped deployment as
   // "Canceled", which hid staging from the project's Active Branches. The
   // cost is one more build per CMS release, well inside the Hobby plan's limit.
+  // Claude's working branches (claude/...) are never built (29 Nov 2026, at
+  // the user's word): work reaches Vercel only when merged into staging or
+  // main. Exit 0 skips the build, anything else builds.
+  ignoreCommand: 'case "$VERCEL_GIT_COMMIT_REF" in claude/*) exit 0;; esac; exit 1',
 
   // Clean addresses (/about, not /about.html), since 9 Nov 2026. Production is
   // built as files (about.html, astro.config.mjs): Vercel serves each at its
