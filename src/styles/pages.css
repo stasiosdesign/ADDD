@@ -767,6 +767,8 @@
      intrinsic minimum and run past the gutter on a phone. */
   .pg-hero__grid { flex-direction: column; gap: 2.5rem; align-items: stretch; }
   .pg-hero__col .h1, .pg-hero__col .h2 { max-width: none; }
+  /* the lede a reading measure, not the tablet's whole width (2026-11-29) */
+  .pg-hero__col .text-md { max-width: 36rem; }
   /* minmax(0, …) so a column is never widened by content that cannot
      wrap — it wraps or scales inside the track instead. */
   .grid--2, .grid--3, .grid--4, .insight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

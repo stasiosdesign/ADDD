@@ -225,7 +225,7 @@ const marks = !showMarks ? [] : await Promise.all(
   <div class="br-hero__flow">
     <div class="br-hero__screen">
       {label && <p class="br-hero__label" data-page-field={labelField}>{label}</p>}
-      <h1 class:list={["br-hero__heading", { "is--long": longLines }]} data-page-field={headingField}>{headingLines.map((line, i) => <>{i > 0 && " "}<span class="br-hero__first">{line}</span></>)}</h1>
+      <h1 class:list={["br-hero__heading", { "is--long": longLines }]} data-page-field={headingField}>{headingLines.map((line, i) => <>{i > 0 && " "}<span class="br-hero__first" data-line>{line}</span></>)}</h1>
       {lede && <p class="br-hero__lede" data-page-field={ledeField}>{lede}</p>}
       <div class="br-hero__actions"><slot name="actions" /></div>
       {showMarks && (
@@ -242,7 +242,7 @@ const marks = !showMarks ? [] : await Promise.all(
     {statementLines.length > 0 ? (
     <div class="br-hero__next">
       <p class:list={["br-hero__statement", { "is--even": statementEven }]} data-page-field={statementField} data-br-statement aria-label={statementLines.join(" ")}>
-        {statementLines.map((line, i) => <>{i > 0 && " "}<span class="br-hero__line" aria-hidden="true"><span class="br-hero__ink">{line}</span></span></>)}
+        {statementLines.map((line, i) => <>{i > 0 && " "}<span class="br-hero__line" aria-hidden="true" data-line><span class="br-hero__ink">{line}</span></span></>)}
       </p>
     </div>
     ) : (

@@ -341,11 +341,14 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
+/* On whole pixels, not the bar's fluid em (2026-11-29): at 17.3 by 12.4px
+   the three lines fell between pixels and drew at uneven weights and
+   gaps. 18 by 12, the lines 2px at 0, 5 and 10: crisp at any width. */
 .mega-nav__burger-lines {
   position: relative;
   display: block;
-  width: 1.125em;
-  height: .75em;
+  width: 18px;
+  height: 12px;
 }
 .mega-nav__burger-lines > span {
   position: absolute;
@@ -360,17 +363,17 @@
     opacity .15s linear .1s;
 }
 .mega-nav__burger-lines > span:nth-child(1) { top: 0; }
-.mega-nav__burger-lines > span:nth-child(2) { top: calc(50% - 1px); }
-.mega-nav__burger-lines > span:nth-child(3) { top: calc(100% - 2px); }
+.mega-nav__burger-lines > span:nth-child(2) { top: 5px; }
+.mega-nav__burger-lines > span:nth-child(3) { top: 10px; }
 .mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span {
   transition:
     top .2s cubic-bezier(.4, 0, .2, 1),
     transform .28s cubic-bezier(.3, 1.35, .5, 1) .16s,
     opacity .1s linear;
 }
-.mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span:nth-child(1) { top: calc(50% - 1px); transform: rotate(45deg); }
+.mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span:nth-child(1) { top: 5px; transform: rotate(45deg); }
 .mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span:nth-child(2) { opacity: 0; transform: scaleX(.3); }
-.mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span:nth-child(3) { top: calc(50% - 1px); transform: rotate(-45deg); }
+.mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span:nth-child(3) { top: 5px; transform: rotate(-45deg); }
 @media (prefers-reduced-motion: reduce) {
   .mega-nav__burger-lines > span,
   .mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span { transition-duration: .01s; transition-delay: 0s; }

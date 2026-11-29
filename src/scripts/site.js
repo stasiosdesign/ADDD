@@ -28,6 +28,7 @@ import { initHeroParallax, initDepthTransitions, initGlobalParallax, initProblem
 import { initLineReveal, initHeroRise, initStackCards, LINE_REVEAL } from "./reveals.js";
 import { initInsightSlider } from "./insight-slider.js";
 import { initApproachSlides, initShutterScrollTransition } from "./approach-slides.js";
+import { initLineBreaks } from "./line-breaks.js";
 import { initFilterGroups } from "./filter-groups.js";
 import { initColumnGrid } from "./column-grid.js";
 import { initScrollbar } from "./scrollbar.js";
@@ -471,6 +472,8 @@ function resetPage(container) {
 // was found in, and is bound again on every navigation because that container
 // is replaced.
 const PAGE_COMPONENTS = [
+  // first, so every heading is set on its lines before anything measures it
+  ["h1, h2, h3, h4, .h1, .h2, .h3, .h4, .statement, [class*=\"__heading\"], [class*=\"__title\"], [class*=\"__statement\"]", initLineBreaks],
   ["[data-slider]", initInsightSlider],
   ["[data-approach-slides-init]", initApproachSlides],
   ["[data-sticky-title=\"wrap\"]", initStickyTitle],

@@ -393,8 +393,25 @@ written in `em` (the nav, the loader, the buttons) scale from the body.
   its own, and edge-to-edge bands stay square), shadows, motion offsets, the scrollbar, 44px touch targets,
   and the hero's patterns (the dots, the Slash Field) and schematic lines,
   which are drawn on a fixed pitch.
-- Below 992px each range starts at its own ideal, so sizes step at the
-  breakpoints themselves (most visibly from 991 to 992px, and 767 to 768px).
+- Each range's min and max are set so the size stays between a floor and a
+  cap (since 2026-11-29): 13px from 992 to 1170 then as supplied, 15.5–17.5px
+  on a tablet, 16–17.5px on a phone on its side, 14–17px upright. The small
+  sizes (0.5625–0.875rem, `--t-xs`, `--t-sm`) take a px floor as well, so a
+  label never drops below 9–12.5px where the scale is under 16px.
+
+### Text composition below 992px
+
+Headings and display copy are balanced (`text-wrap: balance`), running text
+avoids a lone last word (`text-wrap: pretty`); desktop keeps its own
+compositions. A heading's own line breaks come from the Studio: heading
+fields (a field named `heading` or `…Heading`, `studio/schemaTypes/shared/fields.ts`)
+are multi-line, and Enter ends a line. `src/scripts/line-breaks.js` keeps
+the breaks wherever every line fits on one line and lets them go (the
+heading balanced instead) where one would wrap, measured, never assumed;
+a heading with a turning word is measured with its widest word. A
+component that sets each line in its own element marks it `[data-line]`
+(Before Revit's hero). Hyphenated words in headings never break below
+992px. Write breaks for the desktop composition: a phone balances itself.
 
 ### Stylesheets and scripts
 

@@ -17,9 +17,18 @@ export {pageSection}
 export const taglineField = (description?: string, name = 'tagline', title = 'Tagline') =>
   defineField({name, title, type: 'string', description})
 
-/** A heading, on one line. */
+/** A heading. Text rather than a string where it is one (a field named
+    heading or …Heading; the helper also makes labels, which stay strings)
+    (2026-11-29), so an editor can
+    press Enter where a line should end: the site keeps each break wherever
+    every line fits on one line, and where one would not (a phone, as a
+    rule) it lets the breaks go and balances the heading itself
+    (src/scripts/line-breaks.js). The same value either way, a string, so
+    the code on main reads it as before. */
 export const headingField = (description?: string, name = 'heading', title = 'Heading') =>
-  defineField({name, title, type: 'string', description})
+  /heading$/i.test(name)
+    ? defineField({name, title, type: 'text', rows: 2, description: description ?? 'Press Enter to end a line; kept wherever it fits.'})
+    : defineField({name, title, type: 'string', description})
 
 /** A standfirst or other short run of text, a few lines long. */
 export const leadField = (description?: string, name = 'lede', title = 'Standfirst', rows = 3) =>

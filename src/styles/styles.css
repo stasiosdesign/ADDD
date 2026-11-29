@@ -3388,6 +3388,53 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
    at its ideal width: 834 for tablet, 550 for a phone on its side and
    390 upright. The display sizes that used to be fluid in vw take their
    value at that width. */
+/* Text composition on a tablet and a phone (2026-11-29, the mobile
+   design pass). Headings and display copy are balanced: the browser
+   sets their lines to even lengths, so a heading reads as a compact
+   block rather than a long line and a stray word, whatever its copy and
+   at every width (a heading the Studio gives line breaks keeps them
+   where they fit: line-breaks.js). Running text avoids leaving a word
+   alone on its last line. Desktop's compositions are its own, so this
+   holds below 992px only. */
+@media (max-width: 991px) {
+  /* running text first, so a heading set in a paragraph (a statement)
+     takes the heading's balance: :is() weighs both lists the same */
+  :is(p, li, dd, blockquote, .text-md, [class*="__lede"], [class*="__text"], [class*="__p"]) { text-wrap: pretty; }
+  :is(h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .statement, .quote,
+      [class*="__heading"], [class*="__title"], [class*="__statement"], [class*="__quote"]) { text-wrap: balance; }
+  /* a heading's own line breaks, kept where all its lines fit, let go
+     where they do not (line-breaks.js) */
+  html:root [data-breaks="kept"] { white-space: pre-line; }
+  html:root [data-breaks="loose"] { white-space: normal; }
+  html:root [data-breaks="loose"] > [data-line],
+  html:root [data-breaks="loose"] > [data-line] > :not(.u-nowrap) { display: inline; padding: 0; margin: 0; white-space: normal; }
+  /* a heading's hyphenated word kept whole (line-breaks.js) */
+  html:root .u-nowrap { white-space: nowrap; }
+}
+/* An upright phone: the large heroes' headlines one size, a step under
+   the tablet's, so a long word ("architecture") has room on its line and
+   a headline reads as a block of three or four even lines rather than a
+   column of single words (2026-11-29) */
+@media (max-width: 479px) {
+  :root .hero:not(.hero--split, .hero--centred) .hero__heading,
+  :root .br-hero__heading,
+  :root .split-hero__heading { font-size: 2.25rem; line-height: 1.06; }
+  :root .cta__heading { font-size: 2.25rem; }
+  /* the AEC Tech Partners' statement in its square: three lines, not four
+     with a word alone */
+  :root .service-tabs__statement { font-size: 1.625rem; }
+}
+/* A pair of buttons on a phone (2026-11-29): each grows to share the
+   row, so the two span the column side by side where they fit and each
+   takes the whole width where they wrap, rather than two odd widths
+   hanging from the left edge. The homepage hero's scroll arrow is a
+   desktop cue; on a phone the next section is already in view. */
+@media (max-width: 767px) {
+  :is(.actions--pair, .bp-hero__actions, .br-hero__actions, .split-hero__actions) { width: 100%; }
+  html :is(.actions--pair, .bp-hero__actions, .br-hero__actions, .split-hero__actions) > .action-button { flex: 1 1 auto; }
+  .hero:not(.hero--split, .hero--centred) .hero__arrow { display: none; }
+}
+
 @media (max-width: 991px) {
   :root { --t-h1: 3rem; --t-h2: 2.375rem; --t-h3: 2rem; --t-h4: 1.75rem; --sec-lg: 5rem; --sec-md: 4rem; --page-pad: 2rem; }
 
