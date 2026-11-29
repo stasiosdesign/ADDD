@@ -370,9 +370,21 @@ export function initDepthTransitions(container) {
 // hero and the footer's contents travel it; the nav reads it too, to
 // leave the homepage at the hero's pace (initNavReveal). Read on each
 // refresh, never per frame.
+//
+// On a touch screen, half of it (2026-11-29, the parallax pass, at the
+// user's word). A phone's browser, iOS Safari above all, moves the page on
+// its own thread, and a transform set from script follows a frame later,
+// so a panel that moves against the page shakes by its own share of each
+// frame's scroll: a quarter of a fast flick is a visible judder at the
+// hero's and the footer's edges. Measured in Chromium with touch drags at
+// 390 by 844, both move with the scroll and never apart from it (no move
+// while the page is still, 60fps, no dropped frames at 1x); half the
+// travel halves what a late frame can show, and keeps the depth.
+const TOUCH_TRAVEL = 0.5;
+const touchShare = () => (window.matchMedia("(pointer: coarse)").matches ? TOUCH_TRAVEL : 1);
 export function parallaxTravel(inner) {
   const stacked = window.matchMedia("(max-width: 991px)").matches;
-  return stacked && inner.offsetHeight ? 25 * window.innerHeight / inner.offsetHeight : 25;
+  return touchShare() * (stacked && inner.offsetHeight ? 25 * window.innerHeight / inner.offsetHeight : 25);
 }
 
 // The hero's exit. name picks the attributes: [data-<name>-parallax] on the
@@ -416,7 +428,7 @@ function initParallaxCover(container, name, { leaving = false, shade = 0.5, reac
     // coming in, the panel settles out of its offset and its shadow; going
     // out, it runs the same way backwards, from rest into both
     const offset = byScreen
-      ? [{ y: () => (window.innerHeight / 4) * reach * (leaving ? 1 : -1) }, { y: 0 }]
+      ? [{ y: () => touchShare() * (window.innerHeight / 4) * reach * (leaving ? 1 : -1) }, { y: 0 }]
       : [{ yPercent: travel }, { yPercent: 0 }];
     const fade = [{ opacity: shade }, { opacity: 0 }];
     if (leaving) {
