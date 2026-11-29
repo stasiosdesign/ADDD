@@ -1,60 +1,61 @@
 import { keyed } from './types';
 
 /* The About page's own words (src/pages/about.astro), section by section, as
-   the About page document is shaped (studio/schemaTypes/pages/about.ts). The
-   two picture slots in Validation ship empty: the page draws plain
+   the About page document is shaped (studio/schemaTypes/pages/about.ts).
+   The copy is Allister's of 26 Nov 2026, set into the page's sections as
+   they were (Validation now the founder). The two picture slots there ship empty: the page draws plain
    placeholders until pictures are set in the Studio. */
 export const aboutPage = {
   seo: {
     title: 'About — ADDD',
-    description: 'I’m Allister Lewis, an architect and technology strategist. I founded ADDD to help architecture leaders understand what is really holding their practice back—across technology, workflows, information, costs and decision-making.',
+    description: 'ADDD is an independent research and advisory business for AEC technology. We help practices choose and connect their tools with confidence.',
   },
   hero: {
-    heading: 'A clearer view of how your practice really works.',
-    lede: 'I’m Allister Lewis, an architect and technology strategist. I founded ADDD to help architecture leaders understand what is really holding their practice back—across technology, workflows, information, costs and decision-making.',
-    primaryButton: 'Discover',
-    secondaryButton: 'Blueprint',
+    heading: 'Better technology decisions for the people who design the built environment.',
+    lede: 'ADDD is an independent research and advisory business for AEC technology. We follow the software, workflows and people changing how buildings are designed, and we help practices choose and connect their tools with confidence.',
+    primaryButton: 'Talk to us',
+    secondaryButton: 'ADDD Database',
     primaryHref: '/contact',
-    secondaryHref: '/technology-blueprint',
+    secondaryHref: 'https://app.addd.io/',
   },
   foundation: {
-    tagline: 'Foundation',
+    tagline: 'Why we exist',
     statement:
-      'Architecture practices rarely choose poorly. They choose reactively, without a coherent framework, and then live with the consequences compounding across years. The real problem is structural, not technical.',
+      'The industry has never had more technology to choose from, yet practices are not asking for more options. They want help knowing what to choose. Technology is rarely the issue. Decision-making usually is.',
     primaryButton: 'Services',
     secondaryButton: 'Resources',
     primaryHref: '/workshops-audits',
     secondaryHref: '/reports',
   },
   perspective: {
-    lede: 'An external eye finds what internal teams have learned to live with.',
-    tagline: 'Perspective',
-    heading: 'What Allister sees',
+    lede: 'Tools are bought on the strength of a demo and end up sitting alongside each other instead of working together. Now that AI depends on the data and workflows underneath it, getting those foundations right has never mattered more.',
+    tagline: 'What we do',
+    heading: 'Research, advice and an independent view',
     tiles: keyed('tile', [
       {
-        title: 'Workarounds that became the system',
-        text: 'Every practice has them. Manual steps inserted between tools. Data re-entered because systems do not talk. Email used as workflow because nothing else fits. These are not inefficiencies. They are invisible infrastructure. No one reports them because everyone assumes they are normal. An external review makes them visible and shows what becomes possible when they are removed.',
-        linkLabel: 'Workflow Workshop',
+        title: 'Research anyone can use',
+        text: 'Our weekly newsletter, ADDDitive, and our YouTube channel, AEC Tech Futures, cover new tools and the founders building them. The free ADDD Database lists more than 2,000 AEC tools, and ADDDStack shows how they fit together across a project.',
+        linkLabel: 'Subscribe to ADDDitive',
       },
       {
-        title: 'Fragmented choices that compound into risk',
-        text: 'One team picks software for speed. Another chooses based on cost. A third inherits legacy systems no one wants to replace. Each decision made sense at the time. Together they create governance gaps, duplicated data, conflicting workflows and costs that climb without visibility. The problem is not the tools. It is the absence of a framework that connects them.',
-        linkLabel: 'Blueprint',
+        title: 'Advice for practices',
+        text: 'We run workshops, early-stage workflow engagements, cost audits, and the Technology Blueprint, a structured review that ends with a clear roadmap. We do not implement software ourselves, which keeps our advice independent.',
+        linkLabel: 'Our services',
       },
       {
-        title: 'The gap between what leadership believes and what actually happens',
-        text: 'Partners assume BIM is embedded. Project directors know it is partial. Teams use workarounds leadership has never seen. Investment in training does not translate to adoption. What gets reported upwards and what happens on projects are often two different stories. Closing that gap is where real change begins.',
-        linkLabel: 'Ongoing Advisory',
+        title: 'A route to practices for technology companies',
+        text: 'We also help technology companies reach practices. Every sponsored piece of content is clearly labelled under our published Independence Policy.',
+        linkLabel: 'Partner with ADDD',
       },
     ]),
   },
   validation: {
-    tagline: 'Validation',
-    heading: 'Proven outcomes across architecture practices',
+    tagline: 'Founder',
+    heading: 'Allister Lewis',
     image1: { path: '', alt: '' },
     image2: { path: '', alt: '' },
-    text: 'ADAM Architecture reduced licensing costs by half, uncovered eighteen hidden workflow steps and aligned leadership around a shared digital roadmap. The approach works because it treats technology as a system, not a series of isolated tools. Allister’s work spans 1,800+ researched AEC software solutions, direct experience with AJ100 practices and ongoing industry research through reports, speaking and the ADDDitive newsletter.',
-    button: 'Case study',
-    buttonHref: '/reports',
+    text: 'ADDD is led by Allister Lewis, an architect with more than 25 years in practice and a BIM Manager by background. He founded ADDD in 2022 after seeing too many practices invest in good tools that did not connect, and too many important decisions made without the information they needed. Today he writes ADDDitive, presents AEC Tech Futures and works directly with practices on their technology strategy.',
+    button: 'Talk to Allister',
+    buttonHref: '/contact',
   },
 };

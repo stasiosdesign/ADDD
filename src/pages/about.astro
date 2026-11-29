@@ -16,14 +16,13 @@ const { t, list, bg } = reader(await pageDocument(Astro.locals.sanity, "aboutPag
 
 // The perspective cards' destinations, by position
 const tiles = list<{ _key: string; title?: string; text?: string; linkLabel?: string }>("perspective.tiles");
-const tileHrefs = ["/workshops-audits", "/technology-blueprint", "/advisory"];
+const tileHrefs = ["/newsletter", "/workshops-audits", "/tech-firms"];
 ---
 <BaseLayout
   title={t("seo.title")}
   description={t("seo.description")}
   pageName="About"
   doc={{ id: "aboutPage" }}
-  held
 >
 <main class="page--grid">
 

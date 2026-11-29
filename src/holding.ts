@@ -19,5 +19,7 @@
   product. The About page was shown again for part of 2026-11-17 and held
   again the same day, at the user's word. The newsletter's issues and the
   two template pages stay held.
+
+  The About page is no longer held since 2026-11-29, with its new copy.
 */
 export const HOLD = true;
