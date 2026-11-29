@@ -184,6 +184,7 @@ export const homePage = {
       { name: 'Early Stage Design', lines: ['A review of early-stage design,', 'before Revit or Archicad.'], href: '/before-revit' },
       { name: 'Tech Blueprint', lines: ['An eight-week practice-wide strategy', 'and a sequenced roadmap.'], href: '/technology-blueprint' },
       { name: 'ADDD Advisory', lines: ['Monthly advice on AI, BIM, software', 'and other digital priorities.'], href: '/advisory' },
+      { name: 'Licensing Audit', lines: ['What your practice pays for,', 'set against what it uses.'], href: '/software-licensing-audit' },
     ]),
     // the Resources dropdown's five tiles
     stacksTile: { name: 'Free Tech Stacks', text: 'See how software fits together across architecture workflows.', href: '/stack-diagnostic' },
@@ -218,6 +219,7 @@ export const homePage = {
       { label: 'Early Stage Design', href: '/before-revit' },
       { label: 'Technology Blueprint', href: '/technology-blueprint' },
       { label: 'Ongoing Advisory', href: '/advisory' },
+      { label: 'Software & Licensing Audit', href: '/software-licensing-audit' },
     ]),
     resourcesTitle: 'Resources',
     resourcesLinks: keyed('footer-resource', [

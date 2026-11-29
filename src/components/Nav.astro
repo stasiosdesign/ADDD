@@ -33,8 +33,9 @@ import { homePage as HOME } from "../sanity/defaults/home";
 // any script has run, and the morph starts from exactly what is on screen.
 const logoForms = Array.from({ length: LETTER_COUNT }, (_, i) => formPath(i));
 
-// The Services cards (ServiceCard.astro), four across on the 12-Column
-// Grid: each service's name and a line on it, on a card with a pattern of
+// The Services cards (ServiceCard.astro), one row across the 12-Column
+// Grid, as many columns as cards (--sc-count; five since 2026-11-29, with
+// the Software & Licensing Audit): each service's name and a line on it, on a card with a pattern of
 // its own. Each line is set as two, by hand, after Before Revit's: the
 // first the longer, the second about four fifths of it, so the four read
 // as one set rather than wrapping wherever their words fall. The names here are the dropdown's own short forms; the services'
@@ -166,7 +167,7 @@ const gridRatio = firstGrid ? +lineGridRatio(firstGrid).toFixed(5) : undefined;
            dropdown's full height, with nothing behind them but the dimmed
            page (nav.css, "The dropdowns' columns"). -->
       <div data-nav-content="services" id="mega-nav-services" role="region" aria-label="Services" class="mega-nav__dropdown-panel">
-        <div class="mega-nav__dropdown-inner is--services" style={gridRatio ? `--sc-grid-ratio:${gridRatio}` : undefined}>
+        <div class="mega-nav__dropdown-inner is--services" style={`--sc-count:${services.length}` + (gridRatio ? `;--sc-grid-ratio:${gridRatio}` : "")}>
           {services.map((s, i) => (
             <ServiceCard data-menu-fade href={s.href} index={i} title={s.name} cycle={s.cycle} text={s.text} grid={s.grid} field={`nav.services.${i}`} />
           ))}

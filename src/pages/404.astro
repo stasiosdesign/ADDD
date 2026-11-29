@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ActionButton from "../components/ActionButton.astro";
+
+// The page for an address that leads nowhere (2026-11-29): Astro builds it
+// as 404.html, which Vercel serves for any missing address in production,
+// and renders it on staging and the development server. It is the holding
+// page's screen (HoldingPage.astro; pages.css, "Holding page"), black under
+// the nav, the tray of cards over two lines, with a way back home. Its few
+// words stay here rather than in Sanity: there is no document behind it.
+---
+<BaseLayout
+  title="Page not found — ADDD"
+  description="This page doesn’t exist or has moved."
+  pageName="Not Found"
+  theme="dark"
+  footer={false}
+>
+<main class="holding page--dark">
+  <div class="holding__inner">
+    <div class="holding__figure" data-holding-figure></div>
+    <h1 class="holding__h">Page not found</h1>
+    <p class="holding__p">This page doesn’t exist or has moved.</p>
+    <div class="holding__actions">
+      <ActionButton href="/">Back to home</ActionButton>
+    </div>
+  </div>
+</main>
+</BaseLayout>

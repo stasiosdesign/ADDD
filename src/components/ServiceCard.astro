@@ -79,7 +79,15 @@ const H = 320;
 // flat squares 64, the lattice 100 (three or so cube tops across), the
 // paper 32
 const MODULES = { plan: 64, grid: 11, blueprint: 100, paper: 32 } as const;
-const ground = SERVICES[index]?.ground;
+// The ground follows where the card leads, so the cards keep their
+// patterns in whatever order the Studio lists them; a card for a page
+// that isn't one of the four routes takes its parent's (NAV_GROUNDS), and
+// one leading anywhere else its place's, as before
+const NAV_GROUNDS: Record<string, NonNullable<(typeof SERVICES)[number]["ground"]>> = {
+  // part of the Technology Blueprint: the Blueprint's lattice
+  "/software-licensing-audit": "blueprint",
+};
+const ground = SERVICES.find((s) => s.href === href)?.ground ?? NAV_GROUNDS[href] ?? SERVICES[index]?.ground;
 ---
 <a class:list={["service-card", { "has--grid": grid }]} href={href} {...attrs}>
   <svg class="service-card__pattern" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" data-ground={`${W / 2} ${H / 2}`} aria-hidden="true"></svg>

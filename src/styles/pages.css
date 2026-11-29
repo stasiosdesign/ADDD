@@ -922,6 +922,8 @@
   letter-spacing: calc(var(--primary-tracking) - 0.03em);
   text-wrap: balance;
 }
+/* the 404 page's way home (src/pages/404.astro), under the two lines */
+.holding__actions { margin-top: 2rem; }
 /* on two lines, balanced: a measure narrower than the line */
 .holding__p {
   max-width: 15em;

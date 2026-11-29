@@ -936,13 +936,15 @@ a.resource-tile::after {
     justify-content: flex-end;
   }
 
-  /* The dropdowns' columns (above): the four Services cards a quarter of
-     the screen each, sixteen steps tall, the height they have always had;
-     the three Resources blocks a third, their rows shared. */
+  /* The dropdowns' columns (above): the Services cards an equal share of
+     the screen each (--sc-count, set by Nav.astro: four until 2026-11-29,
+     five with the Software & Licensing Audit), sixteen steps tall, the
+     height they have always had; the three Resources blocks a third,
+     their rows shared. */
   .mega-nav__dropdown-inner.is--services {
-    /* a card's width: a quarter of the row, less its share of the seams */
-    --sc-card-w: calc((100cqw - 3 * var(--sc-gap, 0px)) / 4);
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* a card's width: its share of the row, less its share of the seams */
+    --sc-card-w: calc((100cqw - (var(--sc-count, 4) - 1) * var(--sc-gap, 0px)) / var(--sc-count, 4));
+    grid-template-columns: repeat(var(--sc-count, 4), minmax(0, 1fr));
     grid-template-rows: calc(16 * var(--sc-step));
     row-gap: 0;
   }
