@@ -432,7 +432,7 @@
   background: var(--c-paper);
   color: var(--c-text);
   font-family: var(--font-mono);
-  font-size: 0.5625rem;
+  font-size: max(9px, 0.5625rem);
   line-height: 1.2;
   letter-spacing: var(--label-tracking);
   white-space: nowrap;

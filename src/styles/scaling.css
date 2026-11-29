@@ -18,11 +18,26 @@ html { font-size: var(--size-font); }
 
 /* ------------------------- Scaling System by Osmo [https://osmo.supply/] -------------------------  */
 
+/* The ranges' limits, ADDD's (2026-11-29, the responsive pass): as
+   supplied, each range ran from far below 16px at its narrowest to far
+   above at its widest (11px at 992, 22px at 767, 19.6px at 479), so the
+   size jumped at every breakpoint, an iPad held sideways read 11px body
+   text and a phone held sideways 20px and more. Each range's min and max
+   are now set so the size stays between a floor and a cap of its own:
+
+     Desktop    992 to 1170: 13px, then as supplied (16px at 1440 and up)
+     Tablet     768: 15.5px, 834: 16px, 912 and up: 17.5px
+     Landscape  480 to 550: 16px, 601 and up: 17.5px
+     Portrait   320: 14px, 390: 16px, 414 and up: 17px
+
+   so it moves little from range to range, and the desktop experience
+   from 1170 up is exactly as it was. */
+
 /* Desktop */
 :root {
   --size-unit: 16; /* body font-size in design - no px */
   --size-container-ideal: 1440; /* screen-size in design - no px */
-  --size-container-min: 992px;
+  --size-container-min: 1170px;
   --size-container-max: 1920px;
   --size-container: clamp(var(--size-container-min), 100vw, var(--size-container-max));
   --size-font: calc(var(--size-container) / (var(--size-container-ideal) / var(--size-unit)));
@@ -32,8 +47,8 @@ html { font-size: var(--size-font); }
 @media screen and (max-width: 991px) {
   :root {
     --size-container-ideal: 834; /* screen-size in design - no px */
-    --size-container-min: 768px;
-    --size-container-max: 991px;
+    --size-container-min: 808px;
+    --size-container-max: 912px;
   }
 }
 
@@ -41,8 +56,8 @@ html { font-size: var(--size-font); }
 @media screen and (max-width: 767px) {
   :root {
     --size-container-ideal: 550; /* screen-size in design - no px */
-    --size-container-min: 480px;
-    --size-container-max: 767px;
+    --size-container-min: 550px;
+    --size-container-max: 601px;
   }
 }
 
@@ -50,7 +65,7 @@ html { font-size: var(--size-font); }
 @media screen and (max-width: 479px) {
   :root {
     --size-container-ideal: 390; /* screen-size in design - no px */
-    --size-container-min: 320px;
-    --size-container-max: 479px;
+    --size-container-min: 341px;
+    --size-container-max: 414px;
   }
 }

@@ -89,8 +89,8 @@
   --t-h4: 2.25rem;
   --t-md: 1.125rem;
   --t-rg: 1rem;
-  --t-sm: 0.875rem;
-  --t-xs: 0.75rem;
+  --t-sm: max(12.5px, 0.875rem);
+  --t-xs: max(11.5px, 0.75rem);
 
   /* layout */
   --page-pad: 4rem;
@@ -213,10 +213,10 @@ button, input { font: inherit; color: inherit; letter-spacing: inherit; }
 }
 
 .tagline {
-  font-size: 0.875rem;
+  font-size: max(12.5px, 0.875rem);
   line-height: 1.3;
 }
-.tagline--sm { font-size: 0.75rem; }
+.tagline--sm { font-size: max(11.5px, 0.75rem); }
 /* Kept as a size step below .tagline rather than a different face. */
 .tagline--plain { font-size: var(--t-rg); }
 
@@ -2081,7 +2081,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   gap: 0.2rem;
   margin: 0;
   font-family: var(--font-body);
-  font-size: 0.8125rem;
+  font-size: max(12px, 0.8125rem);
   line-height: 1.35;
 }
 .testimonial-slider__name { font-weight: var(--fw-body); }
@@ -2608,7 +2608,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   border: 1px solid rgba(10, 10, 10, 0.55);
   border-radius: var(--radius-sm);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: max(11px, 0.6875rem);
   letter-spacing: var(--label-tracking);
   color: var(--c-text);
 }
@@ -2818,7 +2818,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   border-radius: 3px;
   background: var(--c-light-bg);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: max(11.5px, 0.75rem);
   line-height: 1;
   letter-spacing: var(--label-tracking);
   text-transform: uppercase;
@@ -2911,7 +2911,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
      measure of it together */
   --action-button-height: 2.5rem;
   --action-button-inset: 1.1875rem;
-  font-size: 0.7275rem;
+  font-size: max(11px, 0.7275rem);
 }
 .book-float .action-button.is--frame .action-button__arrow { width: 0.8rem; height: 0.8rem; }
 .book-float .action-button.is--frame {
@@ -3309,6 +3309,28 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
      touch each row opens to a comfortable target instead. */
   .site-footer__links { gap: 0; }
   .site-footer__links a { padding-block: 0.5rem; }
+
+  /* The responsive pass (2026-11-29). The bar's Contact button keeps its
+     drawn size inside the bar and takes the bar's full height as its hit
+     area; the action buttons, 35 to 40px tall as drawn, are drawn at the
+     44px a thumb needs (the label and arrow blocks keep their
+     proportions, so a pair still reads as one button); the slider's dots
+     open out to a fingertip's pitch; the newsletter's two audience
+     choices, the legal pages' contents and the Stack Diagnostic's view
+     toggle take a full row each. */
+  .mega-nav__bar-end-cta { position: relative; }
+  .mega-nav__bar-end-cta::after {
+    content: "";
+    position: absolute;
+    inset: -0.375em 0;
+  }
+  html:root .action-button:not(.is--pill) { --action-button-height: max(2.5rem, 44px); }
+  .dots { gap: 1.25rem; }
+  .dots button::after { width: 1.75rem; }
+  .newsletter-audience label { min-height: 44px; }
+  .newsletter-audience { row-gap: 0; }
+  :root .legal__toc-link { padding-block: 0.8125rem; }
+  :root .sd__view { height: 44px; }
 }
 
 /* ============================================================
@@ -3418,7 +3440,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   /* the marks' names too small to read on a phone: the marks alone */
   /* Held to a share of the height, as on tablet, for a phone on its side. */
   .approach__card-h { font-size: min(3.0938rem, 15svh); }
-  .tagline { font-size: 0.8125rem; }
+  .tagline { font-size: max(12px, 0.8125rem); }
   .card__body--lg { padding: 1.75rem; }
   .cta__body { gap: 2rem; }
   /* one group across, on all four Grid Columns */
@@ -3699,7 +3721,7 @@ html[data-line-reveal]:not([data-draft]) [data-split="heading"][data-scramble-pe
   background: rgba(255, 255, 255, 0.18);
   color: rgba(255, 255, 255, 0.66);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: max(11px, 0.6875rem);
   font-weight: 500;
   letter-spacing: var(--label-tracking);
   line-height: 1;

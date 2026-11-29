@@ -209,7 +209,7 @@
   }
 
   /* Labels in the homepage's smaller step */
-  .page--grid :is(.pg-hero, .section) .tagline { font-size: 0.8125rem; }
+  .page--grid :is(.pg-hero, .section) .tagline { font-size: max(12px, 0.8125rem); }
 
   /* Rows of cards a gutter apart; two across stand on five Grid
      Columns each. */

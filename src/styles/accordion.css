@@ -487,7 +487,7 @@
 }
 .accordion__glyph.is--n {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: max(11px, 0.6875rem);
   line-height: 1;
 }
 /* the plus in an ink square; pointed at, it turns a quarter round and the

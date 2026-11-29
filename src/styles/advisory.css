@@ -87,7 +87,7 @@
   padding: 0.5625rem 0.875rem;
   background: var(--c-white);
   border-radius: var(--radius);
-  font-size: 0.8125rem;
+  font-size: max(12px, 0.8125rem);
   line-height: 1;
 }
 .adv-chip.is--on { background: var(--c-text); color: var(--c-white); }
@@ -106,7 +106,7 @@
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: max(11.5px, 0.75rem);
   letter-spacing: var(--label-tracking);
   text-transform: uppercase;
   color: color-mix(in srgb, var(--c-text) 60%, transparent);
@@ -147,7 +147,7 @@
   padding: 0.6875rem 1rem;
   background: var(--c-white);
   border-radius: var(--radius);
-  font-size: 0.8125rem;
+  font-size: max(12px, 0.8125rem);
   line-height: 1;
 }
 .adv-members__bars li span + span { color: color-mix(in srgb, var(--c-text) 50%, transparent); }
@@ -172,7 +172,7 @@
   .adv-chips, .adv-between, .adv-path, .adv-members { padding-top: 2rem; }
   /* the two lines a little tighter, so they fit the panel's width */
   .adv-between__row, .adv-path { gap: 0.5rem; }
-  .adv-between__end, .adv-path__end { font-size: 0.6875rem; letter-spacing: 0; }
+  .adv-between__end, .adv-path__end { font-size: max(11px, 0.6875rem); letter-spacing: 0; }
   .adv-between__line, .adv-path__line { min-width: 0.5rem; }
   .adv-path__mid { font-size: 1rem; }
 }
@@ -324,5 +324,5 @@
 @media screen and (max-width: 767px) {
   .adv-topics { --topic-size: 2.25rem; }
   .adv-topics__grid { grid-template-columns: minmax(0, 1fr) 42%; column-gap: 1rem; }
-  .adv-topics__caption { font-size: 0.875rem; margin-top: 0.625rem; }
+  .adv-topics__caption { font-size: max(12.5px, 0.875rem); margin-top: 0.625rem; }
 }

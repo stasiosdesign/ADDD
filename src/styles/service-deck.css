@@ -323,7 +323,7 @@
   .service-deck__copy { grid-column: 2 / 4; grid-row: 2; }
   .service-deck__covers { grid-column: 2 / 4; grid-row: 3; padding-top: 1.5rem; }
   .service-deck__p { font-size: var(--t-sm); }
-  .service-deck__list { font-size: 0.8125rem; }
+  .service-deck__list { font-size: max(12px, 0.8125rem); }
   .service-deck__media { grid-column: 4 / 7; grid-row: 2 / 4; margin-top: var(--deck-inset); }
 }
 @media screen and (max-width: 767px) {
@@ -546,7 +546,7 @@
   padding: 0;
   list-style: none;
   translate: -50% 0;
-  font-size: 0.6875rem;
+  font-size: max(11px, 0.6875rem);
   line-height: 1.2;
   white-space: nowrap;
   color: color-mix(in srgb, var(--folder-ink) 62%, transparent);
