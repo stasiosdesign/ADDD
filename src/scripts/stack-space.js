@@ -1123,6 +1123,10 @@ export function initStackSpace(container) {
     stage.addEventListener("click", onClick);
     flatGoes.forEach((b) => b.addEventListener("click", onFlatGo));
     viewButtons.forEach((b) => b.addEventListener("click", onViewSet));
+    // A phone opens on the list (2026-11-29, the responsive pass): at that
+    // width the row's cards are too small to read their tools by, and the
+    // stack's name runs past the screen's edge. The row is a tap away.
+    if (window.matchMedia("(max-width: 767px)").matches) setView("flat");
 
     // For tests in development only (never in a build): what is drawn at a
     // point, found from a redraw of the row in flat colours, one to a stack,

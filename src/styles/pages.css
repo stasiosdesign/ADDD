@@ -12,6 +12,9 @@
 /* full-bleed media band */
 .band { background: var(--c-placeholder); }
 .band--wide { aspect-ratio: 1440 / 600; }
+/* on a phone the desktop's letterbox is a thin strip: a photograph's
+   proportions instead (2026-11-29) */
+@media screen and (max-width: 767px) { .band--wide { aspect-ratio: 3 / 2; } }
 .band--short { aspect-ratio: 1440 / 420; }
 
 /* big statement paragraph */
@@ -514,6 +517,9 @@
   color: var(--label-ink);
 }
 .legal__text { margin-top: 1.25rem; overflow-wrap: break-word; }
+/* stacked, a reading measure rather than the screen's whole width
+   (2026-11-29: about 90 characters a line on a tablet) */
+@media screen and (max-width: 991px) { .legal__text { max-width: 40rem; } }
 .legal__text > * + * { margin-top: 1.25rem; }
 .legal__text :is(p, li) { font-size: var(--t-md); line-height: 1.65; }
 .legal__text h3 { margin-top: 2rem; font-size: 1.25rem; font-weight: var(--fw-body); line-height: 1.25; }
@@ -762,6 +768,11 @@
   /* minmax(0, …) so a column is never widened by content that cannot
      wrap — it wraps or scales inside the track instead. */
   .grid--2, .grid--3, .grid--4, .insight-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* three in two columns: the third across both, not beside an empty
+     cell; a tile's link under its words, on their left edge
+     (2026-11-29) */
+  .grid--3 > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .tile > .btn--link { align-self: flex-start; }
   .steps__item { flex-direction: column; gap: 1rem; }
   .steps__label { flex: none; }
   .form__row, .radio-grid { grid-template-columns: 1fr; }
@@ -1394,6 +1405,13 @@
      in the middle (the shift left is for beside the form) */
   .lanyard__rig { height: 34rem; }
   .lanyard__card, .lanyard__hook, .lanyard__strap { left: 50%; }
+  /* (2026-11-29, the responsive pass) a pass about four fifths of a
+     phone's width, a little larger on a tablet, rather than the same
+     250px card at every width; its email and phone a readable size and a
+     fingertip's target, as they are the contact details on the page */
+  .lanyard__rig { height: clamp(34rem, 172vw, 44rem); }
+  .lanyard__detail dt { font-size: max(3cqw, 10px); }
+  .lanyard__detail a { display: inline-block; padding-block: 0.625rem; font-size: max(4.1cqw, 13px); }
 }
 
 @media screen and (max-width: 767px) {

@@ -736,6 +736,15 @@
   .deck-folder__h { font-size: 1.5rem; }
   .deck-folder__front { aspect-ratio: auto; min-height: 15rem; }
 }
+/* An upright phone (2026-11-29, the responsive pass): beside the large
+   number the name and its line had about half the sheet and ran to eight
+   or nine lines. The number, smaller, stands on its own at the top right,
+   and the name and line take the sheet's whole width under it. */
+@media screen and (max-width: 479px) {
+  .deck-folder__n { grid-row: 2; align-self: start; padding-top: 1.25rem; font-size: 15cqw; }
+  .deck-folder__body { grid-column: 1 / -1; grid-row: 3; padding-top: 0.5rem; }
+  .deck-folder__foot { grid-row: 4; }
+}
 
 /* ============================================================
    From 992px, two columns: the section's title on the left, from half

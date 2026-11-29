@@ -2287,6 +2287,17 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
    the testimonials, to read as a chapter of its own: its darker ground
    does that now.) */
 .creds--on-rule .creds__media .ph { aspect-ratio: 4 / 5; background-position: 55% 50%; }
+/* Stacked, from a phone on its side to a tablet (2026-11-29): the 4:5
+   portrait across the whole width was a screen of photograph, 4:3 here.
+   A pair of pictures (the About page's) side by side rather than one
+   under the other. */
+@media screen and (max-width: 991px) {
+  .creds__media:has(.ph + .ph) { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .creds__media:has(.ph + .ph) .ph { aspect-ratio: 4 / 5; }
+}
+@media screen and (min-width: 480px) and (max-width: 991px) {
+  .creds--on-rule .creds__media .ph { aspect-ratio: 4 / 3; }
+}
 /* the photograph set in the Studio (credentials.image), in place of the
    placeholder: whole, at its own proportion */
 .creds__photo { display: block; width: 100%; height: auto; }
@@ -2701,6 +2712,11 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 /* the heading alone, on two lines, from Grid Column 2 */
 .research__head .h2 { font-size: 3.75rem; line-height: 1.05; }
 .research__head .h2 > span { display: block; }
+/* stacked, a step over the section headings round it, not the desktop's
+   display size (2026-11-29) */
+@media screen and (max-width: 991px) {
+  .research__head .h2 { font-size: calc(var(--t-h2) * 1.15); }
+}
 @media screen and (min-width: 992px) {
   .page--grid .research__head.is--alone .section-title__body { grid-column: 2 / 7; }
 }
@@ -3140,6 +3156,12 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
      runs down to the panel's foot */
   padding: calc(var(--nav-h) + 1rem) var(--grid-margin) 0;
 }
+/* An upright tablet in the desktop's range (an iPad at 1024 by 1366): one
+   screen tall is far taller than the panel is wide, and its groups stood
+   stranded; there it is a landscape screen's proportion (2026-11-29) */
+@media screen and (min-width: 992px) and (orientation: portrait) {
+  .site-footer { height: min(100svh, 80vw); }
+}
 /* The grid, the overlay's tracks a gutter apart, filling the panel: a
    row for the site map and Company at the top, one for the signup under
    Company, the logo's row taking the room between, and a row for the
@@ -3389,6 +3411,17 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
      on the right gutter. */
   .hero__col--heading { margin-left: 0; width: 100%; }
   .hero__cta-row { margin-top: 2rem; }
+  /* The homepage's hero stacked in reading order (2026-11-29, the
+     responsive pass): the eyebrow, the headline, the lede, the buttons.
+     The markup keeps the desktop's two columns, the lede's first; here
+     they give up their boxes and their parts take their places. The
+     headline the largest words on the page, as on desktop. */
+  .hero:not(.hero--split) .hero__col { display: contents; }
+  .hero:not(.hero--split) .hero__grid { gap: 0; }
+  .hero:not(.hero--split) .hero__col--lede .tagline { order: 1; margin: 0 0 1rem; }
+  .hero:not(.hero--split) .hero__heading { order: 2; font-size: 3.5rem; max-width: 11em; }
+  .hero:not(.hero--split) .hero__col--lede .text-md { order: 3; margin-top: 1.5rem; max-width: 34em; }
+  .hero:not(.hero--split) .hero__cta-row { order: 4; width: 100%; }
 
   /* A row of buttons that no longer fits the column wraps onto the next
      line rather than squeezing its buttons narrower than their labels. */
@@ -3436,6 +3469,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 @media (max-width: 767px) {
   :root { --t-h1: 2.375rem; --t-h2: 2rem; --t-h3: 1.75rem; --t-h4: 1.5rem; --page-pad: 1.25rem; }
   .hero__heading { font-size: 2.14rem; }
+  .hero:not(.hero--split) .hero__heading { font-size: 2.625rem; }
   .cta__heading { font-size: 2.5rem; }
   /* the marks' names too small to read on a phone: the marks alone */
   /* Held to a share of the height, as on tablet, for a phone on its side. */

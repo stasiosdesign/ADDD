@@ -655,7 +655,11 @@
 /* a tablet: the list under the title, the full width */
 @media screen and (max-width: 991px) {
   /* under the title, its line and the switch (2026-11-16: it ran under them) */
-  .sd-flat { padding-left: var(--grid-margin); padding-top: calc(var(--nav-h) + min(5rem, 9svh) + 14rem); }
+  /* the list starts under the title, its line and the switch, rather than
+     running up under them as it scrolls (2026-11-29: they stand over it) */
+  .sd-flat { padding-left: var(--grid-margin); top: calc(var(--nav-h) + min(5rem, 9svh) + 14rem); padding-top: 1rem;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 1rem, #000 calc(100% - 6rem), transparent calc(100% - 1rem));
+    mask-image: linear-gradient(to bottom, transparent, #000 1rem, #000 calc(100% - 6rem), transparent calc(100% - 1rem)); }
 }
 /* a phone: the title smaller; the Free Stack along the foot; the sheet's
    close button over the column's corner */
@@ -664,7 +668,7 @@
   .sd__title { font-size: 2.5rem; }
   .sd__lede { max-width: 19rem; margin-top: 0.75rem; font-size: var(--t-sm); }
   .sd__views { margin-top: 1rem; }
-  .sd-flat { padding-top: calc(var(--nav-h) + 12rem); padding-bottom: 6rem; }
+  .sd-flat { top: calc(var(--nav-h) + 12rem); padding-top: 1rem; padding-bottom: 6rem; }
   .sd__cta { left: var(--grid-margin); right: var(--grid-margin); }
   .sd__cta .action-button { width: 100%; }
   .sd__info { display: none; }
