@@ -7,13 +7,15 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check && npm run test:site && npm --prefix studio run check",
+    "check": "astro check && npm run test:site && node scripts/images/library.mjs --check && npm --prefix studio run check",
     "test": "npm run test:site && npm --prefix studio test",
     "test:site": "node --experimental-strip-types --test \"test/**/*.test.mjs\"",
     "studio": "npm --prefix studio run dev",
     "studio:deploy": "npm --prefix studio run deploy",
     "review:round": "node scripts/review-round.mjs",
-    "astro": "astro"
+    "astro": "astro",
+    "images": "node scripts/images/library.mjs",
+    "images:audit": "node scripts/images/audit.mjs"
   },
   "dependencies": {
     "@astrojs/vercel": "11.0.11",

@@ -15,6 +15,9 @@ import { pageDocument, reader, valueAt } from "../sanity/content";
 import { hasImage, imageAttrs } from "../sanity/image";
 import { CLIENTS } from "../sanity/defaults/clients";
 import { beforeRevitPage as D } from "../sanity/defaults/before-revit";
+import Img from "../components/Img.astro";
+import { sized } from "../images/responsive";
+import { SLOTS, needOf } from "../images/slots";
 
 // Every section's words come from the Before Revit page document in Sanity
 // (studio/schemaTypes/pages/before-revit.ts), each element falling back to
@@ -64,7 +67,7 @@ const practices = list<Practice & { _key: string }>("hero.practices").map((p) =>
   const own = CLIENTS.find((c) => c._id === (p._ref ?? p._id));
   return own ? { name: own.name, src: `/${own.logo.path}`, width: undefined, height: undefined } : null;
 }).filter((p): p is NonNullable<typeof p> => Boolean(p?.src));
-const whyPhoto = img("why.image", 1600);
+const whyPhoto = img("why.image", needOf(SLOTS.whyPhoto));
 
 type Item = { _key: string; title?: string; text?: string };
 const problems = list<Item>("problem.tiles");
@@ -263,7 +266,7 @@ const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup"
       </div>
       <div class="creds__grid">
         <div class="creds__media">
-          <img class="br-why__photo" src={whyPhoto.src} width={whyPhoto.width ?? 960} height={whyPhoto.height ?? 640} alt={whyPhoto.alt} loading="lazy" decoding="async" draggable="false" data-page-field="why.image" data-page-width="1600">
+          <Img image={sized(whyPhoto.src, "whyPhoto")} class="br-why__photo" width={whyPhoto.width ?? 960} height={whyPhoto.height ?? 640} alt={whyPhoto.alt} loading="lazy" decoding="async" draggable="false" data-page-field="why.image" data-page-width={needOf(SLOTS.whyPhoto)} />
         </div>
         <div class="creds__text">
           <p class="text-md" data-page-field="why.lede">{t("why.lede")}</p>

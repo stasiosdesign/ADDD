@@ -60,6 +60,8 @@
 */
 import { CLIENTS } from "../sanity/defaults/clients";
 import { logoShape } from "../sanity/logo-balance";
+import Img from "./Img.astro";
+import { sized } from "../images/responsive";
 
 interface FigureWords {
   frame?: string;
@@ -232,7 +234,7 @@ const marks = !showMarks ? [] : await Promise.all(
       <div class="br-hero__trust">
         <p class="br-hero__trust-label" data-page-field={trustLabelField}>{trustLabel}</p>
         <ul class="br-hero__marks" role="list" data-page-field={practicesField}>
-          {marks.map((m) => <li><img src={m.src} alt={m.name} style={m.style} loading="lazy" decoding="async" draggable="false"></li>)}
+          {marks.map((m) => <li><Img image={sized(m.src, "practiceLogo")} alt={m.name} style={m.style} loading="lazy" decoding="async" draggable="false" /></li>)}
         </ul>
       </div>
       )}

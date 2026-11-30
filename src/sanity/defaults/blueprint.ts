@@ -8,7 +8,7 @@ import { keyed } from './types';
 export const blueprintPage = {
   seo: {
     title: 'Technology Blueprint — ADDD',
-    description: 'The Technology Blueprint is a full practice-wide technology strategy for architecture practices, covering the technology ecosystem, workflows, software, infrastructure, data, security, AI and priorities.',
+    description: 'A practice-wide technology strategy for architecture practices, covering workflows, software, infrastructure, data, security, AI and priorities.',
   },
   hero: {
     heading: 'Six weeks to a working strategy',
@@ -70,7 +70,6 @@ export const blueprintPage = {
     heading: 'Start here',
     lede: 'Eight weeks, tailored to your practice’s scale and complexity.',
     email: 'hello@addd.studio',
-    phone: '+44 (0) 207 183 3675',
     address: 'London, United Kingdom',
     // the form's words
     nameLabel: 'Name',
@@ -88,6 +87,7 @@ export const blueprintPage = {
       { question: 'What do we actually receive?', answer: 'A written blueprint with findings, a cost picture, prioritised recommendations and a sequenced two to three-year roadmap. It is presented to your leadership, so the people who fund the changes hear the reasoning first-hand.' },
       { question: 'Do you implement the roadmap?', answer: 'The blueprint is strategy, not delivery. Ongoing strategic guidance continues through Ongoing Advisory. Where vendors or partners carry out the work, the roadmap gives them a clear brief to start from.' },
       { question: 'Should we start with a workshop instead?', answer: 'If the problem is isolated to one workflow or project, start with a workshop. If it spans the practice, start here. A workshop’s findings can also become the starting point for a blueprint later.' },
+      { question: 'What if our question is only software cost?', answer: 'Then the Software & Licensing Audit may be the better start: a focused, desk-based audit of what the practice pays for in software, how it is licensed and how much of it is used. Software and licensing costs remain part of every Blueprint.' },
     ]),
   },
 };

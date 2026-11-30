@@ -671,12 +671,12 @@
 }
 .deck-folder__go {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 0.5rem;
 }
+/* on the label's x-height (.icon-x, styles.css) */
 .deck-folder__go svg {
-  width: 0.75rem;
-  height: 0.75rem;
+  --icon-size: 0.75rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;

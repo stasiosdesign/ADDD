@@ -30,6 +30,9 @@ import { collectionItem, linkTarget, reader, siteDocument, SITE_SCOPE } from "..
 import { hasImage, imageAttrs, type SanityImage } from "../sanity/image";
 import { FEATURED_REPORT_QUERY } from "../sanity/queries";
 import { homePage as HOME } from "../sanity/defaults/home";
+import Img from "./Img.astro";
+import { sized } from "../images/responsive";
+import { SLOTS, needOf } from "../images/slots";
 
 // The forms as the morph draws them at rest, so the mark is the logo before
 // any script has run, and the morph starts from exactly what is on screen.
@@ -87,7 +90,7 @@ const newsletterTile = tile("newsletterTile");
 const featured = await collectionItem<{ title?: string; slug?: string; cover?: SanityImage }>(Astro.locals.sanity, FEATURED_REPORT_QUERY).catch(() => null);
 const reportName = featured?.title || t("nav.reportTile.name");
 const reportHref = featured?.slug ? `/reports/${featured.slug}` : t("nav.reportTile.href");
-const reportCover = featured && hasImage(featured.cover) ? { ...imageAttrs(featured.cover, 960), report: true } : { ...img("nav.reportTile.image", 960), report: false };
+const reportCover = featured && hasImage(featured.cover) ? { ...imageAttrs(featured.cover, needOf(SLOTS.navTile)), report: true } : { ...img("nav.reportTile.image", needOf(SLOTS.navTile)), report: false };
 const firstGrid = gridOf(services);
 const gridRatio = firstGrid ? +lineGridRatio(firstGrid).toFixed(5) : undefined;
 ---
@@ -119,13 +122,15 @@ const gridRatio = firstGrid ? +lineGridRatio(firstGrid).toFixed(5) : undefined;
             <li data-nav-list-item>
               <button type="button" data-dropdown-toggle="services" aria-expanded="false" aria-controls="mega-nav-services" class="mega-nav__bar-link is--dropdown nav-link">
                 <NavLinkLabel class="mega-nav__bar-link-label" data-page-field="nav.servicesLabel">{t("nav.servicesLabel")}</NavLinkLabel>
-                <ArrowIcon aria-hidden="true" class="mega-nav__bar-link-icon is--dropdown" />
+                <ArrowIcon kind="caret" aria-hidden="true" class="mega-nav__bar-link-icon is--dropdown icon-x" />
+                <ArrowIcon aria-hidden="true" class="mega-nav__bar-link-icon is--drawer icon-x" />
               </button>
             </li>
             <li data-nav-list-item>
               <button type="button" data-dropdown-toggle="resources" aria-expanded="false" aria-controls="mega-nav-resources" class="mega-nav__bar-link is--dropdown nav-link">
                 <NavLinkLabel class="mega-nav__bar-link-label" data-page-field="nav.resourcesLabel">{t("nav.resourcesLabel")}</NavLinkLabel>
-                <ArrowIcon aria-hidden="true" class="mega-nav__bar-link-icon is--dropdown" />
+                <ArrowIcon kind="caret" aria-hidden="true" class="mega-nav__bar-link-icon is--dropdown icon-x" />
+                <ArrowIcon aria-hidden="true" class="mega-nav__bar-link-icon is--drawer icon-x" />
               </button>
             </li>
             {navLinks.map((link, i) => (
@@ -157,7 +162,7 @@ const gridRatio = firstGrid ? +lineGridRatio(firstGrid).toFixed(5) : undefined;
         </div>
         <div data-mobile-back class="mega-nav__back">
           <button type="button" aria-label="Back to menu" class="mega-nav__bar-link is--back">
-            <ArrowIcon aria-hidden="true" class="mega-nav__bar-link-icon" />
+            <ArrowIcon aria-hidden="true" class="mega-nav__bar-link-icon icon-x" />
             <span class="mega-nav__bar-link-label">Back</span>
           </button>
         </div>
@@ -216,8 +221,8 @@ const gridRatio = firstGrid ? +lineGridRatio(firstGrid).toFixed(5) : undefined;
           <a data-menu-fade href={reportHref} {...linkTarget(reportHref)} class="resource-tile is--report">
             <span class="resource-tile__name" data-page-field={featured?.title ? undefined : "nav.reportTile.name"}>{reportName}</span>
             <span class="resource-tile__label" data-page-field="nav.reportTile.label">{t("nav.reportTile.label")}</span>
-            <span class="resource-tile__cta"><span data-page-field="nav.reportTile.cta">{t("nav.reportTile.cta")}</span> <ArrowIcon aria-hidden="true" class="resource-tile__cta-mark" /></span>
-            <span class:list={["resource-tile__cover", { "is--report-cover": reportCover.report }]} aria-hidden="true"><img src={reportCover.src} alt="" width="960" height="720" decoding="async" data-page-field={reportCover.report ? undefined : "nav.reportTile.image"} data-page-width="960"></span>
+            <span class="resource-tile__cta"><span data-page-field="nav.reportTile.cta">{t("nav.reportTile.cta")}</span> <ArrowIcon aria-hidden="true" class="resource-tile__cta-mark icon-x" /></span>
+            <span class:list={["resource-tile__cover", { "is--report-cover": reportCover.report }]} aria-hidden="true"><Img image={sized(reportCover.src, "navTile")} alt="" width="960" height="720" decoding="async" data-page-field={reportCover.report ? undefined : "nav.reportTile.image"} data-page-width={needOf(SLOTS.navTile)} /></span>
           </a>
           <!-- Reports & Guides, plain under it, as the Software Database is -->
           <a data-menu-fade href={reportsTile.href} {...linkTarget(reportsTile.href)} class="resource-tile is--reports">

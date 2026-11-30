@@ -30,8 +30,8 @@ const STACK_ITEMS = TECH_STACKS.map((stack) => ({
    (studio/schemaTypes/pages/stack-diagnostic.ts). */
 export const stackDiagnosticPage = {
   seo: {
-    title: 'Tech Stacks — ADDD',
-    description: 'A short, focused assessment of the technology your practice actually runs—what each tool is for, who depends on it, and where two tools do the same job.',
+    title: 'Free Tech Stacks — ADDD',
+    description: 'Free tech stacks for architecture practices: curated combinations of software built for specific architectural workflows.',
   },
   hero: {
     heading: 'Free Tech Stacks',

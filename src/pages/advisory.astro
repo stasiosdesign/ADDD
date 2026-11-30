@@ -11,6 +11,9 @@ import Testimonials from "../components/Testimonials.astro";
 import PricingPlan from "../components/PricingPlan.astro";
 import { pageDocument, reader } from "../sanity/content";
 import { advisoryPage as D } from "../sanity/defaults/advisory";
+import Img from "../components/Img.astro";
+import { sized } from "../images/responsive";
+import { SLOTS, needOf } from "../images/slots";
 
 // Every section's words come from the Ongoing Advisory page document in Sanity
 // (studio/schemaTypes/pages/advisory.ts), each element falling back to its
@@ -62,7 +65,7 @@ const THEME_PHOTOS = [
 // in Sanity, taking turns down the list; a photograph set there is framed
 // by its hotspot, the page's own by the place set here)
 const PHOTOS = items("themes.photos").map((p, i) => {
-  const picture = p.img("image", 1600);
+  const picture = p.img("image", needOf(SLOTS.advisoryTopic));
   const spot = (p.block.image as { hotspot?: { x?: number; y?: number } } | undefined)?.hotspot;
   const position = spot?.x != null && spot?.y != null ? `${Math.round(spot.x * 100)}% ${Math.round(spot.y * 100)}%` : THEME_PHOTOS[i % THEME_PHOTOS.length].position;
   return { src: picture.src, position };
@@ -222,7 +225,7 @@ const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup"
             <div class="adv-topics__frame">
               {themes.map((theme, i) => (
               <div class:list={["adv-topic-vis", { "is--active": i === 0 }]} data-theme-vis={i}>
-                <img src={themePhoto(i).src} alt="" width="960" height="640" loading={i < 2 ? "eager" : "lazy"} decoding="async" draggable="false" style={`object-position:${themePhoto(i).position}`}>
+                <Img image={sized(themePhoto(i).src, "advisoryTopic")} alt="" width="960" height="640" loading={i < 2 ? "eager" : "lazy"} decoding="async" draggable="false" style={`object-position:${themePhoto(i).position}`} />
               </div>
               ))}
             </div>

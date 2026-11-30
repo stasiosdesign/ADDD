@@ -22,6 +22,7 @@ export const newsletterPage = defineType({
     ]),
     pageSection('archive', 'The issues', '', [
       textField(undefined, 'empty', 'When there are none yet', 2),
+      textField('Only if beehiiv and the live site both fail to answer, which is rare: the issues come back by themselves.', 'unavailable', 'When they can’t be shown', 2),
       // the filters, never shown: the issues from beehiiv have no categories
       retired(headingField(undefined, 'allLabel', 'Filter: show all')),
       retired(headingField(undefined, 'resetLabel', 'Filter: clear')),

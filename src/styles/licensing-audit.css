@@ -1,0 +1,52 @@
+/* ============================================================
+   The Software & Licensing Audit page
+   (src/pages/software-licensing-audit.astro), 2026-11-30
+   ------------------------------------------------------------
+   Its own parts only: who it is for, and the panels under "Where it
+   can lead" without a price card over them. Every other section is the
+   other service pages' (pages.css, advisory.css, plan.css, styles.css).
+   ============================================================ */
+
+/* --- Who it's for ---------------------------------------------
+   The head in Grid Columns 2–6; the two lists of roles in 8–11, each
+   role on the site's dotted rule, the second list a shade quieter (the
+   ones who help rather than lead) */
+.la-audience__head > .tagline { margin: 0 0 1rem; }
+.la-audience__head .h2 { margin: 0; max-width: 13em; text-wrap: balance; }
+.la-audience__lede {
+  margin: 1.5rem 0 0;
+  max-width: 30em;
+  color: color-mix(in srgb, var(--c-text) 78%, transparent);
+  text-wrap: pretty;
+}
+.la-audience__lists { display: grid; gap: 2.5rem; margin-top: 3rem; }
+.la-roles__label { margin: 0 0 0.75rem; color: #6b6b6b; }
+.la-roles__list { margin: 0; padding: 0; list-style: none; }
+.la-roles__list li {
+  padding: 1rem 0;
+  font-size: var(--t-md);
+  line-height: 1.35;
+  background: var(--dotted-rule);
+  background-position: top;
+  background-repeat: round no-repeat;
+}
+.la-roles.is--support .la-roles__list li { color: color-mix(in srgb, var(--c-text) 64%, transparent); }
+
+@media screen and (min-width: 992px) {
+  .la-audience__head { grid-column: 2 / 7; }
+  .la-audience__lists { grid-column: 8 / 12; margin-top: 0.5rem; align-self: start; }
+}
+/* a tablet: the two lists side by side under the head */
+@media screen and (min-width: 768px) and (max-width: 991px) {
+  .la-audience__lists { grid-template-columns: 1fr 1fr; gap: 2rem; }
+}
+
+/* --- The audit beside the Blueprint -------------------------
+   Ongoing Advisory's table (pages.css, .adv-compare.is--long), its line
+   under the heading rather than beside it */
+.la-compare__lede { margin: 1.5rem 0 0; max-width: 30em; color: rgba(255, 255, 255, 0.72); text-wrap: pretty; }
+
+/* --- Where it can lead ----------------------------------------
+   PlanNext's panels (plan.css) on their own: the heading starts the
+   section rather than following a price card */
+.la-onward .plan-next__heading { margin-top: 0; }

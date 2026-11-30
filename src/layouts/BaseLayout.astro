@@ -34,6 +34,7 @@ import DraftModeLabel from "../components/DraftModeLabel.astro";
 import HoldingPage from "../components/HoldingPage.astro";
 import { BUILD_STAMP } from "../build-stamp.js";
 import { HOLD } from "../holding";
+import { PAGES, SITE_CARD, type ShareImage } from "../seo";
 import { reader, siteDocument, type Doc } from "../sanity/content";
 import { homePage as homeDefaults } from "../sanity/defaults/home";
 
@@ -68,6 +69,8 @@ import "../styles/workshop.css";
 import "../styles/plan.css";
 import "../styles/advisory.css";
 import "../styles/report.css";
+import "../styles/about.css";
+import "../styles/licensing-audit.css";
 
 interface Props {
   /** The document <title>. */
@@ -93,8 +96,13 @@ interface Props {
       screen and does not scroll (the Stack Diagnostic's stack). */
   footer?: boolean;
   /** For sharing (2026-11-16, the newsletter's issues): the picture a link
-      to the page shows, and that the page is an article; none by default. */
-  share?: { image?: string; article?: boolean };
+      to the page shows (with its size and words, src/seo.ts; a plain
+      address is said in the page's title), that the page is an article,
+      and when it was published. A main page's picture is src/seo.ts's. */
+  share?: { image?: string | ShareImage; article?: boolean; published?: string };
+  /** The way to the page from the home page, for its structured data: a
+      report's or a newsletter issue's ({ name, path } after Home) */
+  breadcrumbs?: { name: string; path: string }[];
   /** A page search engines should leave out (the 404); a held page and
       every deployment but production are left out anyway. */
   noindex?: boolean;
@@ -103,7 +111,7 @@ interface Props {
   schema?: Record<string, unknown>;
 }
 
-const { title, description, pageName, home = false, held = false, theme: pageTheme = "light", doc, footer = true, share, noindex = false, schema } = Astro.props;
+const { title, description, pageName, home = false, held = false, theme: pageTheme = "light", doc, footer = true, share, noindex = false, schema, breadcrumbs } = Astro.props;
 // A held page (src/holding.ts) shows the holding page in place of its own,
 // on black: the page's own content is not rendered, and is back as it was
 // once the switch is off or the page is no longer held
@@ -131,7 +139,14 @@ const draftMode = staging && Astro.locals.draftMode;
 // asks (astro.config.mjs, crawlFiles).
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/").replace(/(.)\/$/, "$1");
 const canonical = new URL(path, Astro.site).href;
-const shareImage = new URL(share?.image ?? "/assets/images/share-card.png", Astro.site).href;
+// The picture a link shows (2026-11-30): the page's own (a report's cover, an
+// issue's picture), else its card (src/seo.ts), else the site's, with its
+// size and what it shows
+const pageSeo = PAGES[path];
+const given = share?.image;
+const image: { src: string; width?: number; height?: number; alt: string } =
+  typeof given === "string" ? { src: given, alt: `${title.replace(/\s+—\s+ADDD$/, "")}: the picture of this page.` } : (given ?? pageSeo?.image ?? SITE_CARD);
+const shareImage = new URL(image.src, Astro.site).href;
 const indexable = !staging && !holding && !noindex;
 // The site's own structured data, on the homepage: ADDD as an organisation,
 // with its social profiles from the footer (the Home page document), and the
@@ -139,6 +154,44 @@ const indexable = !staging && !holding && !noindex;
 const site = home ? reader(await siteDocument(Astro.locals), homeDefaults as Doc) : null;
 const sameAs = site ? ["footer.linkedin", "footer.instagram", "footer.youtube"].map((f) => site.t(f)).filter((href) => /^https?:\/\//.test(href)) : [];
 const origin = new URL("/", Astro.site).href;
+/* Every other page (2026-11-30): the page itself, of its kind (src/seo.ts),
+   as part of the website; a service page's service, offered by ADDD, named
+   and described as the page does; the About page's person, Allister Lewis,
+   as the page introduces him; and the way to a report or an issue from the
+   home page. Only what the page shows; nothing on pages left unindexed. */
+const pageTitle = title.replace(/\s+—\s+ADDD$/, "").trim();
+const organization = { "@type": "Organization", "@id": `${origin}#organization`, name: "ADDD", url: origin };
+const pageData =
+  !home && indexable
+    ? [
+        {
+          "@context": "https://schema.org",
+          "@type": pageSeo?.type ?? "WebPage",
+          "@id": `${canonical}#webpage`,
+          url: canonical,
+          name: pageTitle,
+          description,
+          inLanguage: "en-GB",
+          isPartOf: { "@type": "WebSite", "@id": `${origin}#website`, name: "ADDD", url: origin },
+          primaryImageOfPage: { "@type": "ImageObject", url: shareImage, ...(image.width ? { width: image.width, height: image.height } : {}) },
+          ...(path === "/about"
+            ? { mainEntity: { "@type": "Person", "@id": `${origin}#allister-lewis`, name: "Allister Lewis", description: "Architect and technology strategist, founder of ADDD.", worksFor: organization } }
+            : {}),
+        },
+        ...(pageSeo?.service
+          ? [{ "@context": "https://schema.org", "@type": "Service", "@id": `${canonical}#service`, name: pageSeo.service.name, serviceType: pageSeo.service.serviceType, description, url: canonical, provider: organization }]
+          : []),
+        ...(breadcrumbs?.length
+          ? [
+              {
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                itemListElement: [{ name: "Home", path: "/" }, ...breadcrumbs].map((crumb, i) => ({ "@type": "ListItem", position: i + 1, name: crumb.name, item: new URL(crumb.path, Astro.site).href })),
+              },
+            ]
+          : []),
+      ]
+    : [];
 const structured = [
   ...(home
     ? [
@@ -146,6 +199,7 @@ const structured = [
         { "@context": "https://schema.org", "@type": "WebSite", "@id": `${origin}#website`, name: "ADDD", url: origin, inLanguage: "en-GB", publisher: { "@id": `${origin}#organization` } },
       ]
     : []),
+  ...pageData,
   ...(schema && indexable ? [{ "@context": "https://schema.org", ...schema }] : []),
 ];
 // JSON inside a <script>: "<" escaped so no value can close the element
@@ -166,7 +220,12 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
 <meta property="og:description" content={description}>
 <meta property="og:url" content={canonical}>
 <meta property="og:image" content={shareImage}>
+{image.width && <meta property="og:image:width" content={String(image.width)}>}
+{image.height && <meta property="og:image:height" content={String(image.height)}>}
+<meta property="og:image:alt" content={image.alt}>
+{share?.published && <meta property="article:published_time" content={share.published}>}
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content={image.alt}>
 <meta name="build" content={BUILD_STAMP}>
 {staging ? <meta name="robots" content="noindex, nofollow"> : !indexable && <meta name="robots" content="noindex">}
 {structured.map((data) => <script type="application/ld+json" set:html={jsonLd(data)} />)}

@@ -135,7 +135,7 @@ export function reader(doc: Doc | null | undefined, defaults: Doc) {
   return { t, list, lines, img, bg, items };
 }
 
-/** A telephone number as written (+44 (0) 207 183 3675) as a tel: link's number (+442071833675) */
+/** A telephone number as written (+44 (0) 20 7946 0000) as a tel: link's number (+442079460000) */
 export const telOf = (phone: string): string => phone.replace(/\(0\)/g, '').replace(/[^\d+]/g, '');
 
 /** A date as the Studio keeps it (2026-11-25) as the site writes it (25 November 2026); empty if it isn't one */

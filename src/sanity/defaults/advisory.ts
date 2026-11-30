@@ -9,7 +9,7 @@ import { keyed } from './types';
 export const advisoryPage = {
   seo: {
     title: 'Ongoing Advisory — ADDD',
-    description: 'Ongoing Advisory is strategic guidance for architecture practices, after or alongside the main strategic work: a regular place to make sense of AI, BIM, software, workflows and digital priorities.',
+    description: 'Strategic guidance for architecture practices, after or alongside the main strategic work: a regular place to make sense of AI, BIM, software and workflows.',
   },
   hero: {
     heading: 'Ongoing strategic guidance for architecture practices',

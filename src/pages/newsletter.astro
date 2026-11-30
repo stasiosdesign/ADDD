@@ -2,10 +2,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ClosingCta from "../components/ClosingCta.astro";
 import InsightCard from "../components/InsightCard.astro";
-import { collection, pageDocument, reader } from "../sanity/content";
-import { cardOf, indexMeta, type Insight } from "../sanity/insights";
-import { ISSUES_QUERY } from "../sanity/queries";
-import { newsletterPage as D, ISSUE_CARD_DEFAULTS, ISSUE_FILTER_DEFAULTS } from "../sanity/defaults/newsletter";
+import { pageDocument, reader } from "../sanity/content";
+import { newsletterPage as D } from "../sanity/defaults/newsletter";
 import { newsletterPosts, newsletterDate } from "../newsletter/beehiiv";
 
 // The heading row's words come from the Newsletter page document in Sanity
@@ -21,29 +19,26 @@ import { newsletterPosts, newsletterDate } from "../newsletter/beehiiv";
 // ADDDitive's archive (src/data/archive.ts), the same issues, newest first,
 // also with no filters (moved here from Reports & Guides, 2026-11-16).
 //
-// (2026-11-19) beehiiv only: the archive's copy is no longer shown. Where
-// beehiiv isn't connected (a local copy without its key), the page says it
-// has no issues rather than show a copy that can go stale.
+// (2026-11-19) beehiiv only: the archive's copy is no longer shown.
+//
+// (2026-11-30) Three states: the issues; none yet (beehiiv answered, and
+// the live site's list agrees: archive.empty); or none to be had just now,
+// beehiiv and the live site both failing on a page rendered on request
+// (archive.unavailable). A copy without beehiiv's keys shows the live
+// site's issues (src/newsletter/beehiiv.ts), and a build that can't get any
+// fails, so the live page always has its issues.
 const { sanity } = Astro.locals;
-const [doc, items, beehiiv] = await Promise.all([pageDocument(sanity, "newsletterPage"), collection<Insight>(sanity, ISSUES_QUERY), newsletterPosts()]);
+const [doc, beehiiv] = await Promise.all([pageDocument(sanity, "newsletterPage"), newsletterPosts()]);
 const { t } = reader(doc, D);
 
-const posts = beehiiv ?? [];
-const articles = beehiiv
-  ? beehiiv.map((post) => ({
-      href: `/newsletter/${post.slug}`,
-      image: post.image,
-      category: post.tags[0] ?? "Newsletter",
-      title: post.title,
-      description: post.description || undefined,
-      meta: [newsletterDate(post.date)],
-    }))
-  : items?.length ? items.map((item) => cardOf(item, indexMeta)) : ISSUE_CARD_DEFAULTS;
-// One button per category, shown as written, matched in lowercase (the
-// card's chip is its filter token: InsightCard.astro)
-const filters = items?.length
-  ? [...new Map(items.filter((item) => item.category).map((item) => [item.category!.toLowerCase(), item.category!])).entries()].map(([target, label]) => ({ target, label }))
-  : ISSUE_FILTER_DEFAULTS;
+const articles = (beehiiv ?? []).map((post) => ({
+  href: `/newsletter/${post.slug}`,
+  image: post.image,
+  category: post.tags[0] ?? "Newsletter",
+  title: post.title,
+  description: post.description || undefined,
+  meta: [newsletterDate(post.date)],
+}));
 ---
 <BaseLayout
   title={t("seo.title")}
@@ -63,35 +58,19 @@ const filters = items?.length
         </div>
       </div>
 
-      <!-- The filters and the grid share one group: the buttons and the
-           cards they act on have to sit inside the same [data-filter-group].
-           Several categories can be held at once, and a card shows if it
-           matches any of them. -->
-      {posts ? (
+      <!-- The issues, newest first, each to its own page; or, without any,
+           the line saying why (none yet, or none to be had just now) -->
       <div class="insight-archive">
-        {posts.length ? (
+        {articles.length ? (
         <div class="insight-grid">
           {articles.map((article) => <InsightCard {...article} level={2} />)}
         </div>
-        ) : (
+        ) : beehiiv ? (
         <p class="text-md" data-page-field="archive.empty">{t("archive.empty")}</p>
+        ) : (
+        <p class="text-md" data-page-field="archive.unavailable">{t("archive.unavailable")}</p>
         )}
       </div>
-      ) : (
-      <div class="insight-archive" data-filter-group data-filter-target-match="multi" data-filter-name-match="multi">
-        <div class="filters">
-          <button type="button" data-filter-target="all" data-page-field="archive.allLabel">{t("archive.allLabel")}</button>
-          {filters.map((filter, i) => (
-          <Fragment>{i > 0 && "\n          "}<button type="button" data-filter-target={filter.target}>{filter.label}</button></Fragment>
-          ))}
-          <button type="button" class="filters__reset" data-filter-target="reset" data-page-field="archive.resetLabel">{t("archive.resetLabel")}</button>
-        </div>
-
-        <div class="insight-grid">
-          {articles.map((article) => <InsightCard {...article} filter level={2} />)}
-        </div>
-      </div>
-      )}
     </div>
   </section>
 

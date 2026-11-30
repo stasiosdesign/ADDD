@@ -222,7 +222,7 @@
      gap, as the reference lays out its card wall; the filters still
      start on Grid Column 2, under the heading. */
   .page--grid .container > .insight-archive { grid-column: 1 / -1; }
-  .page--grid .insight-archive > .filters {
+  .page--grid .insight-archive > :is(.filters, p) {
     margin-left: calc((100% - 11 * var(--grid-gutter)) / 12 + var(--grid-gutter));
   }
 

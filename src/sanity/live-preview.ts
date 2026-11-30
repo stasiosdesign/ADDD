@@ -16,7 +16,8 @@
    such as the closing call to action, which every page takes from the Home
    page) and, inside it, each element naming the field it shows:
    - data-page-field="hero.heading"       the element's text; on an <img>, its
-                                          picture (at data-page-width)
+                                          picture (its copies up to
+                                          data-page-width, in the img's sizes)
    - data-page-bg="cost.cards.0.image"    a slot drawn with a background picture
    - data-page-rich (with a field)        written text (Portable Text), drawn
                                           as paragraphs, lists and links
@@ -33,7 +34,8 @@ import { createQueryStore } from '@sanity/core-loader';
 import { createDataAttribute, enableVisualEditing } from '@sanity/visual-editing-standalone';
 import { sanityClient } from './client';
 import { longDate, valueAt, type Block, type Doc } from './content';
-import { hasImage, urlFor } from './image';
+import { hasImage, imageAttrs, urlFor } from './image';
+import { widthsUpTo } from '../images/ladder';
 import { PAGE_QUERY } from './queries';
 import { layoutTimeline, type TimelineValue } from './timeline';
 
@@ -180,10 +182,21 @@ const setRich = (el: Element, value: unknown) => {
 // site writes it, anything else as it is
 const shown = (el: HTMLElement, value: unknown) => (el.dataset.pageDate !== undefined ? longDate(value) : value);
 
+// A picture: its copies at the widths its placement takes, up to its need
+// (data-page-width: images/slots.ts), the page's own sizes kept. The AVIF
+// copies of the page's own file (a <picture>'s source) give way to it.
 const setImage = (el: Element, value: unknown) => {
   if (!(el instanceof HTMLImageElement) || !hasImage(value)) return;
-  const src = urlFor(value).width(Number(el.dataset.pageWidth) || 1600).url();
-  if (el.getAttribute('src') !== src) el.src = src;
+  const { src, width } = imageAttrs(value, Number(el.dataset.pageWidth) || 1600);
+  if (el.getAttribute('src') === src) return;
+  const picture = el.parentElement instanceof HTMLPictureElement ? el.parentElement : null;
+  const sizes = el.getAttribute('sizes') || picture?.querySelector('source')?.getAttribute('sizes') || '';
+  picture?.querySelectorAll('source').forEach((source) => source.remove());
+  if (sizes) {
+    el.sizes = sizes;
+    el.srcset = widthsUpTo(width).map((w) => `${urlFor(value).width(w).url()} ${w}w`).join(', ');
+  }
+  el.src = src;
 };
 
 const setBackground = (el: Element, value: unknown) => {

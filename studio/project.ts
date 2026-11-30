@@ -5,6 +5,7 @@ import {vercelProtectionBypassTool} from '@sanity/vercel-protection-bypass'
 import type {CmsProjectConfig} from '@stasiosdesign/sanity-cms'
 import {StudioIcon} from './components/StudioIcon'
 import {PAGES, schemaTypes} from './schemaTypes'
+import {SLOTS} from '../src/images/slots'
 
 /* Everything the CMS package (@stasiosdesign/sanity-cms) needs to know about
    the ADDD website: its Sanity project, its brand, its two sites, its content
@@ -25,6 +26,25 @@ const PREVIEW_ORIGIN = process.env.SANITY_STUDIO_PREVIEW_ORIGIN ?? ''
 // The live site: the publishing menu's links and the build stamp it watches
 // (/build.json, written by every production build, astro.config.mjs)
 const LIVE_ORIGIN = process.env.SANITY_STUDIO_PRODUCTION_ORIGIN ?? ''
+
+type ImageFields = NonNullable<NonNullable<CmsProjectConfig['images']>['fields']>
+
+/** Each Studio field's use: its placements' kind and largest sizes */
+function imageFields(): ImageFields {
+  const fields: ImageFields = {}
+  for (const slot of Object.values(SLOTS)) {
+    for (const key of 'fields' in slot ? slot.fields : []) {
+      const known = fields[key]
+      fields[key] = {
+        kind: known?.kind ?? slot.kind,
+        width: Math.max(known?.width ?? 0, slot.width),
+        phone: Math.max(known?.phone ?? 0, slot.phone),
+        ...('aspect' in slot ? {aspect: slot.aspect} : known?.aspect ? {aspect: known.aspect} : {}),
+      }
+    }
+  }
+  return fields
+}
 
 export const project: CmsProjectConfig = {
   projectId: 'xqa8b0u9',
@@ -107,7 +127,7 @@ export const project: CmsProjectConfig = {
     {type: 'blueprintPage', title: 'Technology Blueprint', description: 'Opening, benefits, what we look at, delivery, the enquiry and common questions.'},
     {type: 'advisoryPage', title: 'Ongoing Advisory', description: 'Opening and statement, how it works, themes covered, impact, the comparison, pricing and common questions.'},
     {type: 'stackDiagnosticPage', title: 'Free Tech Stacks', description: 'Opening, the tech stacks and their stages, and the words of the list and sheet views.'},
-    {type: 'licensingAuditPage', title: 'Software & Licensing Audit', description: 'Opening, who it’s for, how it works and where it leads.'},
+    {type: 'licensingAuditPage', title: 'Software & Licensing Audit', description: 'Opening, the problem, what it looks at, what it gives you, who it’s for, why ADDD and common questions.'},
     {type: 'reportsPage', title: 'Reports & Guides', description: 'Opening and the list of reports, and the words every report’s page shares. The reports themselves are in the Reports collection.'},
     {type: 'newsletterPage', title: 'ADDDitive Newsletter', description: 'Opening and the list of issues. The issues come from beehiiv and appear by themselves: nothing to add here.'},
     {type: 'techFirmsPage', title: 'AEC Tech Partners', description: 'Opening, ways to work with ADDD, why ADDD, the episode format, partnership options and papers, process and independence, and its own closing section.'},
@@ -205,6 +225,12 @@ export const project: CmsProjectConfig = {
       client: defineLocations({locations: [{title: 'Home (logo strip)', href: '/'}]}),
     },
   },
+
+  // Image guidance (the CMS 1.22): what each image field's spot needs, from
+  // the placements the site measured (src/images/slots.ts: the same sizes
+  // the pages ask Sanity's CDN for). A field shown in more than one place
+  // takes the most room of any.
+  images: {fields: imageFields()},
 
   plugins: [
     // Staging sits behind Vercel Authentication. This tool stores Vercel's

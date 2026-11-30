@@ -26,6 +26,7 @@ const CARD_EXTRAS = ['number', 'tagline', 'linkLabel', 'image']
 const OMITS: Record<string, string[]> = {
   // cards (tile)
   'aboutPage.perspective.tiles': ['number', 'tagline', 'image'],
+  'aboutPage.work.paths': ['number', 'image'],
   'advisoryPage.structure.tiles': CARD_EXTRAS,
   'advisoryPage.impact.tiles': ['linkLabel', 'image'],
   'beforeRevitPage.problem.tiles': CARD_EXTRAS,
@@ -34,6 +35,11 @@ const OMITS: Record<string, string[]> = {
   'beforeRevitPage.why.points': CARD_EXTRAS,
   'blueprintPage.benefits.tiles': CARD_EXTRAS,
   'homePage.cost.cards': ['number', 'tagline', 'linkLabel'],
+  'licensingAuditPage.problem.tiles': CARD_EXTRAS,
+  'licensingAuditPage.scope.areas': CARD_EXTRAS,
+  'licensingAuditPage.outcomes.items': CARD_EXTRAS,
+  'licensingAuditPage.why.points': CARD_EXTRAS,
+  // the template's lists, retired 2026-11-30
   'licensingAuditPage.fit.tiles': ['number', 'tagline', 'image'],
   'licensingAuditPage.fit.alternatives': ['number', 'tagline', 'image'],
   'licensingAuditPage.next.tiles': ['number', 'tagline', 'image'],
@@ -70,7 +76,7 @@ const optional = <T extends object>(part: string, field: T): T => ({...field, hi
    then each list's links were fixed by the card's place in it, so moving a
    card moved its words and left its address behind. Empty, a card's link
    keeps the page it led to before. */
-const LINKED = ['aboutPage.perspective.tiles', 'licensingAuditPage.fit.alternatives', 'licensingAuditPage.next.tiles']
+const LINKED = ['aboutPage.perspective.tiles', 'aboutPage.work.paths', 'licensingAuditPage.fit.alternatives', 'licensingAuditPage.next.tiles']
 const linked = ({document, path}: {document?: {_type?: string}; path: Path}) =>
   !LINKED.includes(`${document?._type}.${path.slice(0, -2).filter((segment) => typeof segment === 'string').join('.')}`)
 

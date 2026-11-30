@@ -1,0 +1,24 @@
+---
+/*
+  The Software & Licensing Audit's ground (2026-11-30): its sub-brand, as
+  each service has its own (ServiceGround.astro). A ledger laid flat: level
+  rows of the site's dots a cell apart, and an upright hairline every four
+  cells, the columns of an account book (dot-field.js, data-iso-line=
+  "ledger"), for a service that sets what a practice pays against what it
+  uses.
+  It fills its parent (styles.css, "Service grounds"), behind everything in
+  it, cropped by its edges.
+
+  module: the cell, in the units of the sibling svg the field takes its
+  scale from (the nav's card, whose pattern box is 400 wide).
+  on: a drawing in the ground's parent (a selector) the rows are set out
+  from instead.
+*/
+interface Props {
+  module?: number;
+  on?: string;
+  class?: string;
+}
+const { module = 40, on, class: className } = Astro.props;
+---
+<div class:list={["service-ground", "ledger-ground", className]} data-iso-field data-iso-line="ledger" data-iso-plan="flat" data-iso-module={on ? 18 : module} data-iso-ground={on} data-iso-cell={on ? 40 : undefined} aria-hidden="true"></div>

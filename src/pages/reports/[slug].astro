@@ -14,6 +14,10 @@ import { contentClient } from "../../sanity/content-client";
 import { hasImage, imageAttrs, type SanityImage } from "../../sanity/image";
 import { cardOf, type Card, type Insight } from "../../sanity/insights";
 import { REPORT_QUERY, REPORTS_QUERY } from "../../sanity/queries";
+import { reportShareImage } from "../../seo";
+import Img from "../../components/Img.astro";
+import { sized } from "../../images/responsive";
+import { SLOTS, needOf } from "../../images/slots";
 
 /* One page per report in Sanity (studio/schemaTypes/documents/insights.ts),
    at /reports/<slug>: a report, a guide, a cheat sheet, a spreadsheet,
@@ -110,7 +114,7 @@ const coversLede = text(report.coversLede);
 const highlightTitle = text(report.highlightTitle);
 const highlightText = text(report.highlightText);
 const body = Array.isArray(report.body) && report.body.length > 0 ? report.body : null;
-const cover = hasImage(report.cover) ? imageAttrs(report.cover, 1200) : null;
+const cover = hasImage(report.cover) ? imageAttrs(report.cover, needOf(SLOTS.reportCover)) : null;
 const gallery = (report.gallery ?? []).filter(hasImage).map((image) => ({ ...imageAttrs(image, 900), alt: image.alt ?? "" }));
 
 // how it is got: a paid report is bought (its link), a free one signed up
@@ -148,9 +152,14 @@ const related: Card[] = others.slice(0, 6).map((other) => {
   description={item.summary ?? item.standfirst ?? ""}
   pageName={item.title}
   doc={{ id: item._id, type: "report" }}
-  share={cover ? { image: cover.src, article: true } : { article: true }}
+  share={{ ...(hasImage(item.cover) ? { image: reportShareImage(item.cover, item.title) } : {}), article: true, ...(/^\d{4}-\d{2}-\d{2}/.test(item.publishedAt ?? "") ? { published: item.publishedAt } : {}) }}
+  breadcrumbs={[{ name: "Reports & Guides", path: "/reports" }, { name: item.title, path: `/reports/${slug}` }]}
   schema={{
     "@type": "Report",
+    "@id": `${new URL(`/reports/${slug}`, Astro.site).href}#report`,
+    url: new URL(`/reports/${slug}`, Astro.site).href,
+    mainEntityOfPage: `${new URL(`/reports/${slug}`, Astro.site).href}#webpage`,
+    inLanguage: "en-GB",
     headline: item.title,
     ...(text(item.summary ?? item.standfirst) ? { description: text(item.summary ?? item.standfirst) } : {}),
     ...(cover ? { image: cover.src } : {}),
@@ -189,7 +198,7 @@ const related: Card[] = others.slice(0, 6).map((other) => {
         </div>
         <figure class="rp-hero__cover">
           {cover ? (
-          <img class="rp-hero__cover-img" src={cover.src} width={cover.width} height={cover.height} alt={report.cover?.alt || item.title} decoding="async" data-page-field="cover" data-page-width="1200">
+          <Img image={sized(cover.src, "reportCover")} class="rp-hero__cover-img" width={cover.width} height={cover.height} alt={report.cover?.alt || item.title} decoding="async" data-page-field="cover" data-page-width={needOf(SLOTS.reportCover)} />
           ) : (
           <div class="ph rp-hero__cover-ph" data-page-field="cover"></div>
           )}
@@ -244,7 +253,7 @@ const related: Card[] = others.slice(0, 6).map((other) => {
     <div class="container">
       <ul class="rp-gallery__row" role="list" data-page-field="gallery" data-lenis-prevent>
         {gallery.map((page) => (
-        <li class="rp-gallery__page"><img src={page.src} width={page.width} height={page.height} alt={page.alt} loading="lazy" decoding="async"></li>
+        <li class="rp-gallery__page"><Img image={sized(page.src, "reportGallery")} width={page.width} height={page.height} alt={page.alt} loading="lazy" decoding="async" /></li>
         ))}
       </ul>
     </div>

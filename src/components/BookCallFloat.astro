@@ -2,7 +2,7 @@
 /*
   "Book a Call", floating: the site's CTA (ActionButton.astro) with the
   small portrait of Allister set in its frame, as Book a Free Call has it
-  (BookCall.astro), held at the foot of the screen on the four service
+  (BookCall.astro), held at the foot of the screen on the five service
   pages, on the nav's right edge (the grid's margin) and as far up from
   the foot as it stands in from the side.
 
@@ -23,6 +23,7 @@
 import ActionButton from "./ActionButton.astro";
 import { reader, siteDocument, SITE_SCOPE } from "../sanity/content";
 import { homePage as HOME } from "../sanity/defaults/home";
+import { SLOTS, needOf } from "../images/slots";
 
 interface Props {
   /** the calendar it opens: BookCall.astro's id on the page */
@@ -34,7 +35,7 @@ interface Props {
 // Sanity (2026-11-16), shared by every page that offers the call
 const { t, img } = reader(await siteDocument(Astro.locals), HOME);
 const { opens = "book-call", label } = Astro.props;
-const photo = img("booking.photo", 128);
+const photo = img("booking.photo", needOf(SLOTS.bookingPhoto));
 ---
 <div class="book-float" data-book-float {...SITE_SCOPE}>
   <ActionButton type="button" photo={{ src: photo.src, position: "50% 22%", field: "booking.photo" }} data-booking-open={opens} aria-haspopup="dialog" aria-controls={opens}>{label ?? <span data-page-field="booking.floatLabel">{t("booking.floatLabel")}</span>}</ActionButton>

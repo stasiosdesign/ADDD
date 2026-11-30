@@ -70,7 +70,8 @@ export const blueprintPage = defineType({
       headingField(),
       leadField(),
       defineField({name: 'email', title: 'Email address', type: 'string'}),
-      defineField({name: 'phone', title: 'Phone number', type: 'string', description: 'E.g. “+44 (0) 207 183 3675”.'}),
+      // the telephone number, taken off the site on 2026-11-30: hidden
+      retired(defineField({name: 'phone', title: 'Phone number', type: 'string'})),
       defineField({name: 'address', title: 'Address', type: 'string'}),
       headingField(undefined, 'nameLabel', 'Form: name label'),
       headingField(undefined, 'emailLabel', 'Form: email label'),

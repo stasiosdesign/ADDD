@@ -1,5 +1,6 @@
 /*
-  The four routes, in the order the homepage's deck stacks them
+  The five routes (the Software & Licensing Audit the fifth since
+  2026-11-30), in the order the homepage's deck stacks them
   (ServiceDeck.astro) and the order of their diagrams (ServiceDiagram.astro):
   where each card leads, and the short list of what it covers. The list is
   the card's and the hero's of the page it opens into (ServiceHero.astro),
@@ -21,8 +22,9 @@ export interface ServiceRoute {
       the Workflow Workshop's dash-dot squares laid flat (plan), Before
       Revit's square grid of dots (grid), the Technology Blueprint's
       dash-dot lattice (blueprint), the Ongoing Advisory's isometric paper
-      (paper). Without one, the lattice in the diagram's panel alone. */
-  ground?: "plan" | "grid" | "blueprint" | "paper";
+      (paper), the Software & Licensing Audit's ledger (ledger). Without
+      one, the lattice in the diagram's panel alone. */
+  ground?: "plan" | "grid" | "blueprint" | "paper" | "ledger";
 }
 
 export const SERVICES: ServiceRoute[] = [
@@ -53,5 +55,12 @@ export const SERVICES: ServiceRoute[] = [
     kind: "Advisory",
     format: "Monthly",
     covers: ["A monthly 60-minute session", "A rotating theme", "Decision frameworks and comparisons", "Questions between sessions", "One practice membership"],
+  },
+  {
+    href: "/software-licensing-audit",
+    ground: "ledger",
+    kind: "Audit",
+    format: "Desk-based",
+    covers: ["What the practice pays for", "Licences and their terms", "How software is used", "Overlaps and redundancy", "Fit with the practice’s needs"],
   },
 ];

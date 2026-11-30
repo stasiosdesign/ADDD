@@ -2,9 +2,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ActionButton from "../components/ActionButton.astro";
 import BookCallDialog from "../components/BookCallDialog.astro";
-import { pageDocument, reader, siteDocument, SITE_SCOPE, telOf } from "../sanity/content";
+import { pageDocument, reader, siteDocument, SITE_SCOPE } from "../sanity/content";
 import { homePage as HOME } from "../sanity/defaults/home";
 import { contactPage as D } from "../sanity/defaults/contact";
+import Img from "../components/Img.astro";
+import { sized } from "../images/responsive";
+import { SLOTS, needOf } from "../images/slots";
 
 // The words on the page come from the Contact page document in Sanity
 // (studio/schemaTypes/pages/contact.ts), each element falling back to its
@@ -18,8 +21,9 @@ import { contactPage as D } from "../sanity/defaults/contact";
 // on a lanyard that runs up off the page (after the studio pass of the
 // references of 2026-11-04: a black holder, the printed card in it with
 // the ADDD mark large and slightly raised, his photograph beside his name
-// and role, the Book a Free Call button, and his email and telephone as
-// links), tipping gently under the pointer (lanyard.js); on the right the
+// and role, the Book a Free Call button, and his email as a link; his
+// telephone number was taken off the site on 2026-11-30, at the user's
+// word), tipping gently under the pointer (lanyard.js); on the right the
 // enquiry form alone (name, email, what it is about, message), with no
 // heading over it (2026-11-16, at the user's word: the "Contact" row with
 // Allister's email and telephone, and the two headings, were removed; his
@@ -35,9 +39,8 @@ const { t, lines, img } = reader(await pageDocument(Astro.locals.sanity, "contac
 const TOPICS = lines("form.topics");
 // the pass's portrait, its links, and the free call's button words (the
 // Home page's Booking section)
-const portrait = img("pass.portrait", 800);
+const portrait = img("pass.portrait", needOf(SLOTS.contactPortrait));
 const email = t("hero.email");
-const tel = telOf(t("hero.phone"));
 const site = reader(await siteDocument(Astro.locals), HOME);
 // the form's messages, for enquiry-form.js
 const MESSAGES = ["oneError", "manyErrors", "notConnected", "sending", "sent", "failed"] as const;
@@ -85,7 +88,7 @@ const year = new Date().getFullYear();
                   <p class="lanyard__top"><span data-page-field="pass.label">{t("pass.label")}</span><span>{year}</span></p>
                   <!-- Allister's portrait, in place of the ADDD mark (2026-11-16) -->
                   <span class="lanyard__lockup">
-                    <span class="lanyard__portrait"><img src={portrait.src} width="560" height="700" alt="" fetchpriority="high" decoding="async" draggable="false" data-page-field="pass.portrait" data-page-width="800"></span>
+                    <span class="lanyard__portrait"><Img image={sized(portrait.src, "contactPortrait")} width="560" height="700" alt="" fetchpriority="high" decoding="async" draggable="false" data-page-field="pass.portrait" data-page-width={needOf(SLOTS.contactPortrait)} /></span>
                   </span>
                   <div class="lanyard__person">
                     <p class="lanyard__name" data-page-field="pass.name">{t("pass.name")}</p>
@@ -98,10 +101,6 @@ const year = new Date().getFullYear();
                     <div class="lanyard__detail">
                       <dt data-page-field="pass.emailLabel">{t("pass.emailLabel")}</dt>
                       <dd><a href={`mailto:${email}`} data-page-field="hero.email">{email}</a></dd>
-                    </div>
-                    <div class="lanyard__detail">
-                      <dt data-page-field="pass.phoneLabel">{t("pass.phoneLabel")}</dt>
-                      <dd><a href={`tel:${tel}`} data-page-field="hero.phone">{t("hero.phone")}</a></dd>
                     </div>
                   </dl>
                 </div>

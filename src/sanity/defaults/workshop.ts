@@ -6,7 +6,7 @@ import { keyed } from './types';
 export const workshopPage = {
   seo: {
     title: 'Workflow Workshop — ADDD',
-    description: 'A half-day workshop for practice leaders who know something is not working but need clarity on where to start. Map how work moves around the practice, find the friction and receive a written report.',
+    description: 'A half-day workshop for practice leaders: map how work moves around the practice, find the friction and receive a written report.',
   },
   hero: {
     tagline: 'Workflow Workshop',

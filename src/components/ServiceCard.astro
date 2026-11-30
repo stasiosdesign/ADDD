@@ -77,16 +77,15 @@ const H = 320;
 // card and the hero, the card being small: the grid of dots 11 (about
 // 13px on a wide screen, two thirds of the approach band's pitch), the
 // flat squares 64, the lattice 100 (three or so cube tops across), the
-// paper 32
-const MODULES = { plan: 64, grid: 11, blueprint: 100, paper: 32 } as const;
+// paper 32, the ledger's rows 22
+const MODULES = { plan: 64, grid: 11, blueprint: 100, paper: 32, ledger: 22 } as const;
 // The ground follows where the card leads, so the cards keep their
 // patterns in whatever order the Studio lists them; a card for a page
-// that isn't one of the four routes takes its parent's (NAV_GROUNDS), and
-// one leading anywhere else its place's, as before
-const NAV_GROUNDS: Record<string, NonNullable<(typeof SERVICES)[number]["ground"]>> = {
-  // part of the Technology Blueprint: the Blueprint's lattice
-  "/software-licensing-audit": "blueprint",
-};
+// that isn't one of the five routes takes its parent's (NAV_GROUNDS), and
+// one leading anywhere else its place's, as before (the Software &
+// Licensing Audit took the Blueprint's lattice until it became a route of
+// its own, with its own ground, 2026-11-30)
+const NAV_GROUNDS: Record<string, NonNullable<(typeof SERVICES)[number]["ground"]>> = {};
 const ground = SERVICES.find((s) => s.href === href)?.ground ?? NAV_GROUNDS[href] ?? SERVICES[index]?.ground;
 ---
 <a class:list={["service-card", { "has--grid": grid }]} href={href} {...attrs}>

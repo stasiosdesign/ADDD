@@ -201,7 +201,9 @@ export const report = defineType({
       ],
     }),
     defineField({name: 'price', title: 'Price', type: 'string', description: 'E.g. “£99”. Empty means free.'}),
-    defineField({name: 'wasPrice', title: 'Old price', type: 'string', description: 'Struck through beside the price, e.g. “£499”.'}),
+    // (2026-11-30) titled "Old price" until then, which read as if the price
+    // itself were out of date: it is the price before a discount
+    defineField({name: 'wasPrice', title: 'Price before discount', type: 'string', description: 'Only for a report on offer: its usual price, struck through beside the price and as “Was £499” on the price card, e.g. “£499”. Empty: no discount shown.'}),
 
     // Its page, in the order it is written: what it is, what's in it, who
     // it's for and what they get, then what supports it

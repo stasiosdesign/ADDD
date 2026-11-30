@@ -111,7 +111,8 @@ export const footerSection = pageSection(
     headingField(undefined, 'signupHeading', 'Newsletter: heading'),
     headingField(undefined, 'contactTitle', 'Contact column title'),
     defineField({name: 'email', title: 'Email address', type: 'string', validation: (rule) => rule.email()}),
-    defineField({name: 'phone', title: 'Phone', type: 'string', description: 'E.g. “+44 (0) 207 183 3675”.'}),
+    // the telephone number, taken off the site on 2026-11-30: hidden
+    retired(defineField({name: 'phone', title: 'Phone', type: 'string'})),
     headingField(undefined, 'callLabel', 'Call link text'),
     hrefField(undefined, 'callHref', 'Call link'),
     hrefField('', 'linkedin', 'LinkedIn'),

@@ -33,7 +33,7 @@ export const reportsPage = {
     resetLabel: 'Clear filters',
   },
   seo: {
-    title: 'Reports — ADDD',
+    title: 'Reports & Guides — ADDD',
     description: 'Independent ADDD research into how technology actually gets used to make architecture: AI, BIM, software and workflows in architecture practices.',
   },
   hero: {

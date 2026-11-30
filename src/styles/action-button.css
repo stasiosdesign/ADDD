@@ -149,7 +149,7 @@
 }
 
 /* The arrow block — joined flush to the label block, in the accent: a
-   square, as tall as the button, the two triangles centred in it. */
+   square, as tall as the button, the site's arrow centred in it. */
 .action-button__arrow-block {
   flex: none;
   width: var(--action-button-height);
@@ -163,14 +163,14 @@
   overflow: clip;
 }
 
-/* The logo's three triangles (ArrowIcon.astro, count 3), pointing on
-   into the action: as tall as a single triangle stands in its chip, the
-   width following from the three forms' own proportions. */
+/* The site's arrow (ArrowIcon.astro; the logo's two triangles until
+   2026-11-30), pointing on into the action: a little over a third of the
+   block, its line the weight of the label's strokes. */
 .action-button__arrow {
   position: relative;
   flex: none;
-  width: auto;
-  height: 0.4375rem;
+  width: 0.875rem;
+  height: 0.875rem;
   transition: transform 0.525s var(--action-button-ease-hover);
 }
 
@@ -215,7 +215,7 @@
 
 /* The service tabs' button: a white button on the blue panel, at the
    site's own size. The label block white in ink capitals, the arrow block
-   a light grey a step off it with the two triangles in ink, and the label
+   a light grey a step off it with the site's arrow in ink, and the label
    sweeping to that grey on hover, so the whole button becomes one colour,
    as every primary does. Its focus ring is white, to read on the panel. */
 .service-tabs .action-button {

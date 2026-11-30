@@ -10,8 +10,19 @@
        plans), each post's full content included (its RSS rendering, the
        version beehiiv makes for other sites: minimal styling);
      - else BEEHIIV_RSS_URL: the publication's RSS feed (every plan);
-     - neither: null, and the newsletter pages keep what they had (the
-       Sanity issues or the template's).
+     - neither (a copy on a computer without the keys, 2026-11-30): the
+       live site's own published list, /newsletter.json (newsletter.json.ts:
+       every issue as the pages show it), so `npm run dev` shows the real
+       issues with no key on the machine. The keys stay in Vercel.
+
+   That same list is the fallback when beehiiv fails, or answers that
+   there are no published posts at all (2026-11-30): before, a build then
+   failed (every publish from the Studio with it, until beehiiv was back),
+   and a page rendered on request with nothing kept threw. Now the last
+   published issues are used, and the log says so. Only when beehiiv and
+   the live site both fail does a build fail (Vercel keeps the last good
+   deployment), and a page on request says the issues can't be shown just
+   now (newsletterPosts: null) rather than erroring.
 
    Only what is public and already out: published (beehiiv's "confirmed"),
    its publish date passed (so a scheduled post waits), on the web (not
@@ -21,13 +32,12 @@
    When it is read:
      - production (static): once per build. A build is started by beehiiv
        (a webhook: api/beehiiv.js) when a post is sent, updated or deleted,
-       and once a day besides (vercel.ts, crons). If beehiiv cannot be
-       reached, or answers with an error, the build fails rather than
-       publish an empty newsletter page, and Vercel keeps serving the last
-       good one;
+       and once a day besides (vercel.ts, crons). beehiiv is given time: up
+       to five tries of 20 seconds each;
      - staging and development (rendered on request): kept in memory for
        CACHE_MS, and on an error the last good list is served if there is
-       one.
+       one. A visitor is waiting: two quick tries, then the fallback (12 seconds a
+       try, a "wait" from beehiiv cut to 3).
    The API key stays on the server: it is read at build time (production)
    or in the Vercel Function (staging), never sent to a browser.
    ============================================================ */
@@ -57,27 +67,35 @@ export type NewsletterPost = {
 const API = "https://api.beehiiv.com/v2";
 const FALLBACK_IMAGE = "/assets/images/allister-presenting.jpg";
 const CACHE_MS = 10 * 60 * 1000;
-const TRIES = 5;
+const onDemand = __DEPLOYMENT__ === "staging" || __DEPLOYMENT__ === "development";
+// a build waits for beehiiv; a page a visitor is waiting for doesn't
+const TRIES = onDemand ? 2 : 5;
+const TIMEOUT_MS = onDemand ? 12_000 : 20_000;
+// the live site's published list (newsletter.json.ts): the static
+// production site, never this deployment itself
+const SITE_LIST = `${(import.meta.env.SITE ?? "https://addd-io.vercel.app").replace(/\/+$/, "")}/newsletter.json`;
 
-export const newsletterSource = (): "api" | "rss" | null =>
-  BEEHIIV_API_KEY && BEEHIIV_PUBLICATION_ID ? "api" : BEEHIIV_RSS_URL ? "rss" : null;
+/** Where the issues come from: beehiiv's API or RSS feed, or, without the keys, the live site's published list */
+export const newsletterSource = (): "api" | "rss" | "site" =>
+  BEEHIIV_API_KEY && BEEHIIV_PUBLICATION_ID ? "api" : BEEHIIV_RSS_URL ? "rss" : "site";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** A request, retried when beehiiv asks us to wait (202: content still rendering; 429: too many) or briefly fails. Also used by the Studio's read-only automations list (src/sanity/beehiiv/). */
-export async function request(url: string, init: RequestInit = {}): Promise<Response> {
+export async function request(url: string, init: RequestInit = {}, tries = TRIES): Promise<Response> {
   let last = "";
-  for (let attempt = 1; attempt <= TRIES; attempt++) {
+  for (let attempt = 1; attempt <= tries; attempt++) {
     try {
-      const response = await fetch(url, { ...init, signal: AbortSignal.timeout(20_000) });
+      const response = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
       if (response.ok && response.status !== 202) return response;
       last = `${response.status} ${response.statusText}`;
       if (response.status !== 202 && response.status !== 429 && response.status < 500) break;
+      if (attempt === tries) break;
       const wait = Number(response.headers.get("retry-after"));
-      await sleep(Number.isFinite(wait) && wait > 0 ? Math.min(wait, 30) * 1000 : 1000 * attempt);
+      await sleep(Number.isFinite(wait) && wait > 0 ? Math.min(wait, onDemand ? 3 : 30) * 1000 : 1000 * attempt);
     } catch (error) {
       last = String(error);
-      await sleep(1000 * attempt);
+      if (attempt < tries) await sleep(1000 * attempt);
     }
   }
   throw new Error(`beehiiv: ${url.replace(/\?.*/, "")} failed (${last})`);
@@ -293,17 +311,70 @@ async function fromRss(): Promise<NewsletterPost[]> {
   return tidy(posts);
 }
 
+// ---- the live site's published list (2026-11-30) ---------------------------
+// What newsletter.json.ts serves: the same issues the live pages show,
+// cleaned already. Read without a key, so a computer without beehiiv's keys
+// shows the real issues, and kept as the fallback when beehiiv fails.
+type ListedIssue = { id: string; slug: string; title?: string; subtitle?: string; date: string; readTime?: string; author?: string; image?: string; tags?: string[]; html?: string };
+
+async function fromSite(): Promise<NewsletterPost[]> {
+  const response = await request(SITE_LIST, { headers: { Accept: "application/json" } }, 2);
+  const body = (await response.json()) as { source?: string | null; items?: ListedIssue[] };
+  if (body.source !== "beehiiv") throw new Error(`the live site's list (${SITE_LIST}) has no issues from beehiiv`);
+  return tidy(
+    (body.items ?? []).map((item) => ({
+      id: item.id,
+      slug: item.slug,
+      title: item.title?.trim() ?? "",
+      description: item.subtitle?.trim() ?? "",
+      date: item.date,
+      image: item.image || FALLBACK_IMAGE,
+      imageIsOwn: Boolean(item.image),
+      tags: item.tags ?? [],
+      authors: item.author ? item.author.split(", ").filter(Boolean) : [],
+      html: item.html ?? "",
+      readTime: item.readTime,
+    })),
+  );
+}
+
+/** beehiiv's issues; if beehiiv fails, or says there are none, the last published ones */
+async function load(): Promise<NewsletterPost[]> {
+  const source = newsletterSource();
+  if (source === "site") return fromSite();
+  let posts: NewsletterPost[];
+  try {
+    posts = source === "api" ? await fromApi() : await fromRss();
+  } catch (error) {
+    const kept = await fromSite().catch(() => null);
+    if (!kept?.length) throw error;
+    console.warn(`[newsletter] ${error instanceof Error ? error.message : error}: showing the ${kept.length} issues last published (${SITE_LIST}) instead`);
+    return kept;
+  }
+  if (posts.length) return posts;
+  // none at all: believed only if the published list has none either (an
+  // answer emptied by a passing fault must not empty the page)
+  const kept = await fromSite().catch(() => null);
+  if (kept?.length) {
+    console.warn(`[newsletter] beehiiv answered with no published posts: showing the ${kept.length} issues last published (${SITE_LIST}) instead`);
+    return kept;
+  }
+  return posts;
+}
+
 // ---- the list, once per build or kept a while ------------------------------
 let cache: { at: number; posts: NewsletterPost[] } | null = null;
 let pending: Promise<NewsletterPost[]> | null = null;
-const onDemand = __DEPLOYMENT__ === "staging" || __DEPLOYMENT__ === "development";
 
-/** Every public newsletter, newest first; null while beehiiv is not set up */
+/**
+ * Every public newsletter, newest first. On a page rendered on request,
+ * null when no list can be had just now (beehiiv and the live site both
+ * failing, nothing kept): the page says so. A build fails instead, so
+ * Vercel keeps serving the last good deployment.
+ */
 export async function newsletterPosts(): Promise<NewsletterPost[] | null> {
-  const source = newsletterSource();
-  if (!source) return null;
   if (cache && (!onDemand || Date.now() - cache.at < CACHE_MS)) return cache.posts;
-  pending ??= (source === "api" ? fromApi() : fromRss())
+  pending ??= load()
     .then((posts) => {
       cache = { at: Date.now(), posts };
       return posts;
@@ -314,10 +385,9 @@ export async function newsletterPosts(): Promise<NewsletterPost[] | null> {
   try {
     return await pending;
   } catch (error) {
-    // On request: the last good list, if there is one. In a build: fail,
-    // so the site keeps its last good deployment.
-    if (onDemand && cache) return cache.posts;
-    throw error;
+    if (!onDemand) throw error;
+    console.error(`[newsletter] no issues to show: ${error instanceof Error ? error.message : error}`);
+    return cache?.posts ?? null;
   }
 }
 

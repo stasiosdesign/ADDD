@@ -44,7 +44,9 @@ type Issue = Insight & {
 const { slug = "" } = Astro.params as { slug?: string };
 const { sanity } = Astro.locals;
 // from beehiiv, once it is set up; else the Sanity issue
-const fromBeehiiv = newsletterSource() !== null;
+// (2026-11-30) always: beehiiv's issues, or without its keys the live
+// site's published list of them (newsletterSource never says none now)
+const fromBeehiiv = Boolean(newsletterSource());
 const post = fromBeehiiv ? await newsletterPost(slug) : null;
 if (fromBeehiiv && !post) return new Response("Not found", { status: 404 });
 // (2026-11-19) the archive's copy is no longer shown: beehiiv's issues only

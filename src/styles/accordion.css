@@ -421,7 +421,7 @@
   background: var(--call-ink);
   color: var(--call-ground);
 }
-.faq-call__go svg { width: 0.875rem; height: 0.875rem; transition: translate 0.45s var(--ease-osmo); }
+.faq-call__go svg { width: 0.875rem; height: 0.875rem; stroke-width: 1.25; transition: translate 0.45s var(--ease-osmo); }
 .faq-call:focus-visible { outline: 1px solid var(--call-ground); outline-offset: 2px; }
 @media (hover: hover) {
   .faq-call:hover { background: color-mix(in srgb, var(--call-ground) 86%, var(--call-ink)); }

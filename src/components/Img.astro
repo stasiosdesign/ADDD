@@ -1,0 +1,18 @@
+---
+/*
+  Every picture the pages draw (the image audit, 2026-11-30): an <img> with
+  the copies its placement needs (images/responsive.ts, sized()). For the
+  site's own files, the AVIF copies in a <picture> before it, which a
+  browser without AVIF passes over for the img's WebP. The <picture> is
+  display: contents (styles.css), so the img lays out as if it stood
+  alone: its classes, styles and attributes are the img's, as before.
+*/
+import type { Sized } from "../images/responsive";
+
+interface Props {
+  image: Sized;
+  [attribute: string]: unknown;
+}
+const { image, ...attributes } = Astro.props;
+---
+{image.avif ? <picture class="pic"><source type="image/avif" srcset={image.avif} sizes={image.sizes} /><img src={image.src} {...attributes} /></picture> : <img src={image.src} srcset={image.srcset} sizes={image.srcset ? image.sizes : undefined} {...attributes} />}

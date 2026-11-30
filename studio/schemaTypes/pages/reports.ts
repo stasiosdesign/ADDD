@@ -27,7 +27,7 @@ export const reportsPage = defineType({
     pageSection('reportPage', 'Report pages', 'Shared by every report’s page.', [
       defineField({name: 'formatDefault', title: 'What it is, by default', type: 'string', description: 'E.g. “Report”. Used when a report leaves its own empty.'}),
       defineField({name: 'freeLabel', title: 'Instead of a price', type: 'string', description: 'For free reports, here and on their cards, e.g. “Free”.'}),
-      defineField({name: 'wasLabel', title: 'Before the old price', type: 'string', description: 'E.g. “Was”.'}),
+      defineField({name: 'wasLabel', title: 'Label for the price before discount', type: 'string', description: 'The word before it on a report’s price card, e.g. “Was” (“Was £499”).'}),
       defineField({name: 'freeButton', title: 'Button text: free report', type: 'string', description: 'Unless the report has its own.'}),
       defineField({name: 'buyButton', title: 'Button text: paid report', type: 'string', description: 'Unless the report has its own.'}),
       defineField({name: 'insideLink', title: 'What’s inside: button text', type: 'string', description: 'At the top; jumps down to the contents.'}),

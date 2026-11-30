@@ -181,7 +181,7 @@ export const privacyPage = {
 export const termsPage = {
   seo: {
     title: 'Terms and Conditions — ADDD',
-    description: 'The terms that apply when you use the ADDD website and its reports, guides and other resources.',
+    description: 'The terms for using the addd.io website, the ADDD Database and ADDDStack at app.addd.io, the ADDDitive newsletter and ADDD’s free content.',
   },
   hero: {
     tagline: 'Legal',

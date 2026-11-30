@@ -27,7 +27,7 @@ export const homePage = {
     fieldWords: ['BIM', 'Software', 'Infrastructure', 'Artificial intelligence', 'Data', 'Workflows', 'Automation', 'Computation', 'Visualisation', 'Digital fabrication'],
     screenWords: ['Digital twins', 'Parametric design', 'Reality capture', 'Interoperability', 'Generative design', 'Point clouds', 'Energy modelling', 'Simulation', 'Robotics', 'Cloud'],
     // the text the pattern is set in, also behind the first-load intro
-    fieldText: 'Technology strategy for architecture practices·Workflows·BIM·Software·Data·AI·Infrastructure·Better software decisions·Workflow Workshop·Early Stage Design·Technology Blueprint·Ongoing Advisory·Independent research',
+    fieldText: 'Technology strategy for architecture practices·Workflows·BIM·Software·Data·AI·Infrastructure·Better software decisions·Workflow Workshop·Early Stage Design·Technology Blueprint·Ongoing Advisory·Software & Licensing Audit·Independent research',
   },
   logos: {
     title: 'Practices we’ve\nworked with',
@@ -73,6 +73,7 @@ export const homePage = {
       { tagline: 'Early-stage design workflow', title: 'Early Stage Design', text: 'A review of the early stages of design, before work moves into Revit or Archicad: the tools, information and decisions that shape a project before it is modelled.', format: 'Early design', kind: 'Research', covers: ['The early stages of design', 'Tools, information and decisions', 'What carries into Revit or Archicad', 'What is recreated or lost on the way', 'What should change first'], href: '/before-revit' },
       { tagline: 'A practice-wide issue', title: 'Technology Blueprint', text: 'An eight-week, practice-wide strategy across workflows, software and licensing costs, infrastructure, data and AI readiness, ending in a sequenced roadmap.', format: 'Eight weeks', kind: 'Strategy', covers: ['Eight weeks, practice-wide', 'Workflows and software', 'Licensing costs', 'Infrastructure, data and AI readiness', 'A sequenced roadmap'], href: '/technology-blueprint' },
       { tagline: 'Ongoing guidance', title: 'Ongoing Advisory', text: 'Regular strategic guidance for practice leaders on AI, BIM, software and digital priorities, before isolated decisions add more complexity.', format: 'Monthly', kind: 'Advisory', covers: ['A monthly 60-minute session', 'A rotating theme', 'Decision frameworks and comparisons', 'Questions between sessions', 'One practice membership'], href: '/advisory' },
+      { tagline: 'A focused cost question', title: 'Software & Licensing Audit', text: 'An independent, desk-based audit of what the practice pays for in software, how it is licensed and how much of it is used, to show where spend no longer matches what the practice needs.', format: 'Desk-based', kind: 'Audit', covers: ['What the practice pays for', 'Licences and their terms', 'How software is used', 'Overlaps and redundancy', 'Fit with the practice’s needs'] },
     ]),
   },
   testimonials: {
@@ -236,7 +237,6 @@ export const homePage = {
     signupHeading: 'Get ADDDitive in your inbox',
     contactTitle: 'Contact',
     email: 'allister@addd.io',
-    phone: '+44 (0) 207 183 3675',
     callLabel: 'Book a call',
     callHref: '/contact',
     linkedin: '#',

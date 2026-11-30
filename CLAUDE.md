@@ -87,6 +87,18 @@ scroll-linked effect that reads layout per frame.
   workspace naming rule.
 - After moving or renaming assets, build and check every referenced file
   still exists in `dist/`.
+- **Pictures on the pages (since 30 Nov 2026):** every `<img>` goes through
+  `components/Img.astro` with `sized(src, "<placement>")`
+  (`src/images/responsive.ts`): copies at the right widths from Sanity's CDN,
+  the library's AVIF copies, or beehiiv's CDN. Each placement's sizes are in
+  `src/images/slots.ts`, measured by `scripts/images/audit.mjs`; the Studio's
+  image guidance reads the same table (`studio/project.ts`, `images`). A new
+  picture on a page gets a placement there; a layout change that moves a
+  picture's box means re-running the audit and updating its placement.
+  After adding a raster to `public/assets/`, run
+  `node scripts/images/library.mjs` (its copies in `public/assets/sizes/`,
+  listed in `src/images/library.json`); `npm run check` says when one is
+  missing. README, "Images".
 
 ## Rules that protect production
 
@@ -249,8 +261,12 @@ site's server; test writes with stand-ins (`test/subscribe.test.mjs`).
 - **Issues:** `src/newsletter/beehiiv.ts` reads beehiiv's API (key and
   publication in Vercel, Production and Preview). The live site is rebuilt
   by beehiiv's webhook (post.sent, post.updated) and a daily cron, both to
-  `api/beehiiv.js`. `/newsletter.json` feeds the Studio's Newsletter
-  collection. No copy of the archive is shown any more.
+  `api/beehiiv.js`. Without the keys (a local copy), or when beehiiv
+  fails or answers with no posts, the pages read the live site's
+  `/newsletter.json` (since 30 Nov 2026); a page on request that gets nothing
+  says so (`archive.unavailable`) rather than erroring. `/newsletter.json`
+  also feeds the Studio's Newsletter collection. No copy of the archive is
+  shown any more.
 - **Automations:** a report's `access.beehiivAutomation` ({id, name}) is
   picked in the Studio from beehiiv's live list
   (`studio/components/BeehiivAutomationInput.tsx`, through the staging route

@@ -43,6 +43,9 @@
   data-* — pass through.
 */
 import ArrowIcon from "./ArrowIcon.astro";
+import Img from "./Img.astro";
+import { sized } from "../images/responsive";
+import { SLOTS, needOf } from "../images/slots";
 
 export type ActionButtonShape = "block" | "pill" | "frame";
 
@@ -66,7 +69,7 @@ const pill = shape === "pill";
 ---
 {shape === "frame" ? (
   <Tag href={href} class:list={["action-button", "is--frame", "nav-link", { "is--secondary": !primary, "has--photo": photo }]} {...attrs}>
-    {photo && <span class="action-button__photo" aria-hidden="true"><img src={photo.src} alt="" width="64" height="64" loading="lazy" decoding="async" draggable="false" style={photo.position ? `object-position:${photo.position}` : undefined} data-page-field={photo.field} data-page-width={photo.field ? "128" : undefined} /></span>}
+    {photo && <span class="action-button__photo" aria-hidden="true"><Img image={sized(photo.src, "bookingPhoto")} alt="" width="64" height="64" loading="lazy" decoding="async" draggable="false" style={photo.position ? `object-position:${photo.position}` : undefined} data-page-field={photo.field} data-page-width={photo.field ? needOf(SLOTS.bookingPhoto) : undefined} /></span>}
     <span class="action-button__body"><span class="nav-link__box"><span class="action-button__text nav-link__text"><slot /></span></span></span>
     <span class="action-button__tip" aria-hidden="true">
       {icon === "stack" ? (
@@ -93,7 +96,7 @@ const pill = shape === "pill";
     </span>
     {primary && (
       <span class="action-button__arrow-block" aria-hidden="true">
-        <ArrowIcon count={2} class="action-button__arrow" aria-hidden="true" />
+        <ArrowIcon class="action-button__arrow" aria-hidden="true" />
       </span>
     )}
   </Tag>

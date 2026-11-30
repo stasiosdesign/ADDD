@@ -20,6 +20,9 @@ import { cardOf, type Insight } from "../sanity/insights";
 import { CLIENT_LOGOS_QUERY, INSIGHTS_QUERY } from "../sanity/queries";
 import { homePage as D, INSIGHT_DEFAULTS } from "../sanity/defaults/home";
 import { CLIENTS } from "../sanity/defaults/clients";
+import Img from "../components/Img.astro";
+import { sized } from "../images/responsive";
+import { SLOTS, needOf } from "../images/slots";
 
 // Every section's words and pictures come from the Home page document in
 // Sanity (studio/schemaTypes/pages/home.ts), each element falling back to
@@ -30,7 +33,7 @@ import { CLIENTS } from "../sanity/defaults/clients";
 // stay here. Each element names the field it shows (data-page-field) so
 // the Studio's Visual editor can outline it and write drafts into it.
 // The homepage's CTAs, every one, in the frame form (ActionButton.astro:
-// a black block, the secondary a grey one, a dotted line before the triangle);
+// a black block, the secondary a grey one, a dotted line before the arrow);
 // "block" or "pill" for the others.
 const CTA = "frame" as const;
 // An experiment: the approach statement held on the screen while it comes
@@ -175,12 +178,12 @@ const routeCards = items("routes.cards").map((card) => ({
   covers: card.lines("covers"),
   href: card.t("href"),
 }));
-const credentialsImage = img("credentials.image", 1200);
+const credentialsImage = img("credentials.image", needOf(SLOTS.credentialsPhoto));
 // The route cards' destinations stay here, by position (their diagrams
 // are the services' own: ServiceDiagram.astro)
 // a free report's word on its card: the Reports page's (reportPage.freeLabel)
 const freeWord = reader(await cachedDocument(Astro.locals, "reportsPage"), REPORTS).t("reportPage.freeLabel");
-const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint", "/advisory"];const related = insights?.length ? insights.slice(0, 6).map((item) => cardOf(item, undefined, freeWord)) : INSIGHT_DEFAULTS;
+const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint", "/advisory", "/software-licensing-audit"];const related = insights?.length ? insights.slice(0, 6).map((item) => cardOf(item, undefined, freeWord)) : INSIGHT_DEFAULTS;
 
 ---
 <BaseLayout
@@ -250,7 +253,7 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
           <span class="sticky-title__cell-lines"><span class="sticky-title__cell-line is--top"></span><span class="sticky-title__cell-line is--right"></span><span class="sticky-title__cell-line is--bottom"></span><span class="sticky-title__cell-line is--left"></span></span>
           <div class="sticky-title__cell-win">
             <figure class:list={["sticky-title__photo", { "is--mark": p.mark }]}>
-              <span class="sticky-title__photo-pic"><img src={p.src.startsWith("/") || p.src.startsWith("http") ? p.src : `/assets/images/${p.src}`} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" draggable="false"></span>
+              <span class="sticky-title__photo-pic"><Img image={sized(p.src.startsWith("/") || p.src.startsWith("http") ? p.src : `/assets/images/${p.src}`, "stickyMark")} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" draggable="false" /></span>
               {p.caption && <figcaption class="sticky-title__photo-cap">{p.caption}</figcaption>}
             </figure>
           </div>
@@ -270,7 +273,7 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
              the rest. How many show is CSS (styles.css, "Logo Wall Cycle"). -->
         <ul class="logo-wall" role="list" data-logo-wall-cycle-init data-logo-wall-shuffle="false" data-logo-wall-list data-dot-snap=".sticky-title__dots" data-dot-lift=".sticky-title__dots" data-statement-above>
           {logos.map((logo) => (
-          <li class="logo-wall__card" data-logo-wall-item><div class="logo-wall__logo" data-logo-wall-target-parent><div class="logo-wall__logo-target" data-logo-wall-target><img src={logo.src} width={logo.width} height={logo.height} alt={logo.name} style={logo.style} loading="lazy" draggable="false"></div></div></li>
+          <li class="logo-wall__card" data-logo-wall-item><div class="logo-wall__logo" data-logo-wall-target-parent><div class="logo-wall__logo-target" data-logo-wall-target><Img image={sized(logo.src, "clientLogo")} width={logo.width} height={logo.height} alt={logo.name} style={logo.style} loading="lazy" draggable="false" /></div></div></li>
           ))}
         </ul>
       </div>
@@ -301,9 +304,9 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
       <div data-problem-parallax class="problem-grid">
         {costCards.map((card, i) => (
         <ProblemCard title={card.title} text={card.text} titleField={`cost.cards.${i}.title`} textField={`cost.cards.${i}.text`}>
-          {(() => { const picture = blockReader(card, D.cost.cards.find((c) => c._key === card._key)).img("image", 1200); return (
+          {(() => { const picture = blockReader(card, D.cost.cards.find((c) => c._key === card._key)).img("image", needOf(SLOTS.costCard)); return (
           <div class="problem-card__frame">
-            <img class="problem-card__image" src={picture.src} width="450" height="268" alt="" loading="lazy" decoding="async" draggable="false" data-page-field={`cost.cards.${i}.image`} data-page-width="1200">
+            <Img image={sized(picture.src, "costCard")} class="problem-card__image" width="450" height="268" alt="" loading="lazy" decoding="async" draggable="false" data-page-field={`cost.cards.${i}.image`} data-page-width={needOf(SLOTS.costCard)} />
           </div>
           ); })()}
           <!-- the picture in the card's field of dots (ProblemCard.astro):
@@ -321,7 +324,7 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
   </section>
 
   <!-- ========== 5b. WAYS TO WORK WITH ADDD ==========
-       The four routes as folder cards, one under another, beside the
+       The five routes as folder cards, one under another, beside the
        section's title held on the left (ServiceDeck.astro). The panel that takes the routes in turn
        (ServiceTabs.astro) now lives on the AEC Tech Partners page. -->
   <ServiceDeck heading={t("routes.heading")} cards={routeCards} hrefs={routeHrefs} dots
@@ -351,7 +354,7 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
         <!-- one photograph, whole, at its own proportion -->
         <div class="creds__media">
           {credentialsImage.src ? (
-            <img class="creds__photo" src={credentialsImage.src} width={credentialsImage.width} height={credentialsImage.height} alt={credentialsImage.alt} loading="lazy" decoding="async" data-page-field="credentials.image" data-page-width="1200">
+            <Img image={sized(credentialsImage.src, "credentialsPhoto")} class="creds__photo" width={credentialsImage.width} height={credentialsImage.height} alt={credentialsImage.alt} loading="lazy" decoding="async" data-page-field="credentials.image" data-page-width={needOf(SLOTS.credentialsPhoto)} />
           ) : (
             <div class="ph" data-page-field="credentials.image"></div>
           )}

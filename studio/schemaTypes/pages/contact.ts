@@ -15,10 +15,11 @@ export const contactPage = defineType({
   icon: EnvelopeIcon,
   fields: [
     seoSection(),
-    pageSection('hero', 'Opening', 'The page’s hidden heading, the email and phone on the pass, and the form’s button.', [
+    pageSection('hero', 'Opening', 'The page’s hidden heading, the email on the pass, and the form’s button.', [
       headingField('Not shown; read out by screen readers.', 'contactHeading', 'Page heading (hidden)'),
       headingField('On the pass.', 'email', 'Email'),
-      headingField('On the pass, e.g. “+44 (0) 207 183 3675”.', 'phone', 'Phone'),
+      // the telephone number, taken off the site on 2026-11-30: hidden
+      retired(headingField(undefined, 'phone', 'Phone')),
       buttonField('Sends the enquiry form.', 'button', 'Send button text'),
       // the opening's words, the form's hidden heading and the address,
       // from the page before the pass (2026-11-04): the pass and the form
@@ -35,7 +36,7 @@ export const contactPage = defineType({
       headingField(undefined, 'name', 'Name'),
       headingField(undefined, 'role', 'Role'),
       headingField(undefined, 'emailLabel', 'Email label'),
-      headingField(undefined, 'phoneLabel', 'Phone label'),
+      retired(headingField(undefined, 'phoneLabel', 'Phone label')),
     ]),
     pageSection('form', 'The enquiry form', 'In the messages, {n} stands for a number and {email} for the email on the pass.', [
       headingField(undefined, 'nameLabel', 'Name: label'),

@@ -13,7 +13,7 @@ import { layoutTimeline, type TimelineValue } from "../sanity/timeline";
 import BookCallFloat from "../components/BookCallFloat.astro";
 import LayersDiagram from "../components/LayersDiagram.astro";
 import PracticesWall from "../components/PracticesWall.astro";
-import { pageDocument, reader, telOf } from "../sanity/content";
+import { pageDocument, reader } from "../sanity/content";
 import { blueprintPage as D } from "../sanity/defaults/blueprint";
 import NavLinkLabel from "../components/NavLinkLabel.astro";
 
@@ -27,7 +27,6 @@ import NavLinkLabel from "../components/NavLinkLabel.astro";
 const { t, list, items } = reader(await pageDocument(Astro.locals.sanity, "blueprintPage"), D);
 // the enquiry’s email and number as links
 const enquiryEmail = t("enquiry.email");
-const enquiryTel = telOf(t("enquiry.phone"));
 
 const benefits = list<{ _key: string; number?: string; tagline?: string; title?: string; text?: string; image?: unknown }>("benefits.tiles");
 // the timeline: one field in the Studio (delivery.timeline, 2026-11-17), each
@@ -201,7 +200,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
           <p class="text-md" data-page-field="enquiry.lede">{t("enquiry.lede")}</p>
           <ul class="contact-list">
             <li><a class="nav-link" href={`mailto:${enquiryEmail}`}><NavLinkLabel data-page-field="enquiry.email">{t("enquiry.email")}</NavLinkLabel></a></li>
-            <li><a class="nav-link" href={`tel:${enquiryTel}`}><NavLinkLabel data-page-field="enquiry.phone">{t("enquiry.phone")}</NavLinkLabel></a></li>
             <li data-page-field="enquiry.address">{t("enquiry.address")}</li>
           </ul>
         </div>

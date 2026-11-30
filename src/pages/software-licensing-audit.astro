@@ -1,31 +1,104 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ActionButton from "../components/ActionButton.astro";
+import BeforeRevitHero from "../components/BeforeRevitHero.astro";
 import ClosingCta from "../components/ClosingCta.astro";
+import FaqPanel from "../components/FaqPanel.astro";
+import BookCallDialog from "../components/BookCallDialog.astro";
+import FaqSection from "../components/FaqSection.astro";
+import LayersDiagram from "../components/LayersDiagram.astro";
+import ProblemCard from "../components/ProblemCard.astro";
+import BookCallFloat from "../components/BookCallFloat.astro";
+import PlanNext from "../components/PlanNext.astro";
+import Img from "../components/Img.astro";
 import { pageDocument, reader } from "../sanity/content";
 import { licensingAuditPage as D } from "../sanity/defaults/licensing-audit";
-import NavLinkLabel from "../components/NavLinkLabel.astro";
+import { sized } from "../images/responsive";
+import { SLOTS, needOf } from "../images/slots";
 
-// Every section's words come from the Software & Licensing Audit page
-// document in Sanity (studio/schemaTypes/pages/licensing-audit.ts), each
-// element falling back to its own (src/sanity/defaults/licensing-audit.ts):
-// see src/sanity/content.ts. The navigation, the footer, the chevron icons
-// and where every button and link leads stay here. Each element names the
-// field it shows (data-page-field) so the Studio's Visual editor can outline
-// it and write drafts into it; each list names its blocks (data-page-list,
-// data-page-item).
-const { t, list } = reader(await pageDocument(Astro.locals.sanity, "licensingAuditPage"), D);
+/*
+  The Software & Licensing Audit (2026-11-30): ADDD's fifth service, a
+  focused, desk-based audit of what a practice pays for in software, how it
+  is licensed and how it is used. Rebuilt from the service brief on the
+  parts the other service pages are made of, so it reads as one of the
+  family, in an order of its own:
 
-type Tile = { _key: string; title?: string; text?: string; linkLabel?: string; href?: string };
-const fitTiles = list<Tile>("fit.tiles");
-const alternatives = list<Tile>("fit.alternatives");
-const steps = list<{ _key: string; label?: string; title?: string; text?: string }>("method.steps");
-const nextTiles = list<Tile>("next.tiles");
+    01 the opening (BeforeRevitHero.astro: the press, in this page's words)
+    02 the problem: how software spend drifts, four problem cards, each
+       with its own Hairline drawing (problem-figures.js)
+    03 what we look at: the six areas, in the Technology Blueprint's tabs
+    04 what it is designed to give you, on the ink (the step cards)
+    05 who it is for: the roles that lead it and help with it
+    06 the audit beside the Technology Blueprint (Ongoing Advisory's table)
+    07 why ADDD: independence, with Allister's photograph
+    08 where it can lead: the Blueprint and Ongoing Advisory (PlanNext)
+    09 common questions, with the booking calendar; the closing section,
+       its one button opening the calendar too
 
-// Where the outlined cards' and the closing cards' links lead when a card
-// sets none of its own (its Link in the Studio), by position
-const alternativeHrefs = ["/stack-diagnostic", "/technology-blueprint"];
-const nextHrefs = ["/technology-blueprint", "/workshops-audits", "/advisory"];
+  Only what is confirmed: no price, timeframe, stages, deliverables or
+  results (still to be settled with ADDD), so no price card and no
+  timeline. Every word is the Software & Licensing Audit page document's
+  in Sanity (studio/schemaTypes/pages/licensing-audit.ts), each falling
+  back to its own (src/sanity/defaults/licensing-audit.ts). Styles: the
+  shared service sections' (pages.css, advisory.css, plan.css) and
+  licensing-audit.css.
+*/
+const { t, list, lines, img, items } = reader(await pageDocument(Astro.locals.sanity, "licensingAuditPage"), D);
+
+type Item = { _key: string; title?: string; text?: string };
+const problems = list<Item>("problem.tiles");
+const areas = list<Item>("scope.areas");
+const outcomes = list<Item>("outcomes.items");
+const points = list<Item>("why.points");
+const rows = list<{ _key: string; label?: string; ours?: string; others?: string }>("difference.rows");
+const faq = list<{ _key: string; question?: string; answer?: string }>("faq.questions");
+const leads = lines("audience.leads");
+const supports = lines("audience.supports");
+const whyPhoto = img("why.image", needOf(SLOTS.whyPhoto));
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// Where the panels under "Where it can lead" go when a panel sets no link of its own
+const ONWARD = ["/technology-blueprint", "/advisory"];
+const onward = items("onward.links").map((panel) => ({
+  kicker: panel.t("kicker") || undefined,
+  title: panel.t("title"),
+  text: panel.t("text"),
+  button: panel.t("button"),
+  href: panel.t("href") || ONWARD[panel.index] || "/contact",
+  kickerField: `onward.links.${panel.index}.kicker`,
+  titleField: `onward.links.${panel.index}.title`,
+  textField: `onward.links.${panel.index}.text`,
+  buttonField: `onward.links.${panel.index}.button`,
+}));
+
+// The problem cards' drawings (Hairline: problem-figures.js), in the cards'
+// order: a row of lockers, some left closed (seats no one uses); a stack of
+// plates, one over another (tools that do the same job); a padlock (terms
+// that outlived their reasons); a plot that keeps climbing (costs that rise
+// on their own)
+const PROBLEM_FIGURES = [
+  { figure: "lockers", label: "A row of lockers, some of them never opened" },
+  { figure: "stack", label: "A stack of plates, one laid over another" },
+  { figure: "padlock", label: "A padlock, closed" },
+  { figure: "plot", label: "A line on a chart that keeps on climbing" },
+];
+
+// The six areas' icons, drawn as the Technology Blueprint's are (the tab's
+// ink, currentColor), in the areas' order: the inventory (a register of
+// rows), licensing (an agreement), utilisation (a gauge), cost (a stack of
+// coins), duplication (two overlapping squares) and fit (a tick in a ring)
+const AREA_ICONS = [
+  '<path d="M3 4H21V20H3V4Z"/><path d="M3 9H21"/><path d="M3 14.5H21"/><path d="M8 4V20"/>',
+  '<path d="M5 2.5H15L19 6.5V21.5H5V2.5Z"/><path d="M15 2.5V6.5H19"/><path d="M8.5 11H15.5"/><path d="M8.5 14.5H15.5"/><path d="M8.5 18H12"/>',
+  '<path d="M3 17C3 12.0294 7.02944 8 12 8C16.9706 8 21 12.0294 21 17"/><path d="M12 17L16.5 11.5"/><path d="M3 20.5H21"/>',
+  '<path d="M19 6C19 7.38071 15.866 8.5 12 8.5C8.13401 8.5 5 7.38071 5 6C5 4.61929 8.13401 3.5 12 3.5C15.866 3.5 19 4.61929 19 6Z"/><path d="M5 6V12C5 13.3807 8.13401 14.5 12 14.5C15.866 14.5 19 13.3807 19 12V6"/><path d="M5 12V18C5 19.3807 8.13401 20.5 12 20.5C15.866 20.5 19 19.3807 19 18V12"/>',
+  '<path d="M3 3H15V15H3V3Z"/><path d="M9 9H21V21H9V9Z"/>',
+  '<path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"/><path d="M8 12.5L10.8 15.2L16 9.5"/>',
+];
+const iconOf = (i: number) => AREA_ICONS[i] ?? AREA_ICONS[0];
+
+// a booking button: the free call's calendar (BookCallDialog.astro, "book-call")
+const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup": "dialog", "aria-controls": "book-call" };
 ---
 <BaseLayout
   title={t("seo.title")}
@@ -33,108 +106,225 @@ const nextHrefs = ["/technology-blueprint", "/workshops-audits", "/advisory"];
   pageName="Software & Licensing Audit"
   doc={{ id: "licensingAuditPage" }}
 >
-<main class="page--grid">
+<main class="page--grid page--licensing-audit">
 
-  <section class="pg-hero">
+  <!-- 01 The opening (BeforeRevitHero.astro): dark, the label, the heading,
+       the standfirst and the two buttons on the left, the press on the
+       right in this page's words, held while the words scroll away and the
+       statement comes up. The main button opens the free call's calendar;
+       the second glides down to what the audit looks at. No row of
+       practices: the audit has no engagements of its own to show yet. -->
+  <BeforeRevitHero label={t("hero.tagline")} heading={t("hero.heading")} lede={t("hero.lede")} statement={t("hero.statement")} marks={false}
+    words={{ frame: t("hero.figureFrame"), note: lines("hero.figureNote"), platform: t("hero.figurePlatform"), tags: lines("hero.figureTags") }}>
+    <Fragment slot="actions">
+      <ActionButton {...BOOK}><span data-page-field="hero.primaryButton">{t("hero.primaryButton")}</span></ActionButton>
+      <ActionButton href="#what-we-look-at" variant="secondary" arrow="down"><span data-page-field="hero.secondaryButton">{t("hero.secondaryButton")}</span></ActionButton>
+    </Fragment>
+  </BeforeRevitHero>
+
+  <!-- 02 The problem: the problem cards (ProblemCard.astro), each with its
+       own Hairline drawing on its field of dots, set out as a stair by the
+       scroll as the other service pages' are -->
+  <section class="section ws-section br-problems" id="overview">
     <div class="container">
-      <div class="pg-hero__grid">
-        <div class="pg-hero__col">
-          <p class="tagline" data-page-field="hero.tagline">{t("hero.tagline")}</p>
-          <h1 class="h1" data-split="heading" data-page-field="hero.heading">{t("hero.heading")}</h1>
-        </div>
-        <div class="pg-hero__col">
-          <p class="text-md" data-page-field="hero.lede">{t("hero.lede")}</p>
-          <div class="actions">
-            <ActionButton href="/technology-blueprint"><span data-page-field="hero.button">{t("hero.button")}</span></ActionButton>
-            <a class="btn btn--link nav-link" href="#how-it-works"><NavLinkLabel data-page-field="hero.linkLabel">{t("hero.linkLabel")}</NavLinkLabel> <img class="icon" src="/assets/icons/chevron_right.svg" alt=""></a>
+      <div class="ws-head">
+        <p class="tagline" data-page-field="problem.tagline">{t("problem.tagline")}</p>
+        <h2 class="h2" data-split="heading" data-page-field="problem.heading">{t("problem.heading")}</h2>
+        <p class="text-md" data-page-field="problem.lede">{t("problem.lede")}</p>
+      </div>
+      <div data-problem-parallax class="problem-grid ws-problems">
+        {problems.map((tile, i) => (
+        <ProblemCard title={tile.title} text={tile.text} titleField={`problem.tiles.${i}.title`} textField={`problem.tiles.${i}.text`}>
+          <div class="problem-card__frame is--figure">
+            <div class="problem-card__figure" data-problem-figure={PROBLEM_FIGURES[i % PROBLEM_FIGURES.length].figure} data-label={PROBLEM_FIGURES[i % PROBLEM_FIGURES.length].label}></div>
           </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  <div class="band band--wide"></div>
-
-  <section class="section" id="who-its-for">
-    <div class="container">
-      <div class="section-title">
-        <p class="text-md" data-page-field="fit.lede">{t("fit.lede")}</p>
-        <div class="section-title__body">
-          <p class="tagline" data-page-field="fit.tagline">{t("fit.tagline")}</p>
-          <h2 class="h2" data-split="heading" style="max-width:16ch" data-page-field="fit.heading">{t("fit.heading")}</h2>
-        </div>
-      </div>
-
-      <div class="grid grid--3 grid--mt" data-page-list="fit.tiles">
-        {fitTiles.map((item) => (
-        <article class="tile" data-page-item={item._key}>
-          <h3 class="h4" data-page-item-field="title">{item.title}</h3>
-          <p data-page-item-field="text">{item.text}</p>
-        </article>
-        ))}
-      </div>
-
-      <div class="grid grid--2" style="margin-top:2rem" data-page-list="fit.alternatives">
-        {alternatives.map((item, i) => (
-        <article class="tile tile--outline" data-page-item={item._key}>
-          <h3 class="h4" data-page-item-field="title">{item.title}</h3>
-          <p data-page-item-field="text">{item.text}</p>
-          {item.linkLabel && <a class="btn btn--link nav-link" href={item.href || alternativeHrefs[i] || "/contact"}><NavLinkLabel data-page-item-field="linkLabel">{item.linkLabel}</NavLinkLabel> <img class="icon" src="/assets/icons/chevron_right.svg" alt=""></a>}
-        </article>
+        </ProblemCard>
         ))}
       </div>
     </div>
   </section>
 
-  <section class="section section--light" id="how-it-works">
+  <!-- 03 What we look at: the Technology Blueprint's tabs (pages.css,
+       .examine; tabs.js), the six areas on the left, each its number, name
+       and icon, and the open area's panel on the right -->
+  <section class="section examine-sec br-scope" id="what-we-look-at" aria-labelledby="scope-heading">
     <div class="container">
-      <div class="section-title">
-        <p class="text-md" data-page-field="method.lede">{t("method.lede")}</p>
-        <div class="section-title__body">
-          <p class="tagline" data-page-field="method.tagline">{t("method.tagline")}</p>
-          <h2 class="h2" data-split="heading" data-page-field="method.heading">{t("method.heading")}</h2>
-        </div>
+      <div class="br-scope__head">
+        <p class="tagline" data-page-field="scope.tagline">{t("scope.tagline")}</p>
+        <h2 class="h2" id="scope-heading" data-split="heading" data-page-field="scope.heading">{t("scope.heading")}</h2>
+        <p class="text-md" data-page-field="scope.lede">{t("scope.lede")}</p>
       </div>
-
-      <div class="steps" data-page-list="method.steps">
-        {steps.map((step) => (
-        <div class="steps__item" data-page-item={step._key}>
-          <p class="tagline tagline--sm steps__label" data-page-item-field="label">{step.label}</p>
-          <div class="steps__body">
-            <h3 class="h4" data-page-item-field="title">{step.title}</h3>
-            <p data-page-item-field="text">{step.text}</p>
+      <div class="examine" data-tabs>
+        <div class="examine__list" role="tablist" aria-orientation="vertical" aria-label={t("scope.heading")} data-page-list="scope.areas">
+          {areas.map((area, i) => (
+          <button type="button" role="tab" class="examine__tab" id={`scope-tab-${i + 1}`} aria-controls={`scope-panel-${i + 1}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? undefined : "-1"} data-filter-status={i === 0 ? "active" : undefined} data-page-item={area._key}>
+            <span class="examine__tab-n" aria-hidden="true">{i + 1}</span>
+            <span class="examine__tab-label" data-page-item-field="title">{area.title}</span>
+            <span class="examine__ring" aria-hidden="true"><svg class="examine__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-miterlimit="10" set:html={iconOf(i)}></svg></span>
+          </button>
+          ))}
+        </div>
+        <div class="examine__stage">
+          <div class="examine__media" aria-hidden="true">
+            <LayersDiagram class="examine__diagram" />
           </div>
+          {areas.map((area, i) => (
+          <div class:list={["examine__panel", { "is--active": i === 0 }]} role="tabpanel" id={`scope-panel-${i + 1}`} aria-labelledby={`scope-tab-${i + 1}`}>
+            <div class="examine__top">
+              <h3 class="examine__title" data-page-field={`scope.areas.${i}.text`}>{area.text}</h3>
+              <span class="examine__ring is--corner" aria-hidden="true"><svg class="examine__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-miterlimit="10" set:html={iconOf(i)}></svg></span>
+            </div>
+            <div class="examine__foot">
+              <p class="examine__big" aria-hidden="true">{pad(i + 1)}<span>/{pad(areas.length)}</span></p>
+              <p class="examine__small"><span>* {area.title}</span><span data-page-field="scope.panelLabel">{t("scope.panelLabel")}</span></p>
+            </div>
+          </div>
+          ))}
         </div>
-        ))}
-      </div>
-
-      <div class="actions" style="margin-top:3rem">
-        <ActionButton href="/contact"><span data-page-field="method.button">{t("method.button")}</span></ActionButton>
-        <a class="btn btn--link nav-link" href="/reports"><NavLinkLabel data-page-field="method.linkLabel">{t("method.linkLabel")}</NavLinkLabel> <img class="icon" src="/assets/icons/chevron_right.svg" alt=""></a>
       </div>
     </div>
   </section>
 
-  <section class="section">
+  <!-- 04 What it is designed to give you: the step cards on the ink, set out
+       as a stair (advisory.css, .adv-gains), and the honest line under them -->
+  <section class="section section--dark adv-gains br-output" id="outcomes">
     <div class="container">
       <div class="section-title">
-        <p class="text-md" data-page-field="next.lede">{t("next.lede")}</p>
+        <p class="text-md" data-page-field="outcomes.lede">{t("outcomes.lede")}</p>
         <div class="section-title__body">
-          <h2 class="h2" data-split="heading" data-page-field="next.heading">{t("next.heading")}</h2>
+          <p class="tagline" data-page-field="outcomes.tagline">{t("outcomes.tagline")}</p>
+          <h2 class="h2" data-split="heading" data-page-field="outcomes.heading">{t("outcomes.heading")}</h2>
         </div>
       </div>
-      <div class="grid grid--3 grid--mt" data-page-list="next.tiles">
-        {nextTiles.map((item, i) => (
-        <article class="tile" data-page-item={item._key}>
-          <h3 class="h4" data-page-item-field="title">{item.title}</h3>
-          <p data-page-item-field="text">{item.text}</p>
-          {item.linkLabel && <a class="btn btn--link nav-link" href={item.href || nextHrefs[i] || "/contact"}><NavLinkLabel data-page-item-field="linkLabel">{item.linkLabel}</NavLinkLabel> <img class="icon" src="/assets/icons/chevron_right.svg" alt=""></a>}
+
+      <div class="adv-gains__row" data-problem-parallax data-problem-parallax-step="2.5" data-page-list="outcomes.items">
+        {outcomes.map((item, i) => (
+        <article class="step-card adv-gain" data-page-item={item._key}>
+          <header class="step-card__head">
+            <span class="step-card__badge" aria-hidden="true">{pad(i + 1)}</span>
+            <h3 class="step-card__title" data-page-item-field="title">{item.title}</h3>
+          </header>
+          <div class="step-card__foot">
+            <p class="step-card__p" data-page-item-field="text">{item.text}</p>
+          </div>
         </article>
         ))}
       </div>
+
+      <p class="br-output__aim"><span class="br-mark" aria-hidden="true"></span><span data-page-field="outcomes.statement">{t("outcomes.statement")}</span></p>
     </div>
   </section>
 
-  <ClosingCta />
+  <!-- 05 Who it is for: the head on the left, and on the right the two
+       lists of roles on the site's dotted rules, the ones who lead it and
+       the ones who help (licensing-audit.css) -->
+  <section class="section la-audience" id="who-its-for">
+    <div class="container">
+      <div class="la-audience__head">
+        <p class="tagline" data-page-field="audience.tagline">{t("audience.tagline")}</p>
+        <h2 class="h2" data-split="heading" data-page-field="audience.heading">{t("audience.heading")}</h2>
+        <p class="text-md la-audience__lede" data-page-field="audience.lede">{t("audience.lede")}</p>
+      </div>
+      <div class="la-audience__lists">
+        <div class="la-roles">
+          <p class="tagline tagline--sm la-roles__label" data-page-field="audience.leadsLabel">{t("audience.leadsLabel")}</p>
+          <ul class="la-roles__list" role="list" data-page-block="audience.leads">
+            {leads.map((role) => <li>{role}</li>)}
+          </ul>
+        </div>
+        <div class="la-roles is--support">
+          <p class="tagline tagline--sm la-roles__label" data-page-field="audience.supportsLabel">{t("audience.supportsLabel")}</p>
+          <ul class="la-roles__list" role="list" data-page-block="audience.supports">
+            {supports.map((role) => <li>{role}</li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 The audit beside the Technology Blueprint: Ongoing Advisory's
+       table on the ink (pages.css, .adv-compare), the audit's column lit -->
+  <section class="section section--dark adv-compare-sec la-compare">
+    <div class="container">
+      <div class="section-title adv-compare__title">
+        <div class="section-title__body">
+          <h2 class="h2" data-split="heading" data-page-field="difference.heading">{t("difference.heading")}</h2>
+          <p class="text-md la-compare__lede" data-page-field="difference.lede">{t("difference.lede")}</p>
+        </div>
+      </div>
+      <table class="adv-compare is--long" role="table">
+        <thead role="rowgroup">
+          <tr role="row"><th role="columnheader"><span class="visually-hidden" data-page-field="difference.rowsLabel">{t("difference.rowsLabel")}</span></th><th class="is--ours" role="columnheader" scope="col" data-page-field="difference.oursLabel">{t("difference.oursLabel")}</th><th role="columnheader" scope="col" data-page-field="difference.othersLabel">{t("difference.othersLabel")}</th></tr>
+        </thead>
+        <tbody role="rowgroup" data-page-list="difference.rows">
+          {rows.map((row) => (
+          <tr role="row" data-page-item={row._key}>
+            <th role="rowheader" scope="row" data-page-item-field="label">{row.label}</th>
+            <td role="cell" class="is--ours"><span class="adv-compare__mark" aria-hidden="true"></span><span data-page-item-field="ours">{row.ours}</span></td>
+            <td role="cell"><span data-page-item-field="others">{row.others}</span></td>
+          </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 07 Why ADDD: the homepage's credentials (styles.css, .creds), as Early
+       Stage Design's: the head, then Allister's photograph beside the words
+       and the two points on the site's dotted rule -->
+  <section class="section br-why">
+    <div class="container">
+      <div class="creds__title">
+        <p class="tagline" data-page-field="why.tagline">{t("why.tagline")}</p>
+        <h2 class="h2" data-split="heading" data-page-field="why.heading">{t("why.heading")}</h2>
+      </div>
+      <div class="creds__grid">
+        <div class="creds__media">
+          <Img image={sized(whyPhoto.src, "whyPhoto")} class="br-why__photo" width={whyPhoto.width ?? 960} height={whyPhoto.height ?? 640} alt={whyPhoto.alt} loading="lazy" decoding="async" draggable="false" data-page-field="why.image" data-page-width={needOf(SLOTS.whyPhoto)} />
+        </div>
+        <div class="creds__text">
+          <p class="text-md" data-page-field="why.lede">{t("why.lede")}</p>
+          <p data-page-field="why.text">{t("why.text")}</p>
+          <ul class="br-points" role="list" data-page-list="why.points">
+            {points.map((point) => (
+            <li data-page-item={point._key}>
+              <span class="br-mark" aria-hidden="true"></span>
+              <span class="br-points__words">
+                <span class="br-points__title" data-page-item-field="title">{point.title}</span>
+                <span class="br-points__text" data-page-item-field="text">{point.text}</span>
+              </span>
+            </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 Where it can lead: the service pages' ink panels (PlanNext.astro),
+       on to the Technology Blueprint and Ongoing Advisory -->
+  {onward.length > 0 && (
+  <section class="section plan-section la-onward">
+    <div class="container">
+      <PlanNext links={onward} heading={t("onward.heading")} headingField="onward.heading" />
+    </div>
+  </section>
+  )}
+
+  <!-- 09 Common questions: the site's FAQ panel, Book a Free Call its last
+       item, and the free call's calendar every booking button opens -->
+  <FaqSection>
+    <FaqPanel id="faq" heading={t("faq.heading")} headingField="faq.heading" items={faq} field="faq.questions"
+      icons={["compass", "question", "check-circle", "clipboard", "user"]} />
+    <BookCallDialog id="book-call" />
+  </FaqSection>
+
+  <!-- the site's closing call to action, with one button of this page's
+       own, opening the free call's calendar -->
+  <ClosingCta single={{ label: t("closing.button"), field: "closing.button", doc: "licensingAuditPage", attrs: BOOK }} />
+
+  <!-- the floating Book a Free Call, as on the other service pages (BookCallFloat.astro) -->
+  <BookCallFloat />
 
 </main>
 </BaseLayout>

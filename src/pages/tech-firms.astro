@@ -11,6 +11,9 @@ import StageTimeline from "../components/StageTimeline.astro";
 import { layoutTimeline, type TimelineValue } from "../sanity/timeline";
 import { pageDocument, reader } from "../sanity/content";
 import { techFirmsPage as D } from "../sanity/defaults/tech-firms";
+import Img from "../components/Img.astro";
+import { sized } from "../images/responsive";
+import { SLOTS, needOf } from "../images/slots";
 
 // Every section's words and pictures come from the AEC Tech Partners page
 // document in Sanity (studio/schemaTypes/pages/tech-firms.ts), each element
@@ -34,7 +37,7 @@ type Offer = { _key: string; title?: string; audience?: string; subtitle?: strin
 
 // each card with its photograph (why.tiles.N.image in Sanity since
 // 2026-11-16, else the one it was built with)
-const whyTiles = items("why.tiles").map((tile) => ({ number: tile.t("number"), title: tile.t("title"), text: tile.t("text"), photo: tile.img("image", 1200) }));
+const whyTiles = items("why.tiles").map((tile) => ({ number: tile.t("number"), title: tile.t("title"), text: tile.t("text"), photo: tile.img("image", needOf(SLOTS.partnerTile)) }));
 const formatSteps = list<{ _key: string; label?: string; title?: string; text?: string }>("example.steps");
 const offers = list<Offer>("options.cards");
 const placements = list<Offer>("more.cards");
@@ -158,7 +161,7 @@ const folders: Folder[] = partnerships.map((offer, i) => ({
           <span class="tf-why__num" data-page-field={`why.tiles.${i}.number`}>{item.number}</span>
           {item.photo.src && (
           <div class="problem-card__frame">
-            <img class="problem-card__image" src={item.photo.src} width={item.photo.width} height={item.photo.height} alt="" loading="lazy" decoding="async" draggable="false" data-page-field={`why.tiles.${i}.image`} data-page-width="1200">
+            <Img image={sized(item.photo.src, "partnerTile")} class="problem-card__image" width={item.photo.width} height={item.photo.height} alt="" loading="lazy" decoding="async" draggable="false" data-page-field={`why.tiles.${i}.image`} data-page-width={needOf(SLOTS.partnerTile)} />
           </div>
           )}
         </ProblemCard>

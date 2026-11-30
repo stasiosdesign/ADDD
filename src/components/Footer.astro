@@ -21,7 +21,7 @@
   NavLinkLabel.astro), as in the nav; the social marks keep their own.
 */
 import NavLinkLabel from "./NavLinkLabel.astro";
-import { linkTarget, reader, siteDocument, SITE_SCOPE, telOf } from "../sanity/content";
+import { linkTarget, reader, siteDocument, SITE_SCOPE } from "../sanity/content";
 import { homePage as HOME } from "../sanity/defaults/home";
 
 // Every word and link of the footer comes from the Home page document's
@@ -36,9 +36,6 @@ const groups = [
   { kind: "company", title: "companyTitle", list: "companyLinks" },
 ].map((g) => ({ ...g, links: column(g.list) }));
 const email = t("footer.email");
-const phone = t("footer.phone");
-// the number as a tel: link, without the (0) and the spaces
-const tel = telOf(phone);
 const callHref = t("footer.callHref");
 
 // The social marks, each drawn in a 24 × 24 box in the link's colour: the
@@ -120,7 +117,6 @@ const SOCIAL: { name: string; href: string; paths: string[]; viewBox?: string }[
         <p class="site-footer__eyebrow" data-page-field="footer.contactTitle">{t("footer.contactTitle")}</p>
         <ul class="site-footer__links">
           {email && <li><a class="nav-link" href={`mailto:${email}`}><NavLinkLabel data-page-field="footer.email">{email}</NavLinkLabel></a></li>}
-          {phone && <li><a class="nav-link" href={`tel:${tel}`}><NavLinkLabel data-page-field="footer.phone">{phone}</NavLinkLabel></a></li>}
           <li><a class="nav-link" href={callHref} {...linkTarget(callHref)}><NavLinkLabel data-page-field="footer.callLabel">{t("footer.callLabel")}</NavLinkLabel></a></li>
         </ul>
       </div>

@@ -24,6 +24,7 @@
 import ActionButton, { type ActionButtonShape } from "./ActionButton.astro";
 import { pageDocument, reader, siteDocument, type Doc } from "../sanity/content";
 import { homePage } from "../sanity/defaults/home";
+import { SLOTS, needOf } from "../images/slots";
 
 interface Props {
   /** The document and section the words come from: the Home page's closingCta unless a page has its own. */
@@ -59,7 +60,7 @@ const field = (doc as { field?: string }).field ?? "closingCta";
 // falling back to the files the block was built with
 // (src/sanity/defaults/home.ts). The tiles' places stay here.
 const site = reader(await siteDocument(Astro.locals), homePage as Doc);
-const LOGOS = site.items("closingCta.marks").map((mark) => mark.img("image", 96).src).filter(Boolean);
+const LOGOS = site.items("closingCta.marks").map((mark) => mark.img("image", needOf(SLOTS.ctaMark)).src).filter(Boolean);
 const primaryHref = (primary.href as string | undefined) || site.t("closingCta.primaryHref") || "/stack-diagnostic";
 // Each tile takes one cell of the grid the dots are drawn as (cta-tiles.js),
 // as the homepage statement's marks do (index.astro, PHOTOS; cell-grid.js):

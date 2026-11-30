@@ -2,22 +2,52 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ActionButton from "../components/ActionButton.astro";
 import ClosingCta from "../components/ClosingCta.astro";
-import { pageDocument, reader } from "../sanity/content";
-import { aboutPage as D } from "../sanity/defaults/about";
+import Testimonials from "../components/Testimonials.astro";
 import NavLinkLabel from "../components/NavLinkLabel.astro";
+import ArrowIcon from "../components/ArrowIcon.astro";
+import Img from "../components/Img.astro";
+import { sized } from "../images/responsive";
+import { SLOTS, needOf } from "../images/slots";
+import { isExternal, linkTarget, pageDocument, reader, siteDocument, type Doc } from "../sanity/content";
+import { aboutPage as D } from "../sanity/defaults/about";
+import { homePage as homeDefaults } from "../sanity/defaults/home";
 
-// Every section's words come from the About page document in Sanity
-// (studio/schemaTypes/pages/about.ts), each element falling back to its own
-// (src/sanity/defaults/about.ts): see src/sanity/content.ts. Where every
-// button and card link leads stays here. Each element names the field it
-// shows (data-page-field) so the Studio's Visual editor can outline it and
-// write drafts into it.
-const { t, list, bg } = reader(await pageDocument(Astro.locals.sanity, "aboutPage"), D);
+/*
+  The About page (2026-11-30, redesigned around Allister's copy of 26 Nov
+  2026): who ADDD is, the person behind it, why it exists, what it does and
+  how it stays independent, then the newsletter. One narrative, his
+  experience its thread: the opening names the business and shows him at
+  work; the founder's story is why ADDD began; the dark band states the
+  conviction that came out of it; what ADDD does follows from it, and how
+  it keeps its advice independent; the practices' own words; then the way
+  to keep up (the newsletter: the page already leads to a conversation, at
+  its opening and in the closing call to action, so its last ask is the
+  lighter one).
 
-// The perspective cards' destinations when a card sets none of its own
-// (its Link in the Studio), by position
-const tiles = list<{ _key: string; title?: string; text?: string; linkLabel?: string; href?: string }>("perspective.tiles");
-const tileHrefs = ["/newsletter", "/workshops-audits", "/tech-firms"];
+  Every word is the About page document's in Sanity
+  (studio/schemaTypes/pages/about.ts), each falling back to its own
+  (src/sanity/defaults/about.ts). The services the practices' path lists,
+  the sign-up's words and the testimonials are the Home page document's
+  (the footer, the newsletter sign-up, the testimonials), so one edit
+  changes every page; they name that document for the Visual editor.
+  Styles: about.css.
+*/
+const { t, lines, img, items } = reader(await pageDocument(Astro.locals.sanity, "aboutPage"), D);
+const site = reader(await siteDocument(Astro.locals), homeDefaults as Doc);
+
+const heroImage = img("hero.image", needOf(SLOTS.aboutPhoto));
+const portrait = img("founder.image", needOf(SLOTS.aboutPortrait));
+const story = t("founder.text").split("\n").filter((line) => line.trim());
+const reasons = t("reason.text").split("\n").filter((line) => line.trim());
+// "Label — value"
+const facts = lines("founder.facts").map((line) => {
+  const [label, ...rest] = line.split(/\s+[—–-]\s+/);
+  return rest.length ? { label, value: rest.join(" — ") } : { label: "", value: line };
+});
+const paths = items("work.paths");
+const services = site.list<{ _key: string; label?: string; href?: string }>("footer.servicesLinks").filter((link) => link.label && link.href);
+const principles = lines("work.principles");
+const hrefOf = (href: string) => ({ href, ...linkTarget(href) });
 ---
 <BaseLayout
   title={t("seo.title")}
@@ -25,81 +55,151 @@ const tileHrefs = ["/newsletter", "/workshops-audits", "/tech-firms"];
   pageName="About"
   doc={{ id: "aboutPage" }}
 >
-<main class="page--grid">
+<main class="page--grid page--about">
 
-  <section class="pg-hero">
+  <!-- The opening: what ADDD is, at the size of a conviction, then what it
+       does and the two ways in; under it, Allister at work -->
+  <section class="ab-hero">
     <div class="container">
-      <div class="pg-hero__grid">
-        <div class="pg-hero__col">
-          <h1 class="h2" data-split="heading" data-page-field="hero.heading">{t("hero.heading")}</h1>
-        </div>
-        <div class="pg-hero__col">
-          <p class="text-md" data-page-field="hero.lede">{t("hero.lede")}</p>
-          <div class="actions actions--pair">
-            <ActionButton href={t("hero.primaryHref")}><span data-page-field="hero.primaryButton">{t("hero.primaryButton")}</span></ActionButton>
-            <ActionButton href={t("hero.secondaryHref")} variant="secondary"><span data-page-field="hero.secondaryButton">{t("hero.secondaryButton")}</span></ActionButton>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-  <div class="band band--wide"></div>
-
-  <section class="section">
-    <div class="container">
-      <div class="stack">
-        <p class="tagline" data-page-field="foundation.tagline">{t("foundation.tagline")}</p>
-        <p class="statement" data-split="heading" data-page-field="foundation.statement">{t("foundation.statement")}</p>
+      <p class="tagline ab-hero__tagline" data-page-field="hero.tagline">{t("hero.tagline")}</p>
+      <h1 class="h1 ab-hero__heading" data-split="heading" data-page-field="hero.heading">{t("hero.heading")}</h1>
+      <div class="ab-hero__side">
+        <p class="text-md ab-hero__lede" data-page-field="hero.lede">{t("hero.lede")}</p>
         <div class="actions actions--pair">
-          <ActionButton href={t("foundation.primaryHref")} variant="secondary"><span data-page-field="foundation.primaryButton">{t("foundation.primaryButton")}</span></ActionButton>
-          <ActionButton href={t("foundation.secondaryHref")} variant="secondary"><span data-page-field="foundation.secondaryButton">{t("foundation.secondaryButton")}</span></ActionButton>
+          <ActionButton {...hrefOf(t("hero.primaryHref"))}><span data-page-field="hero.primaryButton">{t("hero.primaryButton")}</span></ActionButton>
+          <ActionButton {...hrefOf(t("hero.secondaryHref"))} variant="secondary"><span data-page-field="hero.secondaryButton">{t("hero.secondaryButton")}</span></ActionButton>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section section--light">
-    <div class="container">
-      <div class="section-title">
-        <p class="text-md" data-page-field="perspective.lede">{t("perspective.lede")}</p>
-        <div class="section-title__body">
-          <p class="tagline" data-page-field="perspective.tagline">{t("perspective.tagline")}</p>
-          <h2 class="h2" data-split="heading" data-page-field="perspective.heading">{t("perspective.heading")}</h2>
-        </div>
+  {heroImage.src && (
+    <figure class="ab-photo">
+      <div class="ab-photo__frame">
+        <Img image={sized(heroImage.src, "aboutPhoto")} width={heroImage.width} height={heroImage.height} alt={heroImage.alt} data-page-field="hero.image" data-page-width={needOf(SLOTS.aboutPhoto)} decoding="async" fetchpriority="high" />
       </div>
+      <figcaption class="tagline tagline--sm ab-photo__caption" data-page-field="hero.caption">{t("hero.caption")}</figcaption>
+    </figure>
+  )}
 
-      <div class="grid grid--3 grid--mt" data-page-list="perspective.tiles">
-        {tiles.map((tile, i) => (
-        <article class="tile" style="background:var(--c-paper)" data-page-item={tile._key}>
-          <h3 class="h4" data-page-item-field="title">{tile.title}</h3>
-          <p data-page-item-field="text">{tile.text}</p>
-          {tile.linkLabel && <a class="btn btn--link nav-link" href={tile.href || tileHrefs[i] || "/contact"}><NavLinkLabel data-page-item-field="linkLabel">{tile.linkLabel}</NavLinkLabel> <img class="icon" src="/assets/icons/chevron_right.svg" alt=""></a>}
-        </article>
+  <!-- The founder: the story ADDD comes from, beside his portrait -->
+  <section class="section ab-founder">
+    <div class="container">
+      {portrait.src && (
+        <figure class="ab-founder__portrait">
+          <Img image={sized(portrait.src, "aboutPortrait")} width={portrait.width} height={portrait.height} alt={portrait.alt} data-page-field="founder.image" data-page-width={needOf(SLOTS.aboutPortrait)} loading="lazy" decoding="async" />
+        </figure>
+      )}
+      <div class="ab-founder__story">
+        <p class="tagline" data-page-field="founder.tagline">{t("founder.tagline")}</p>
+        <h2 class="h2 ab-founder__name" data-split="heading" data-page-field="founder.heading">{t("founder.heading")}</h2>
+        <p class="ab-founder__lede" data-page-field="founder.lede">{t("founder.lede")}</p>
+        <div class="ab-founder__text" data-page-field="founder.text">
+          {story.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+        {facts.length > 0 && (
+          <dl class="ab-facts" data-page-block="founder.facts">
+            {facts.map((fact) => (
+              <div class="ab-facts__row">
+                <dt class="tagline tagline--sm">{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {t("founder.linkLabel") && (
+          <a class="btn btn--link nav-link ab-founder__link" {...hrefOf(t("founder.linkHref") || "/newsletter")}><NavLinkLabel data-page-field="founder.linkLabel">{t("founder.linkLabel")}</NavLinkLabel> <ArrowIcon class="icon-x" aria-hidden="true" /></a>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <!-- Why ADDD exists: the conviction his years in practice came to, set
+       large on the ink, and the reasons under it -->
+  <section class="section section--dark ab-reason">
+    <div class="container">
+      <p class="tagline ab-reason__tagline" data-page-field="reason.tagline">{t("reason.tagline")}</p>
+      <p class="ab-reason__statement" data-split="heading" data-page-field="reason.statement">{t("reason.statement")}</p>
+      <div class="ab-reason__text" data-page-field="reason.text">
+        {reasons.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- What ADDD does, by who it is for, each with its way in; the
+       practices' path names the services; then how the advice stays
+       independent -->
+  <section class="section ab-work">
+    <div class="container">
+      <div class="ab-work__head">
+        <p class="tagline" data-page-field="work.tagline">{t("work.tagline")}</p>
+        <h2 class="h2" data-split="heading" data-page-field="work.heading">{t("work.heading")}</h2>
+      </div>
+      <div class="ab-paths" data-page-list="work.paths">
+        {paths.map((path) => (
+          <article class="ab-path" data-page-item={path.key}>
+            <p class="tagline tagline--sm ab-path__for" data-page-item-field="tagline">{path.t("tagline")}</p>
+            <h3 class="h4 ab-path__title" data-page-item-field="title">{path.t("title")}</h3>
+            <p class="ab-path__text" data-page-item-field="text">{path.t("text")}</p>
+            {path.t("linkLabel") && (
+              <a class="btn btn--link nav-link ab-path__link" {...hrefOf(path.t("href") || "/contact")}><NavLinkLabel data-page-item-field="linkLabel">{path.t("linkLabel")}</NavLinkLabel> <ArrowIcon class={`icon-x${isExternal(path.t("href")) ? " is--out" : ""}`} aria-hidden="true" /></a>
+            )}
+          </article>
         ))}
       </div>
+      {/* the services by name, under the paths (the footer's list, the Home page's) */}
+      {services.length > 0 && (
+        <div class="ab-services" data-page-doc="homePage" data-page-type="homePage">
+          <p class="tagline tagline--sm ab-services__label" data-page-field="footer.servicesTitle">{site.t("footer.servicesTitle")}</p>
+          <ul class="ab-services__list" role="list" data-page-block="footer.servicesLinks">
+            {services.map((service) => (
+              <li><a class="nav-link" {...hrefOf(service.href!)}><NavLinkLabel>{service.label!.replace(/\s*↗$/, "")}</NavLinkLabel></a></li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {principles.length > 0 && (
+        <div class="ab-principles">
+          <p class="tagline ab-principles__tagline" data-page-field="work.principlesTagline">{t("work.principlesTagline")}</p>
+          <ol class="ab-principles__list" role="list">
+            {principles.map((principle, i) => (
+              <li>
+                <span class="tagline tagline--sm ab-principles__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <p data-page-field={`work.principles.${i}`}>{principle}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </div>
   </section>
 
-  <section class="section">
-    <div class="container">
-      <div class="section-title">
-        <div class="section-title__body">
-          <p class="tagline" data-page-field="validation.tagline">{t("validation.tagline")}</p>
-          <h2 class="h2" data-split="heading" style="max-width:18ch" data-page-field="validation.heading">{t("validation.heading")}</h2>
-        </div>
-      </div>
+  <!-- The practices' own words: the Home page's testimonials -->
+  <Testimonials />
 
-      <div class="creds__grid">
-        <div class="creds__media">
-          <div class="ph" data-page-bg="validation.image1" style={bg("validation.image1")}></div>
-          <div class="ph" data-page-bg="validation.image2" style={bg("validation.image2")}></div>
-        </div>
-        <div class="creds__text">
-          <p data-page-field="validation.text">{t("validation.text")}</p>
-          <div class="actions">
-            <ActionButton href={t("validation.buttonHref")} variant="secondary"><span data-page-field="validation.button">{t("validation.button")}</span></ActionButton>
+  <!-- Staying in touch: the newsletter (the shared sign-up, its words the
+       Home page's, sent to beehiiv through /api/subscribe) -->
+  <section class="section ab-stay">
+    <div class="container">
+      <div class="ab-stay__words">
+        <p class="tagline" data-page-field="stay.tagline">{t("stay.tagline")}</p>
+        <h2 class="h2" data-split="heading" data-page-field="stay.heading">{t("stay.heading")}</h2>
+        <p class="text-md ab-stay__text" data-page-field="stay.text">{t("stay.text")}</p>
+      </div>
+      <div class="ab-stay__form" data-page-doc="homePage" data-page-type="homePage">
+        <form class="newsletter-signup" onsubmit="return false" data-signup="newsletter" data-source="about">
+          <div class="newsletter-form">
+            <input type="email" name="email" placeholder={site.t("signup.placeholder")} aria-label={site.t("signup.placeholder")} autocomplete="email" required>
+            <button class="newsletter-form__submit" type="submit" data-page-field="signup.button">{site.t("signup.button")}</button>
           </div>
-        </div>
+          <input class="signup-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <p class="signup-status" data-signup-status role="status" hidden></p>
+          <fieldset class="newsletter-audience">
+            <legend class="newsletter-audience__legend" data-page-field="signup.audienceQuestion">{site.t("signup.audienceQuestion")}</legend>
+            <label><input type="radio" name="audience" value="practice" required> <span data-page-field="signup.practiceOption">{site.t("signup.practiceOption")}</span></label>
+            <label><input type="radio" name="audience" value="vendor"> <span data-page-field="signup.vendorOption">{site.t("signup.vendorOption")}</span></label>
+          </fieldset>
+        </form>
       </div>
     </div>
   </section>

@@ -215,9 +215,10 @@
   margin-left: -1px;
   background: repeating-linear-gradient(to bottom, var(--stack-dot) var(--rail-y) calc(var(--rail-y) + 2px), transparent calc(var(--rail-y) + 2px) calc(var(--rail-y) + var(--dot-pitch, 18px)));
 }
-/* The mark on the rail: the logo's triangle (ArrowIcon.astro) in the
-   site's red, the colour of its velocity trail, centred on the rail,
-   pointing down the page. The script turns it to
+/* The mark on the rail: the site's arrow (ArrowIcon.astro; the logo's
+   triangle until 2026-11-30) in the site's red, the colour of its
+   velocity trail, centred on the rail, pointing down the page, its line
+   as thick as the trail's (2px). The script turns it to
    the way the page is scrolling (approach-stack.js); without it, it
    stays pointing down. */
 .approach-stack__cube {
@@ -234,6 +235,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  stroke-width: 0.9;
   transform: rotate(90deg);
 }
 /* The velocity trail: a solid line out of the cube, behind it as the

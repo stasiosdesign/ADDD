@@ -7,7 +7,11 @@
    ============================================================ */
 
 :root {
-  /* the photograph as WebP (2026-11-29): 31 KB where the JPEG was 604 KB */
+  /* the photograph as WebP (2026-11-29): 31 KB where the JPEG was 604 KB;
+     as AVIF where the browser takes it (2026-11-30, the image audit: 25 KB,
+     closer to the original), from the library's copies
+     (scripts/images/library.mjs). A browser without image-set() keeps the
+     WebP: the declaration it can't read is dropped. */
   --img-photo: url("/assets/images/allister-presenting.webp");
 }
 
@@ -18,6 +22,7 @@
 .cover,
 .avatar__img {
   background-image: var(--img-photo);
+  background-image: image-set(url("/assets/sizes/images/allister-presenting-1440.avif") type("image/avif"), url("/assets/images/allister-presenting.webp") type("image/webp"));
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

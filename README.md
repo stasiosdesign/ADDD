@@ -224,11 +224,20 @@ own at `/newsletter/<slug>` (`src/newsletter/beehiiv.ts`,
   through `VERCEL_DEPLOY_HOOK_URL`. A daily Vercel cron (`vercel.ts`) does
   the same, as a safety net. A build reads beehiiv once; staging reads it on
   request, kept for ten minutes.
-- **When beehiiv is down:** a production build fails rather than publish an
-  empty newsletter page, and Vercel keeps serving the last good one. Staging
-  serves the last list it had.
-- **Without beehiiv set up** the pages keep what they had (the Sanity issues,
-  or the template's).
+- **When beehiiv is down, or answers with no posts** (since 2026-11-30): the
+  pages use the live site's own published list, `/newsletter.json` (the
+  issues as the live pages last showed them, content included), and the log
+  says so. Only if that fails too does a production build fail (Vercel keeps
+  serving the last good deployment); a page rendered on request (staging,
+  development) then says the issues can't be shown just now
+  (`archive.unavailable`) instead of erroring, and serves the last list it
+  had whenever it has one. On request beehiiv gets two quick tries; a build
+  gives it five.
+- **On a computer without beehiiv's keys** (`npm run dev`, or a local
+  `npm run build`): the pages read the live site's `/newsletter.json`, so
+  they show the real issues with no key on the machine; the keys stay in
+  Vercel. Until 2026-11-30 a local copy had no issues at all and said "The
+  first issue is on its way", which read as if beehiiv had gone empty.
 
 Setting it up (once):
 
@@ -278,11 +287,26 @@ the domain the build saw.
 Since 2026-11-29 (the SEO and performance audit), in production:
 
 - Every indexable page has a canonical link to its clean address, Open Graph
-  and Twitter tags, and the default share card (`/assets/images/share-card.png`)
-  unless it passes its own picture (a report's cover). `BaseLayout.astro`.
-- The homepage carries ADDD's `Organization` and `WebSite` structured data
-  (the footer's social links as `sameAs` once they are full addresses); each
-  report its `Report`.
+  and Twitter tags (the picture's size and alt text with it). `BaseLayout.astro`.
+- Sharing pictures (2026-11-30), 1200 × 630, in `src/seo.ts` (`PAGES`): each
+  main page has its own in `public/assets/images/og/`, made by
+  `scripts/og/render.mjs` from the page itself (run the dev server, then
+  `node scripts/og/render.mjs [name …]`; remake one when its page's name,
+  line or picture changes, the words being in the script). The homepage's is
+  the hero's field of words with the round logo; every other page's the site
+  card with the page's own picture. A report shows its cover whole on the
+  paper ground (`reportShareImage`, Sanity's image service), a newsletter
+  issue its beehiiv picture; anything else the site card
+  (`share-card.png`).
+- Structured data: the homepage carries ADDD's `Organization` and `WebSite`
+  (the footer's social links as `sameAs` once they are full addresses);
+  every other indexable page its page (`WebPage`, `AboutPage` with Allister
+  Lewis, `ContactPage`, `CollectionPage`), a service page its `Service`
+  (`src/seo.ts`), a report its `Report` and an issue its `BlogPosting`, each
+  with a `BreadcrumbList`. Only what the page shows.
+- Each page's title and summary are its Studio document's ("Search and
+  sharing"); the defaults are `src/sanity/defaults`. Under about 155
+  characters, written for the page, not for keywords.
 - `sitemap.xml` and `robots.txt` are written after the build
   (`astro.config.mjs`, `crawlFiles`): the sitemap lists every page that
   doesn't ask not to be indexed. A held page, the templates, the 404 and the
@@ -477,6 +501,80 @@ navigation onto that page.
   `astro.config.mjs`. Vercel compresses both in transit.
 - `compressHTML` is off. Astro 7 otherwise strips the whitespace between
   elements, which closes up the spaces between inline elements.
+
+## Images
+
+Since 30 Nov 2026 (the image audit), every picture a page draws is sent at
+the size its place on the page needs, in a modern format, and the Studio
+tells an editor what size to upload, both from one table.
+
+**The placements: `src/images/slots.ts`.** One entry per kind of picture on
+the site (the About photograph, a card's cover, the logo wall…): its
+widest box in CSS pixels on a tablet or desktop (up to a 1920px window,
+past which the scaling stops) and on a phone, the part of the picture it
+shows (a cover crop counts the width it takes from it), its shape, the
+`sizes` attribute (the largest share of the window it takes in each of the
+site's ranges) and the Studio fields it shows. A placement needs
+max(width × 2, phone × 3) source pixels across: sharp screens draw each
+CSS pixel with two pixels, phones with three. The numbers were measured,
+not guessed: `node scripts/images/audit.mjs` serves `dist/`, loads every
+page at 15 window widths in headless Chrome and records every picture's
+box, then at four screens (a 3x phone, a 2x tablet and laptop, a 1x
+desktop) records every download; `node scripts/images/report.mjs
+image-audit.json [--compare before.json]` turns that into tables (each
+placement's boxes and suggested `sizes`, the bytes per page, what was sent
+larger than needed). Re-run it after a layout change and update the
+placements whose boxes moved.
+
+**Delivery: `src/images/responsive.ts`, `components/Img.astro`.**
+`sized(src, "<placement>")` gives an `<img>` its `srcset` and `sizes`:
+
+- a picture from Sanity: copies from its image CDN at the widths of one
+  ladder (`src/images/ladder.ts`), up to the placement's need or the
+  picture's own width (the editor's crop kept), each in AVIF or WebP as
+  the browser takes (`auto=format`);
+- a file of the site's own (`/assets/...`): the AVIF copies in
+  `public/assets/sizes/`, offered in a `<picture>` (`display: contents`, so
+  the img lays out as before), with a WebP copy for a browser without AVIF;
+- a newsletter thumbnail (beehiiv's S3 PNGs, up to 900 KB each): through
+  beehiiv's own image CDN, resized and in AVIF or WebP (`format=auto`),
+  falling back to the original should it fail (`onerror=redirect`). An
+  issue's cover, sized by the picture itself, keeps its size and changes
+  only format (`beehiivOriginal`).
+
+The Visual editor swaps a picture with its copies too
+(`src/sanity/live-preview.ts`, `setImage`). Two exceptions keep one
+address each, because a script swaps or draws them: the closing call to
+action's marks (`cta-tiles.js`) and the Free Tech Stacks' marks (drawn on a
+canvas). The placeholder photograph (`media.css`) is a CSS background:
+AVIF through `image-set()`, the WebP before it for a browser without.
+
+**The library's copies: `scripts/images/library.mjs`.** Every raster in
+`public/assets/` gets AVIF copies at the ladder's widths up to its own
+(3,200 at most, a logo 960) and one WebP: photographs at AVIF quality 60
+(closer to their originals than the WebPs the site served before, at
+about the same bytes at full width), transparent ones at 80 with full
+colour detail. The sharing pictures, the touch icon and the grain
+textures are left as they are. The originals are never changed; the
+About page's two pictures are made from their originals rather than the
+WebP saved from them. `--check` (in `npm run check`) fails when a picture
+has no copies or its copies are out of date.
+
+**In the Studio.** The CMS package's image guidance (1.22) reads the same
+placements (`studio/project.ts`, `images`): each image field says what its
+spot needs, how the picture set compares, and stops a file far too large
+before it uploads (the package's README, "Image guidance").
+
+**What it saved (2026-11-30, every page, cache off):** a 3x phone 4.4 MB →
+3.4 MB of pictures, a 2x tablet 5.0 → 2.9 MB, a 2x laptop 5.8 → 4.0 MB, a
+1x desktop 5.8 → 2.5 MB, with every placement sent at least the pixels its
+box needs on that screen where the source has them. The newsletter page
+(live, not in a local build): its 37 PNG thumbnails, 23 MB as uploaded to
+beehiiv, come to 1.6 MB on a laptop and 3.6 MB on a phone. Its 37 animated
+GIF thumbnails (13–45 MB each, 466 MB in all) are still sent as they are:
+beehiiv's CDN refuses to resize animations that large, and sending their
+first frame instead (0.75 MB for all 37) would stop them moving, so that
+is a choice to make (`GIF_THUMBNAILS` in `src/images/responsive.ts`).
 
 ## Performance
 

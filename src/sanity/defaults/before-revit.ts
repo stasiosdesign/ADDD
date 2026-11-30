@@ -9,7 +9,7 @@ import { keyed } from './types';
 export const beforeRevitPage = {
   seo: {
     title: 'Early Stage Design — ADDD',
-    description: "Early Stage Design is ADDD's workflow research for architecture practices: an independent recommendation for the tools and workflow that connect concept design to Revit or Archicad.",
+    description: 'Independent workflow research for architecture practices: a recommendation for the tools and workflow that connect concept design to Revit or Archicad.',
   },
   hero: {
     // the label over the heading, the heading (a line break where its

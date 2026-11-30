@@ -4,15 +4,17 @@
    the page keeps the six it was built with (ISSUE_CARD_DEFAULTS, below),
    filters included. */
 export const newsletterPage = {
-  // the issues' archive: what it says while there are none, and the
+  // the issues' archive: what it says while there are none (or while
+  // they can't be had: src/newsletter/beehiiv.ts), and the
   // filters' first and last buttons (the others are the categories)
   archive: {
     empty: 'The first issue is on its way.',
+    unavailable: 'The issues can’t be shown just now. Please try again in a few minutes.',
     allLabel: 'All articles',
     resetLabel: 'Clear filters',
   },
   seo: {
-    title: 'Newsletter — ADDD',
+    title: 'ADDDitive Newsletter — ADDD',
     description: 'ADDDitive, the ADDD newsletter on The Process of Architecture: the people, process and projects behind how technology actually gets used to make architecture.',
   },
   hero: {

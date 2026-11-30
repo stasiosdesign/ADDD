@@ -1,41 +1,39 @@
 ---
 /*
-  The site's directional mark — the logo's own triangle. The CTAs, the
-  cards, the closing CTA, the approach steps, the testimonials, the nav's
-  dropdowns and service cards all carry it. It is the first D's form,
-  drawn from the logo's own geometry (formPath, src/scripts/logo-morph.js),
-  so it is the mark exactly, not a lookalike: a solid triangle pointing
-  right, 15 by 16 in the logo's units.
+  The site's arrow (2026-11-30, at the user's word): a shaft and an open
+  head, drawn in currentColor on a 16 box, pointing right, centred both
+  ways, the same arrow the homepage's report cards and the FAQ's call
+  carry. It took the place of the logo's solid triangle (and of the two
+  side by side on the primary CTAs), which read as a play button. The
+  CTAs, the cards, the sliders, the hero's cue, the approach rail, the
+  testimonials and the text links all carry it; each place sizes it from
+  its own CSS (its stroke grows with it, as a glyph's would) and turns it
+  to point where it leads: rotate(90deg) down, 180deg left, -90deg up.
 
-  One triangle (the default) is drawn in currentColor on a 24px box at
-  half the box's height, its middle set between the box's centre and the
-  triangle's own centroid, so it sits optically centred in a chip and
-  stays so turned to any side. Each place sizes it from its own CSS and
-  turns it to point where it leads: rotate(90deg) down, 180deg left,
-  -90deg up.
+  Beside a label it takes the class icon-x (styles.css, "An icon beside
+  text"), which sets its middle on the middle of the label's lowercase
+  letters.
 
-  count={2} draws the logo's first two Ds as they stand in the mark, side
-  by side a hair apart: the primary CTAs' mark, so a CTA reads as going on
-  rather than as a play button. Its box is the two forms' own bounds
-  (31.7 by 16), so its place sets its height and the width follows.
+  kind="caret": the logo's small solid triangle, kept where a triangle
+  has its own meaning: a menu's toggle, saying it opens (the nav's
+  dropdowns), not a way to go. Drawn from the logo's first D (formPath,
+  src/scripts/logo-morph.js) on a 24 box, its middle set between the
+  box's centre and its own centroid, so it stays centred turned to any
+  side.
 
-  Any extra attributes (class, aria-hidden) pass through. The text
-  links' <img> mark (public/assets/icons/chevron_right.svg) is the same
-  single triangle, for the places that set it as an image.
+  Any extra attributes (class, aria-hidden) pass through.
 */
 import { formPath } from "../scripts/logo-morph.js";
 
 interface Props {
-  count?: 1 | 2;
+  kind?: "arrow" | "caret";
   [attr: string]: unknown;
 }
 
-const { count = 1, ...attrs } = Astro.props;
-// the Ds: the first (34.7, 42.7) – (49.7, 50.7) – (34.7, 58.7), then the
-// next two after it, to x 82.4
-const forms = count === 2 ? [1, 2].map(formPath) : [formPath(1)];
-const box = count === 2
-  ? { width: 31.7, height: 16, viewBox: "34.7 42.7 31.7 16" }
-  : { width: 24, height: 24, viewBox: "25 34.7 32 32" };
+const { kind = "arrow", ...attrs } = Astro.props;
 ---
-<svg width={box.width} height={box.height} viewBox={box.viewBox} fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...attrs}>{forms.map((d) => <path d={d}></path>)}</svg>
+{kind === "caret" ? (
+  <svg width="24" height="24" viewBox="25 34.7 32 32" fill="currentColor" xmlns="http://www.w3.org/2000/svg" {...attrs}><path d={formPath(1)}></path></svg>
+) : (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square" xmlns="http://www.w3.org/2000/svg" {...attrs}><path d="M3 8h9.5M8.5 4l4 4-4 4"></path></svg>
+)}

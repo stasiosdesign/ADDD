@@ -1,0 +1,242 @@
+/* ============================================================
+   The About page (src/pages/about.astro), 2026-11-30
+   ------------------------------------------------------------
+   One narrative on the 12-Column Grid (page-grid.css): the opening,
+   Allister at work across the grid, the founder's story beside his
+   portrait, why ADDD exists on the ink, what it does by who it is for
+   and how it stays independent, the practices' words, the newsletter.
+   Its own parts only; the testimonials, the buttons, the text links,
+   the sign-up and the closing call to action are the site's.
+   ============================================================ */
+
+/* --- The opening ---------------------------------------------
+   The heading at the size of a conviction, across Grid Columns 1–10;
+   under it, from Grid Column 7, what ADDD does and the two ways in */
+.ab-hero {
+  padding: calc(var(--nav-h) + var(--sec-md)) var(--grid-margin) 0;
+}
+.ab-hero__tagline { margin: 0 0 1.5rem; }
+.ab-hero__heading {
+  margin: 0;
+  max-width: 15em;
+  text-wrap: balance;
+}
+.ab-hero__side { margin-top: 2.5rem; }
+.ab-hero__lede { margin: 0; max-width: 32em; color: color-mix(in srgb, var(--c-text) 78%, transparent); text-wrap: pretty; }
+.ab-hero__side .actions { margin-top: 2rem; flex-wrap: wrap; }
+
+@media screen and (min-width: 992px) {
+  .ab-hero > .container {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    max-width: none;
+  }
+  .ab-hero__tagline { grid-column: 1 / -1; }
+  .ab-hero__heading { grid-column: 1 / 11; }
+  .ab-hero__side { grid-column: 7 / -1; margin-top: 3.5rem; }
+}
+
+/* --- Allister at work ----------------------------------------
+   Across the grid, inside its margins, wide and low; the caption under
+   it in the site's mono */
+.ab-photo { margin: var(--sec-md) var(--grid-margin) 0; }
+.ab-photo__frame {
+  overflow: hidden;
+  border-radius: var(--radius);
+  aspect-ratio: 16 / 7;
+  background: var(--c-light-fg);
+}
+.ab-photo__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% 42%;
+}
+.ab-photo__caption { margin: 0.875rem 0 0; color: #6b6b6b; }
+
+/* --- The founder ----------------------------------------------
+   His portrait in Grid Columns 2–5, held while the story beside it,
+   Grid Columns 7–11, is read: the name, the line that places him, how
+   ADDD began and what he does now, then the facts on the site's dotted
+   rules and a way to his writing */
+.ab-founder__portrait {
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  aspect-ratio: 4 / 5;
+  background: var(--c-light-fg);
+}
+.ab-founder__portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ab-founder__story > .tagline { margin: 0 0 1rem; }
+.ab-founder__name { margin: 0; }
+.ab-founder__lede {
+  margin: 1.75rem 0 0;
+  max-width: 22em;
+  font-family: var(--font-display);
+  font-size: calc(var(--t-h4) * 0.78);
+  line-height: 1.25;
+  letter-spacing: calc(var(--primary-tracking) - 0.02em);
+  text-wrap: balance;
+}
+.ab-founder__text { margin-top: 1.75rem; max-width: 34em; }
+.ab-founder__text p { margin: 0; font-size: var(--t-md); line-height: 1.55; color: color-mix(in srgb, var(--c-text) 78%, transparent); text-wrap: pretty; }
+.ab-founder__text p + p { margin-top: 1em; }
+
+.ab-facts { margin: 2.75rem 0 0; padding: 0; max-width: 34em; }
+.ab-facts__row {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1rem 0;
+  background: var(--dotted-rule);
+  background-position: top;
+  background-repeat: round no-repeat;
+}
+.ab-facts__row:last-child { padding-bottom: 0; }
+.ab-facts dt { color: #6b6b6b; }
+.ab-facts dd { margin: 0; font-size: var(--t-md); line-height: 1.4; }
+.ab-founder__link { margin-top: 2.25rem; }
+
+@media screen and (min-width: 992px) {
+  .ab-founder__portrait {
+    grid-column: 2 / 6;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--nav-h) + 2rem);
+  }
+  .ab-founder__story { grid-column: 7 / 12; }
+}
+
+/* --- Why ADDD exists ------------------------------------------
+   The conviction on the ink, across Grid Columns 2–11, as large as the
+   page's heading; the two reasons under it, side by side from Grid
+   Column 7 */
+.ab-reason__tagline { margin: 0 0 1.75rem; color: rgb(255 255 255 / 0.6); }
+.ab-reason__statement {
+  margin: 0;
+  max-width: 14em;
+  font-family: var(--font-display);
+  font-size: calc(var(--t-h1) * 1.08);
+  line-height: 1.04;
+  letter-spacing: calc(var(--primary-tracking) - 0.035em);
+  text-wrap: balance;
+}
+.ab-reason__text { margin-top: 3.5rem; display: grid; gap: 1.25rem 3rem; }
+.ab-reason__text p { margin: 0; font-size: var(--t-md); line-height: 1.55; color: rgb(255 255 255 / 0.72); text-wrap: pretty; }
+
+@media screen and (min-width: 992px) {
+  .ab-reason__text {
+    grid-column: 7 / 12;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 5rem;
+  }
+}
+
+/* --- What ADDD does ------------------------------------------
+   Its heading, then the three paths, one per audience, each on the
+   site's dotted rule with its way in at its foot; the services by name;
+   then how the advice stays independent, on the light ground */
+.ab-work__head > .tagline { margin: 0 0 1rem; }
+.ab-work__head .h2 { margin: 0; max-width: 14em; text-wrap: balance; }
+
+.ab-paths {
+  display: grid;
+  gap: 2.5rem var(--grid-gutter);
+  margin-top: 3.5rem;
+}
+.ab-path {
+  display: flex;
+  flex-direction: column;
+  padding-top: 1.75rem;
+  background: var(--dotted-rule);
+  background-position: top;
+  background-repeat: round no-repeat;
+}
+.ab-path__for { margin: 0; color: var(--c-red); }
+.ab-path__title { margin: 0.875rem 0 0; }
+.ab-path__text { margin: 1rem 0 0; max-width: 30em; line-height: 1.55; color: color-mix(in srgb, var(--c-text) 78%, transparent); text-wrap: pretty; }
+.ab-path__link { margin-top: 1.5rem; align-self: flex-start; }
+/* a way off the site: the arrow turned up and on */
+.icon-x.is--out { transform: rotate(-45deg); }
+
+.ab-services {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 2rem;
+  margin-top: 3.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgb(10 10 10 / 0.1);
+}
+.ab-services__label { margin: 0; color: #6b6b6b; }
+.ab-services__list { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin: 0; padding: 0; list-style: none; }
+.ab-services__list a { color: inherit; font-size: var(--t-md); }
+
+.ab-principles {
+  margin-top: 4.5rem;
+  padding: 2.25rem;
+  border-radius: var(--radius);
+  background: var(--c-light-fg);
+}
+.ab-principles__tagline { margin: 0; }
+.ab-principles__list { display: grid; gap: 1.5rem 3rem; margin: 1.75rem 0 0; padding: 0; list-style: none; }
+.ab-principles__list li { display: grid; grid-template-columns: 2.5rem 1fr; align-items: baseline; }
+.ab-principles__n { color: var(--c-red); }
+.ab-principles__list p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--t-h4) * 0.7);
+  line-height: 1.3;
+  letter-spacing: calc(var(--primary-tracking) - 0.02em);
+  text-wrap: pretty;
+}
+
+@media screen and (min-width: 992px) {
+  .ab-work__head { grid-column: 2 / 9; }
+  /* the three paths share their rows (subgrid), so a title on two lines
+     keeps every card's text, and every way in, on one line */
+  .ab-paths { grid-column: 2 / 12; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); row-gap: 0; }
+  .ab-path { display: grid; grid-template-rows: subgrid; grid-row: span 4; align-content: start; }
+  .ab-path__link { justify-self: start; align-self: start; }
+  .ab-services { grid-column: 2 / 12; }
+  .ab-principles { grid-column: 2 / 12; padding: 2.75rem 3rem 3rem; }
+  .ab-principles__list { grid-template-columns: 1fr 1fr; }
+}
+/* a tablet: each path a row, its name on the left and what it is beside it */
+@media screen and (min-width: 768px) and (max-width: 991px) {
+  .ab-path { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); column-gap: 2rem; }
+  .ab-path__for, .ab-path__title { grid-column: 1; }
+  .ab-path__text, .ab-path__link { grid-column: 2; }
+  .ab-path__text { grid-row: 1 / span 2; margin-top: 0; }
+  .ab-path__link { grid-row: 3; justify-self: start; }
+  .ab-principles__list { grid-template-columns: 1fr 1fr; }
+}
+
+/* --- Staying in touch -----------------------------------------
+   The words in Grid Columns 2–6, the sign-up in 8–11, on a white field */
+.ab-stay__words > .tagline { margin: 0 0 1rem; }
+.ab-stay__words .h2 { margin: 0; }
+.ab-stay__text { margin: 1.25rem 0 0; max-width: 24em; color: color-mix(in srgb, var(--c-text) 78%, transparent); }
+.ab-stay__form { margin-top: 2.5rem; }
+.ab-stay__form .newsletter-form { background: var(--c-white); }
+
+@media screen and (min-width: 992px) {
+  .ab-stay__words { grid-column: 2 / 7; }
+  .ab-stay__form { grid-column: 8 / 12; align-self: end; margin-top: 0; }
+}
+
+/* --- Smaller screens ------------------------------------------ */
+@media screen and (max-width: 991px) {
+  .ab-founder > .container { display: grid; gap: 2.5rem; }
+  .ab-founder__portrait { max-width: 26rem; }
+  .ab-photo__frame { aspect-ratio: 16 / 9; }
+}
+@media screen and (max-width: 767px) {
+  .ab-photo__frame { aspect-ratio: 4 / 3; }
+  .ab-facts__row { grid-template-columns: 1fr; gap: 0.25rem; }
+  .ab-reason__statement { font-size: calc(var(--t-h1) * 1.05); }
+  .ab-principles { padding: 1.75rem 1.5rem 2rem; }
+}

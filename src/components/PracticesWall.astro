@@ -26,6 +26,8 @@ import { CLIENTS } from "../sanity/defaults/clients";
 import { hasImage, imageAttrs } from "../sanity/image";
 import { logoShape } from "../sanity/logo-balance";
 import { CLIENT_LOGOS_QUERY } from "../sanity/queries";
+import Img from "./Img.astro";
+import { sized } from "../images/responsive";
 
 const { sanity } = Astro.locals;
 const [home, clients] = await Promise.all([
@@ -53,7 +55,7 @@ const srcOf = (src: string) => (src.startsWith("/") || src.startsWith("http") ? 
     <div class="logo-wall-wrap">
       <ul class="logo-wall" role="list" data-logo-wall-cycle-init data-logo-wall-shuffle="false" data-logo-wall-list data-dot-snap=".logos__dots" data-dot-lift=".logos__dots">
         {logos.map((logo) => (
-        <li class="logo-wall__card" data-logo-wall-item><div class="logo-wall__logo" data-logo-wall-target-parent><div class="logo-wall__logo-target" data-logo-wall-target><img src={srcOf(logo.src)} width={logo.width} height={logo.height} alt={logo.name} style={logo.style} loading="lazy" draggable="false"></div></div></li>
+        <li class="logo-wall__card" data-logo-wall-item><div class="logo-wall__logo" data-logo-wall-target-parent><div class="logo-wall__logo-target" data-logo-wall-target><Img image={sized(srcOf(logo.src), "clientLogo")} width={logo.width} height={logo.height} alt={logo.name} style={logo.style} loading="lazy" draggable="false" /></div></div></li>
         ))}
       </ul>
     </div>

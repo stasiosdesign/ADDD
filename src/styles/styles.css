@@ -160,6 +160,9 @@ body {
 }
 
 img, svg { display: block; max-width: 100%; }
+/* A picture with AVIF copies (components/Img.astro): the <picture> around
+   its img draws no box of its own, so the img lays out as if it stood alone */
+picture.pic { display: contents; }
 a { color: inherit; text-decoration: none; }
 /* Every paragraph's lines broken with its last line in mind (text-wrap:
    pretty): never a word or two left alone on the last line, which read
@@ -308,7 +311,8 @@ button, input { font: inherit; color: inherit; letter-spacing: inherit; }
   transition: opacity .15s ease, background-color .15s ease;
 }
 .btn:hover { opacity: .85; }
-/* The text link with its chevron. The site's CTAs are ActionButton. */
+/* The text link with its arrow ("An icon beside text", below). The
+   site's CTAs are ActionButton. */
 .btn--link { padding: 0; background: none; border: none; }
 
 /* ------------------------------------------------------------
@@ -420,7 +424,31 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
    that width in rem, so it is its Figma size at the ideal width and
    scales with the text beside it; the height follows the file. */
 .icon { flex: none; height: auto; }
-.icon[src$="/chevron_right.svg"] { width: 0.5rem; }
+
+/* An icon beside text (2026-11-30): its middle on the middle of the
+   label's lowercase letters (a, e, o, n: the font's x-height, its ex),
+   not on the middle of the line, the capitals or the descenders, at
+   whatever size and in whichever face the label is set. --icon-size is
+   its height (0.75em); it may stand taller than the x-height, only its
+   middle is placed. It stands on the baseline (in a line of text, or in
+   a flex row aligned on the baseline: give the row align-items:
+   baseline) and is drawn down by half its height less half the
+   x-height. `top` moves it, so a hover's transform or translate stays
+   free. Its em and ex are its own font's: where the label is set in
+   another size than the row holding it, give the icon the label's size. */
+.icon-x {
+  --icon-x: var(--icon-size, 0.75em);
+  position: relative;
+  top: calc(var(--icon-x) / 2 - 0.5ex);
+  flex: none;
+  width: var(--icon-x);
+  height: var(--icon-x);
+  vertical-align: baseline;
+  align-self: baseline;
+}
+/* The text link with its arrow (.btn--link: an ArrowIcon after its
+   label), the arrow on the label's x-height */
+.btn--link { align-items: baseline; gap: 0.375em; }
 .actions { display: flex; align-items: center; gap: 1.5rem; }
 /* A pair of CTAs (ActionButton), primary then secondary, a gutter apart.
    Each is as long as its own label, never stretched to the row, so the
@@ -819,8 +847,10 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 @media (max-width: 767px) {
   .hero--centred .actions { flex-wrap: wrap; }
 }
-/* the box's size, so the 24px mark scales with it */
+/* the box's size, so the 24px mark scales with it; the site's arrow
+   (ArrowIcon.astro) drawn at the line arrow's weight (1.5px) */
 .hero__arrow svg { width: 100%; height: auto; }
+.hero__arrow:not(.is--arrow) svg { stroke-width: 1; }
 
 /* The Slash Field — the hero band's pattern (src/scripts/slash-field.js).
    It runs on past the band's edges, under them, and the band's overflow
@@ -1912,7 +1942,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   top: 1rem;
   right: 1rem;
 }
-.insight-card__arrow svg { width: 1.125rem; height: 1.125rem; }
+.insight-card__arrow svg { width: 1rem; height: 1rem; }
 .insight-card:hover .insight-card__arrow { background: var(--c-red); }
 
 .insight-card__body {
@@ -2577,7 +2607,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 :is(.research__head + .insight-slider, .insight-grid) .insight-card__img {
   grid-row: 6;
   grid-column: 1 / -1;
-  position: static;
+  position: relative;
   width: calc(100% - 2 * var(--card-pad));
   height: auto;
   aspect-ratio: 4 / 3;
@@ -2714,7 +2744,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   border-radius: 0;
 }
 .insight-slider.is--editorial .insight-card.is--editorial .insight-card__img {
-  position: static;
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
@@ -2744,14 +2774,48 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
    upright pages (4:5 to 3:4) which the 4:3 crop cut through the middle of
    their titles; each now stands whole in the frame, its height less a
    margin, and a landscape picture (a newsletter's) as wide as the frame
-   less the same margin. */
+   less the same margin.
+   Its ground (2026-11-30): the same picture behind it, enlarged past the
+   frame and blurred, so each frame takes its own cover's colours (a red
+   and brown cover, a red and brown ground) and the cover sits on it
+   whole, sharp and lifted by a soft shadow; a light veil keeps the ground
+   quiet under it. The frame is the light grey until the picture loads.
+   The blur is drawn once, never animated (README, "Performance"). */
 .insight-card .insight-card__img:not(.is--empty) {
-  box-sizing: border-box;
   aspect-ratio: 4 / 3;
-  padding: 7% 7%;
-  object-fit: contain;
+  overflow: hidden;
+  isolation: isolate;
   background: var(--c-light-fg);
-  filter: none;
+}
+.insight-card__img img {
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.insight-card__ground {
+  inset: 0;
+  z-index: -1;
+  object-fit: cover;
+  transform: scale(1.35);
+  filter: blur(22px) saturate(1.15);
+  opacity: 0.9;
+}
+.insight-card__img:not(.is--empty)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(255 255 255 / 0.14);
+  pointer-events: none;
+}
+.insight-card__cover {
+  inset: 0;
+  box-sizing: border-box;
+  padding: 7%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.5rem 1.25rem rgb(0 0 0 / 0.22));
 }
 /* a dot for a stop the deck never reaches (data-slider-fill) */
 .insight-slider [data-slider-dot][hidden] { display: none; }
@@ -2810,6 +2874,9 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   cursor: pointer;
   transition: background-color .2s ease;
 }
+/* the site's arrow (ArrowIcon.astro), the previous one turned back */
+.arrows__icon { width: 1rem; height: 1rem; flex: none; color: var(--c-text); }
+.arrows__icon.is--back { transform: rotate(180deg); }
 /* Pointer hover only — a tap would otherwise leave the arrow shaded
    after the deck has moved. */
 @media (hover: hover) {

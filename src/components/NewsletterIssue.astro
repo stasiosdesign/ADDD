@@ -28,6 +28,8 @@ import InsightSlider from "./InsightSlider.astro";
 import { newsletterDate, newsletterPosts, type NewsletterPost } from "../newsletter/beehiiv";
 import { postSections } from "../newsletter/sections";
 import { contactPage } from "../sanity/defaults/contact";
+import Img from "./Img.astro";
+import { beehiivOriginal, sized } from "../images/responsive";
 
 interface Props {
   post: NewsletterPost;
@@ -63,7 +65,22 @@ const related = given ?? ((await newsletterPosts()) ?? [])
   title={`${post.title} — ADDDitive — ADDD`}
   description={post.description || `${post.title}: an issue of ADDDitive, the ADDD newsletter.`}
   pageName={post.title}
-  share={{ image: post.imageIsOwn ? post.image : undefined, article: true }}
+  share={{ image: post.imageIsOwn ? post.image : undefined, article: true, published: post.date }}
+  breadcrumbs={section === "/newsletter" ? [{ name: "Newsletter", path: "/newsletter" }, { name: post.title, path: `/newsletter/${post.slug}` }] : undefined}
+  schema={section === "/newsletter" ? {
+    "@type": "BlogPosting",
+    "@id": `${new URL(`/newsletter/${post.slug}`, Astro.site).href}#post`,
+    url: new URL(`/newsletter/${post.slug}`, Astro.site).href,
+    mainEntityOfPage: `${new URL(`/newsletter/${post.slug}`, Astro.site).href}#webpage`,
+    headline: post.title,
+    ...(post.description ? { description: post.description } : {}),
+    ...(post.imageIsOwn ? { image: post.image } : {}),
+    datePublished: post.date,
+    inLanguage: "en-GB",
+    ...(post.authors.length ? { author: post.authors.map((name) => ({ "@type": "Person", name })) } : {}),
+    isPartOf: { "@type": "Blog", name: "ADDDitive", url: new URL("/newsletter", Astro.site).href },
+    publisher: { "@type": "Organization", "@id": `${new URL("/", Astro.site).href}#organization`, name: "ADDD", url: new URL("/", Astro.site).href },
+  } : undefined}
 >
 <main class="page--grid">
 
@@ -75,7 +92,7 @@ const related = given ?? ((await newsletterPosts()) ?? [])
       </div>
       <ul class="post-hero__meta" role="list">
         <li class="post-chip">
-          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" /><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" /></svg>
+          <svg class="icon-x" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" /><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" /></svg>
           <time datetime={post.date}>{date}</time>
         </li>
         {readTime && <li class="post-chip">{readTime}</li>}
@@ -84,7 +101,7 @@ const related = given ?? ((await newsletterPosts()) ?? [])
 
     {post.imageIsOwn && (
     <figure class="post-cover">
-      <img src={post.image} alt="" decoding="async" fetchpriority="high">
+      <img src={beehiivOriginal(post.image)} alt="" decoding="async" fetchpriority="high">
     </figure>
     )}
 
@@ -107,7 +124,7 @@ const related = given ?? ((await newsletterPosts()) ?? [])
       <aside class="post-body__side" aria-label="Written by">
         {authors.map((author) => (
         <div class="post-author">
-          {author.photo && <img class="post-author__photo" src={author.photo} alt={author.name} width="320" height="360" loading="lazy" decoding="async" style={`object-position:${author.position}`}>}
+          {author.photo && <Img image={sized(author.photo, "authorPhoto")} class="post-author__photo" alt={author.name} width="320" height="360" loading="lazy" decoding="async" style={`object-position:${author.position}`} />}
           <div class="post-author__text">
             <p class="post-author__name">{author.name}</p>
             {author.line && <p class="post-author__line">{author.line}</p>}

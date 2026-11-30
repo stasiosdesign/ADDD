@@ -9,7 +9,7 @@ import { keyed } from './types';
 export const techFirmsPage = {
   seo: {
     title: 'AEC Tech Partners — ADDD',
-    description: 'Partnerships for technology companies: founder stories, featured workflow episodes and practice intelligence that help architects understand where your technology fits.',
+    description: 'Partnerships for AEC technology companies: founder stories, featured workflow episodes and practice insight that show architects where your technology fits.',
   },
   hero: {
     tagline: 'AEC Tech Partners',

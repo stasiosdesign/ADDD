@@ -37,6 +37,7 @@
 import ActionButton from "./ActionButton.astro";
 import { reader, siteDocument, SITE_SCOPE } from "../sanity/content";
 import { homePage as HOME } from "../sanity/defaults/home";
+import { SLOTS, needOf } from "../images/slots";
 
 interface Props {
   id: string;
@@ -69,7 +70,7 @@ const { id, n, series, title, titleField, kicker, lede, body = [], points = [], 
 // Book a Free Call's words and portrait: the Home page document's Booking
 // section in Sanity (2026-11-16), shared by every page that offers the call
 const site = book ? reader(await siteDocument(Astro.locals), HOME) : undefined;
-const bookPhoto = site?.img("booking.photo", 128);
+const bookPhoto = site?.img("booking.photo", needOf(SLOTS.bookingPhoto));
 const shownFacts = facts.filter((fact) => fact.value);
 const pad = (v: number) => String(v).padStart(2, "0");
 const f = (path: string) => (field ? `${field}.${path}` : undefined);

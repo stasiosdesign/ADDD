@@ -310,14 +310,15 @@
 /* the way in, at the block's foot */
 .sd-flat__open {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   margin-top: auto;
   padding: 0.875rem 1.125rem;
   border-top: 1px solid var(--line);
   color: color-mix(in srgb, var(--tone-ink) 72%, transparent);
 }
-.sd-flat__open svg { width: 0.875rem; height: 0.875rem; transition: translate 0.4s var(--sd-ease); }
+/* the site's arrow on the label's x-height (.icon-x, styles.css) */
+.sd-flat__open svg { --icon-size: 0.875rem; stroke-width: 1.25; transition: translate 0.4s var(--sd-ease); }
 @media (hover: hover) {
   .sd-flat__stack:hover .sd-flat__open svg { translate: 0.1875rem 0; }
 }

@@ -76,6 +76,11 @@ const DASH_DOT = 1.25;
 const CROSS_DOT = 1.75;
 // isometric paper's lines (data-iso-line="paper"): this fine
 const PAPER_WIDTH = 0.75;
+// a ledger (data-iso-line="ledger", the Software & Licensing Audit's
+// ground, 2026-11-30): its rows a cell apart, dotted; an upright rule,
+// this fine, every LEDGER_COLUMNS cells across, as an account book's
+// columns are
+const LEDGER_COLUMNS = 4;
 
 export function mountIsoField(el) {
   const canvas = document.createElement("canvas");
@@ -111,6 +116,10 @@ export function mountIsoField(el) {
   // line through every crossing, which halves each cell into two
   // equilateral triangles (drawPaper)
   const paper = el.dataset.isoLine === "paper";
+  // or ruled as a ledger (data-iso-line="ledger", the Software & Licensing
+  // Audit's ground): level rows of dots a cell apart, and an upright hairline
+  // every few cells (drawLedger). Laid flat, as the Workshop's plan is.
+  const ledger = el.dataset.isoLine === "ledger";
   // The ground seen from above rather than at an angle (data-iso-plan=
   // "flat", the Workflow Workshop's): its two axes level and upright, so
   // its lattice is a plain square grid, a cell the same length on the
@@ -165,6 +174,10 @@ export function mountIsoField(el) {
       : (x, y) => [ox + (x - y) * AX * scale, oy + (x + y) * AY * scale];
     if (paper) {
       drawPaper(lo, hi, at, x0, x1);
+      return;
+    }
+    if (ledger) {
+      drawLedger(lo, hi, at, step);
       return;
     }
     if (dashed) {
@@ -265,6 +278,30 @@ export function mountIsoField(el) {
     }
     ctx.lineWidth = PAPER_WIDTH;
     ctx.stroke(lines);
+  }
+
+  // A ledger: each row (y = k·module) a run of the ground's dots, and an
+  // upright hairline every LEDGER_COLUMNS cells along x, each whole from
+  // the field's top to its foot (the canvas crops it), snapped to the
+  // device pixel. The dots are drawn as they come, the rules as one path
+  // stroked once.
+  function drawLedger(lo, hi, at, step) {
+    const { dpr, height } = field;
+    for (let k = Math.ceil(lo(1) / module); k <= Math.floor(hi(1) / module); k++) {
+      for (let m = Math.ceil(lo(0) / step); m <= Math.floor(hi(0) / step); m++) {
+        const [X, Y] = at(m * step, k * module);
+        dot(X, Y);
+      }
+    }
+    const rules = new Path2D();
+    const every = module * LEDGER_COLUMNS;
+    for (let k = Math.ceil(lo(0) / every); k <= Math.floor(hi(0) / every); k++) {
+      const x = (Math.round(at(k * every, 0)[0] * dpr) + 0.5) / dpr;
+      rules.moveTo(x, 0);
+      rules.lineTo(x, height);
+    }
+    ctx.lineWidth = PAPER_WIDTH;
+    ctx.stroke(rules);
   }
 
   // A square grid of dots a cell apart both ways, the cell fitted to the

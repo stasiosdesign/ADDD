@@ -289,7 +289,7 @@
 
 .plan-card__note {
   display: flex;
-  align-items: flex-start;
+  align-items: baseline;
   gap: 0.875rem;
   margin: 2.25rem 0 0;
   padding-top: 2.25rem;
@@ -297,7 +297,8 @@
   font-size: 1rem;
   line-height: 1.45;
 }
-.plan-card__note svg { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.05em; }
+/* on the first line's x-height (.icon-x, styles.css) */
+.plan-card__note svg { --icon-size: 1.25rem; }
 .plan-card__note svg circle { fill: var(--c-text); }
 .plan-card__note svg path { stroke: var(--c-white); stroke-width: 1.75; stroke-linecap: round; }
 .plan-card__note svg .is--dot { fill: var(--c-white); }

@@ -16,6 +16,8 @@
   the arrow take the red (styles.css, "Research & Insights, editorial").
 */
 import ArrowIcon from "./ArrowIcon.astro";
+import Img from "./Img.astro";
+import { sized } from "../images/responsive";
 
 export interface Props {
   href: string;
@@ -35,6 +37,13 @@ export interface Props {
 
 const { href, image, category, title, description, meta, filter = false, editorial = false, n, level = 3 } = Astro.props;
 const Heading = level === 2 ? "h2" : "h3";
+// the copies for the card's frame: the ground takes the same ones as the
+// cover, so the browser picks one file for both (images/slots.ts, cardCover)
+const picture = sized(image, "cardCover");
+/* The picture's frame (2026-11-30): the cover whole in front, and behind
+   it the same picture blurred and enlarged, so the frame takes the cover's
+   own colours (styles.css, "Every card's picture"). Both are one file, so
+   the ground costs no second download and loads as lazily as the cover. */
 ---
 {editorial ? (
 <a class="insight-card is--editorial" href={href}>
@@ -46,13 +55,23 @@ const Heading = level === 2 ? "h2" : "h3";
   </div>
   {description && <p class="insight-card__p">{description}</p>}
   <div class="insight-card__media">
-    {image ? <img class="insight-card__img" src={image} alt="" loading="lazy" draggable="false"> : <span class="insight-card__img is--empty" aria-hidden="true"></span>}
+    {image ? (
+      <span class="insight-card__img">
+        <Img image={picture} class="insight-card__ground" alt="" loading="lazy" draggable="false" aria-hidden="true" />
+        <Img image={picture} class="insight-card__cover" alt="" loading="lazy" draggable="false" />
+      </span>
+    ) : <span class="insight-card__img is--empty" aria-hidden="true"></span>}
   </div>
 </a>
 ) : (
 <a class:list={["insight-card", { "filter-item": filter }]} data-filter-name={filter ? "" : undefined} href={href}>
   <div class="insight-card__media">
-    {image ? <img class="insight-card__img" src={image} alt="" loading="lazy"> : <span class="insight-card__img is--empty" aria-hidden="true"></span>}
+    {image ? (
+      <span class="insight-card__img">
+        <Img image={picture} class="insight-card__ground" alt="" loading="lazy" aria-hidden="true" />
+        <Img image={picture} class="insight-card__cover" alt="" loading="lazy" />
+      </span>
+    ) : <span class="insight-card__img is--empty" aria-hidden="true"></span>}
     <span class="tagline tagline--sm insight-card__label" data-filter-name-collect={filter ? category.toLowerCase() : undefined}>{category}</span>
     <span class="insight-card__arrow" aria-hidden="true"><ArrowIcon /></span>
   </div>

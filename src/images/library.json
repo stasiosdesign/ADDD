@@ -1,0 +1,612 @@
+{
+  "/assets/images/allister-gesture-close-crop.webp": {
+    "width": 520,
+    "height": 650,
+    "avif": [
+      320,
+      520
+    ],
+    "fallback": "/assets/sizes/images/allister-gesture-close-crop-520.webp",
+    "hash": "1dcb6a262d18"
+  },
+  "/assets/images/allister-gesture-close-landscape.webp": {
+    "width": 960,
+    "height": 641,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/images/allister-gesture-close-landscape-960.webp",
+    "hash": "069176050409"
+  },
+  "/assets/images/allister-gesture-close.jpg": {
+    "width": 1920,
+    "height": 1281,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960,
+      1120,
+      1280,
+      1440,
+      1600,
+      1920
+    ],
+    "fallback": "/assets/sizes/images/allister-gesture-close-1920.webp",
+    "hash": "3b7d6d6c5deb"
+  },
+  "/assets/images/allister-gesture-warm-crop.webp": {
+    "width": 480,
+    "height": 480,
+    "avif": [
+      320,
+      480
+    ],
+    "fallback": "/assets/sizes/images/allister-gesture-warm-crop-480.webp",
+    "hash": "b75449ed7af7"
+  },
+  "/assets/images/allister-gesture-warm-landscape.webp": {
+    "width": 960,
+    "height": 641,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/images/allister-gesture-warm-landscape-960.webp",
+    "hash": "4b697b6bbf00"
+  },
+  "/assets/images/allister-gesture-warm.jpg": {
+    "width": 1920,
+    "height": 1281,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960,
+      1120,
+      1280,
+      1440,
+      1600,
+      1920
+    ],
+    "fallback": "/assets/sizes/images/allister-gesture-warm-1920.webp",
+    "hash": "99ca57e150a5"
+  },
+  "/assets/images/allister-headshot-bw-crop.webp": {
+    "width": 560,
+    "height": 700,
+    "avif": [
+      320,
+      480,
+      560
+    ],
+    "fallback": "/assets/sizes/images/allister-headshot-bw-crop-560.webp",
+    "hash": "57fd039f4ecc"
+  },
+  "/assets/images/allister-headshot-bw-portrait.webp": {
+    "width": 1463,
+    "height": 1829,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960,
+      1120,
+      1280,
+      1463
+    ],
+    "fallback": "/assets/sizes/images/allister-headshot-bw-portrait-1463.webp",
+    "hash": "21756c96e22a+0x26x1463x1829"
+  },
+  "/assets/images/allister-headshot-bw.png": {
+    "width": 1463,
+    "height": 1934,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960,
+      1120,
+      1280,
+      1463
+    ],
+    "fallback": "/assets/sizes/images/allister-headshot-bw-1463.webp",
+    "hash": "21756c96e22a"
+  },
+  "/assets/images/allister-keynote-stage-crop.webp": {
+    "width": 600,
+    "height": 400,
+    "avif": [
+      320,
+      480,
+      600
+    ],
+    "fallback": "/assets/sizes/images/allister-keynote-stage-crop-600.webp",
+    "hash": "8d43d44c360d"
+  },
+  "/assets/images/allister-keynote-stage-landscape.webp": {
+    "width": 960,
+    "height": 641,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/images/allister-keynote-stage-landscape-960.webp",
+    "hash": "774527fad08d"
+  },
+  "/assets/images/allister-keynote-stage-wide.webp": {
+    "width": 1920,
+    "height": 1281,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960,
+      1120,
+      1280,
+      1440,
+      1600,
+      1920
+    ],
+    "fallback": "/assets/sizes/images/allister-keynote-stage-wide-1920.webp",
+    "hash": "793be02878e2+whole"
+  },
+  "/assets/images/allister-keynote-stage.jpg": {
+    "width": 1920,
+    "height": 1281,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960,
+      1120,
+      1280,
+      1440,
+      1600,
+      1920
+    ],
+    "fallback": "/assets/sizes/images/allister-keynote-stage-1920.webp",
+    "hash": "793be02878e2"
+  },
+  "/assets/images/allister-podium-full-landscape.webp": {
+    "width": 960,
+    "height": 720,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/images/allister-podium-full-landscape-960.webp",
+    "hash": "986292cb6426"
+  },
+  "/assets/images/allister-podium-full.jpg": {
+    "width": 1281,
+    "height": 1920,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960,
+      1120,
+      1281
+    ],
+    "fallback": "/assets/sizes/images/allister-podium-full-1281.webp",
+    "hash": "66bafc22b434"
+  },
+  "/assets/images/allister-podium-landscape.webp": {
+    "width": 960,
+    "height": 641,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/images/allister-podium-landscape-960.webp",
+    "hash": "112b9fb49dfc"
+  },
+  "/assets/images/allister-podium-portrait-crop.webp": {
+    "width": 520,
+    "height": 693,
+    "avif": [
+      320,
+      520
+    ],
+    "fallback": "/assets/sizes/images/allister-podium-portrait-crop-520.webp",
+    "hash": "ce31231a8078"
+  },
+  "/assets/images/allister-podium-portrait.jpg": {
+    "width": 1920,
+    "height": 1281,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960,
+      1120,
+      1280,
+      1440,
+      1600,
+      1920
+    ],
+    "fallback": "/assets/sizes/images/allister-podium-portrait-1920.webp",
+    "hash": "833f3b2ce3e8"
+  },
+  "/assets/images/allister-presenting-landscape.webp": {
+    "width": 960,
+    "height": 576,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/images/allister-presenting-landscape-960.webp",
+    "hash": "767bbdf7da8f"
+  },
+  "/assets/images/allister-presenting.jpg": {
+    "width": 1440,
+    "height": 864,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960,
+      1120,
+      1280,
+      1440
+    ],
+    "fallback": "/assets/sizes/images/allister-presenting-1440.webp",
+    "hash": "e5ab47c35da7"
+  },
+  "/assets/images/allister-presenting.webp": {
+    "width": 1440,
+    "height": 864,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960,
+      1120,
+      1280,
+      1440
+    ],
+    "fallback": "/assets/sizes/images/allister-presenting-1440.webp",
+    "hash": "f1c8dc9ed42a"
+  },
+  "/assets/images/conference-keynote-crop.webp": {
+    "width": 640,
+    "height": 478,
+    "avif": [
+      320,
+      480,
+      640
+    ],
+    "fallback": "/assets/sizes/images/conference-keynote-crop-640.webp",
+    "hash": "f1d36ca769fd"
+  },
+  "/assets/images/conference-keynote-landscape.webp": {
+    "width": 960,
+    "height": 641,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/images/conference-keynote-landscape-960.webp",
+    "hash": "ab7fe70f8b68"
+  },
+  "/assets/images/conference-keynote.jpg": {
+    "width": 1920,
+    "height": 1281,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960,
+      1120,
+      1280,
+      1440,
+      1600,
+      1920
+    ],
+    "fallback": "/assets/sizes/images/conference-keynote-1920.webp",
+    "hash": "fa0fad74391d"
+  },
+  "/assets/images/team-model-review.webp": {
+    "width": 450,
+    "height": 268,
+    "avif": [
+      320,
+      450
+    ],
+    "fallback": "/assets/sizes/images/team-model-review-450.webp",
+    "hash": "4deedaf23340"
+  },
+  "/assets/logos/Black/ADAM-Logo.png": {
+    "width": 2041,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/logos/Black/ADAM-Logo-1920.webp",
+    "hash": "fd3708b4e86b"
+  },
+  "/assets/logos/Black/Architecture-PLB-Logo.png": {
+    "width": 1481,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/logos/Black/Architecture-PLB-Logo-1481.webp",
+    "hash": "9b9f43b14e4a"
+  },
+  "/assets/logos/Black/Haworth-Tompkins-Logo.png": {
+    "width": 3992,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/logos/Black/Haworth-Tompkins-Logo-1920.webp",
+    "hash": "21f69b1a4e52"
+  },
+  "/assets/logos/Black/Morris-Company-Logo.png": {
+    "width": 6467,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/logos/Black/Morris-Company-Logo-1920.webp",
+    "hash": "a0eb00ae5f69"
+  },
+  "/assets/logos/Black/Ormsss-Logo.png": {
+    "width": 1444,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/logos/Black/Ormsss-Logo-1444.webp",
+    "hash": "47444f6d2eb8"
+  },
+  "/assets/logos/Black/SHH-logo.png": {
+    "width": 390,
+    "height": 500,
+    "avif": [
+      320,
+      390
+    ],
+    "fallback": "/assets/sizes/logos/Black/SHH-logo-390.webp",
+    "hash": "68659d088c05"
+  },
+  "/assets/logos/Black/ackroyd-lowrie-logo.png": {
+    "width": 500,
+    "height": 500,
+    "avif": [
+      320,
+      500
+    ],
+    "fallback": "/assets/sizes/logos/Black/ackroyd-lowrie-logo-500.webp",
+    "hash": "4eca52e510bf"
+  },
+  "/assets/logos/Black/dmwr-architects-logo.png": {
+    "width": 899,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      899
+    ],
+    "fallback": "/assets/sizes/logos/Black/dmwr-architects-logo-899.webp",
+    "hash": "231e612ecd80"
+  },
+  "/assets/logos/Black/epr-architects-logo.png": {
+    "width": 873,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      873
+    ],
+    "fallback": "/assets/sizes/logos/Black/epr-architects-logo-873.webp",
+    "hash": "4d0106834ff3"
+  },
+  "/assets/logos/Black/studio-seilern-logo.png": {
+    "width": 4027,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/logos/Black/studio-seilern-logo-1920.webp",
+    "hash": "5129c05c74a0"
+  },
+  "/assets/logos/White/ADAM-Logo.png": {
+    "width": 2041,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/logos/White/ADAM-Logo-1920.webp",
+    "hash": "1a786692cbd8"
+  },
+  "/assets/logos/White/Architecture-PLB-Logo.png": {
+    "width": 1481,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/logos/White/Architecture-PLB-Logo-1481.webp",
+    "hash": "bf787d55a920"
+  },
+  "/assets/logos/White/Haworth-Tompkins-Logo.png": {
+    "width": 3992,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/logos/White/Haworth-Tompkins-Logo-1920.webp",
+    "hash": "c696b13d1bdc"
+  },
+  "/assets/logos/White/Morris-Company-Logo.png": {
+    "width": 6467,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/logos/White/Morris-Company-Logo-1920.webp",
+    "hash": "e66be522f086"
+  },
+  "/assets/logos/White/Ormsss-Logo.png": {
+    "width": 1444,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/logos/White/Ormsss-Logo-1444.webp",
+    "hash": "ea0d6d67a66e"
+  },
+  "/assets/logos/White/SHH-logo.png": {
+    "width": 390,
+    "height": 500,
+    "avif": [
+      320,
+      390
+    ],
+    "fallback": "/assets/sizes/logos/White/SHH-logo-390.webp",
+    "hash": "cab0ced048d1"
+  },
+  "/assets/logos/White/ackroyd-lowrie-logo.png": {
+    "width": 500,
+    "height": 500,
+    "avif": [
+      320,
+      500
+    ],
+    "fallback": "/assets/sizes/logos/White/ackroyd-lowrie-logo-500.webp",
+    "hash": "2c3901fb657a"
+  },
+  "/assets/logos/White/dmwr-architects-logo.png": {
+    "width": 899,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      899
+    ],
+    "fallback": "/assets/sizes/logos/White/dmwr-architects-logo-899.webp",
+    "hash": "0107d3587be0"
+  },
+  "/assets/logos/White/epr-architects-logo.png": {
+    "width": 873,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      873
+    ],
+    "fallback": "/assets/sizes/logos/White/epr-architects-logo-873.webp",
+    "hash": "2648904d03d8"
+  },
+  "/assets/logos/White/studio-seilern-logo.png": {
+    "width": 4027,
+    "height": 500,
+    "avif": [
+      320,
+      480,
+      640,
+      800,
+      960
+    ],
+    "fallback": "/assets/sizes/logos/White/studio-seilern-logo-1920.webp",
+    "hash": "68cc7f49271a"
+  },
+  "/assets/logos/software/bluebeam.png": {
+    "width": 576,
+    "height": 376,
+    "avif": [
+      320,
+      480,
+      576
+    ],
+    "fallback": "/assets/sizes/logos/software/bluebeam-576.webp",
+    "hash": "562402160ef4"
+  }
+}

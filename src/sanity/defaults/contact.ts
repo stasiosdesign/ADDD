@@ -5,17 +5,17 @@
 export const contactPage = {
   seo: {
     title: 'Contact — ADDD',
-    description: 'Send your enquiry to ADDD. Tell us what you need.',
+    description: 'Send ADDD an enquiry about technology, workflows or software in your architecture practice, and tell us what you need.',
   },
   hero: {
     // the two rows' headings (2026-11-16): Allister's details, and the form
     contactHeading: 'Contact',
     email: 'allister@addd.io',
-    phone: '+44 (0) 207 183 3675',
     button: 'Send enquiry',
   },
   // the pass on the lanyard: its label, Allister's portrait, name and role,
-  // and the labels over his email and telephone (hero.email, hero.phone);
+  // and the label over his email (hero.email; his telephone number was
+  // taken off the site on 2026-11-30);
   // its button is the free call's (the Home page's Booking section)
   pass: {
     label: 'ADDD Pass',
@@ -23,7 +23,6 @@ export const contactPage = {
     name: 'Allister Lewis',
     role: 'Architect & technology strategist',
     emailLabel: 'Email',
-    phoneLabel: 'Telephone',
   },
   // the enquiry form: each field's label, the words in it before anything
   // is typed and what it says when it is missed; what an enquiry can be
