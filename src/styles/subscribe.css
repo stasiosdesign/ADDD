@@ -1,0 +1,111 @@
+/* ============================================================
+   The newsletter's sign-up dialog (SubscribeDialog.astro,
+   subscribe-dialog.js), 2026-11-30
+   ------------------------------------------------------------
+   The booking dialog's frame (booking.css): the window-sized native
+   dialog, the soft scrim whose opacity alone is animated, and on it a
+   small white card in the middle: the close button in its corner, the
+   heading, a line, and the site's sign-up form (NewsletterSignup.astro)
+   at the card's width. On a phone the card sits at the foot of the
+   window, the width of the grid, where the thumb is.
+   ============================================================ */
+.subscribe {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--c-text);
+}
+.subscribe[open] { display: grid; place-items: center; }
+.subscribe::backdrop { background: transparent; }
+.subscribe__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 10, 0.24);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.subscribe__card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(32rem, 100% - 2 * var(--grid-margin));
+  max-height: calc(100% - 2 * var(--grid-margin));
+  overflow-y: auto;
+  padding: 2.75rem 2.5rem 2.25rem;
+  border-radius: var(--radius);
+  background: var(--c-white);
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.16), 0 0.125rem 0.5rem rgba(0, 0, 0, 0.06);
+}
+.subscribe__close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--c-text);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.subscribe__close:hover { background: color-mix(in srgb, var(--c-text) 6%, transparent); }
+.subscribe__close:focus-visible { outline: 1px solid currentColor; outline-offset: -4px; }
+.subscribe__close svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.25; }
+.subscribe__title {
+  margin: 0;
+  padding-right: 2rem;
+  font-family: var(--font-display);
+  font-size: var(--t-h4);
+  font-weight: var(--fw-heading-bold);
+  line-height: 1.08;
+  letter-spacing: calc(var(--primary-tracking) - 0.03em);
+  text-wrap: balance;
+}
+.subscribe__text {
+  margin: 1rem 0 0;
+  font-size: var(--t-md);
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--c-text) 66%, transparent);
+  text-wrap: pretty;
+}
+.subscribe__form { max-width: none; margin-top: 2rem; gap: 1rem; }
+.subscribe__form .newsletter-form { max-width: none; }
+.subscribe__form .signup-status[data-tone="success"] { padding: 0.75rem 1rem; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--c-text) 5%, transparent); }
+
+/* on a phone a sheet from the screen's foot (2026-11-30): the window's
+   width, flush to its foot, its top corners rounded, the home bar's room
+   under the form */
+@media (max-width: 767px) {
+  .subscribe[open] { place-items: end stretch; }
+  .subscribe__card {
+    width: 100%;
+    max-height: calc(100% - var(--nav-h));
+    margin: 0;
+    padding: 2.25rem var(--page-pad) calc(1.75rem + env(safe-area-inset-bottom, 0px));
+    border-radius: calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;
+  }
+  .subscribe__form { margin-top: 1.5rem; }
+}
+
+/* the newsletter's own page: its Join button under the heading */
+.nl-join { margin-top: 2rem; }
+/* stacked (below 992px) the heading's block gives up its box, so the
+   button follows the page's line rather than coming between the heading
+   and it */
+@media screen and (max-width: 991px) {
+  .section-title__body:has(> .nl-join) { display: contents; }
+  .section-title__body > .nl-join { order: 3; margin-top: 1.75rem; }
+}

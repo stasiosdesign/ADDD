@@ -74,7 +74,9 @@ const primaryHref = (primary.href as string | undefined) || site.t("closingCta.p
 type Tile = { at: [number, number]; narrow: [number, number]; tablet?: false; phone?: [number, number] | null };
 const SIX: Tile[] = [
   { at: [0.12, 0], narrow: [0, 0] },
-  { at: [0, 0.4], narrow: [1, 0.12], tablet: false, phone: [1, 0.12] },
+  // (2026-11-30) on a phone level with the first, so the four frame the
+  // words evenly, a tile at each corner
+  { at: [0, 0.4], narrow: [1, 0.12], tablet: false, phone: [1, 0] },
   { at: [0.06, 1], narrow: [0, 1], phone: null },
   { at: [0.94, 0], narrow: [1, 0], phone: null },
   { at: [1, 0.6], narrow: [0, 1], tablet: false, phone: [0, 1] },
@@ -103,7 +105,7 @@ const scope = { "data-page-doc": doc.id, "data-page-type": doc.id };
 // A line under the heading, where the page's section has one
 const lede = t(`${field}.lede`);
 ---
-<section class:list={["cta", { "cta--blue": accent === "blue" }]} {...scope} data-cta-tiles={JSON.stringify(LOGOS)}>
+<section class:list={["cta", { "cta--blue": accent === "blue" }]} data-ground="dark" {...scope} data-cta-tiles={JSON.stringify(LOGOS)}>
   <!-- the ground: a field of dots the section's whole width and height,
        drawn as a grid of cells inside a margin of plain dots (cta-tiles.js) -->
   <span class="cta__dots dot-grid band-field" aria-hidden="true"></span>

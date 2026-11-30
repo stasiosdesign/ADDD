@@ -263,3 +263,25 @@ export const termsPage = {
     ]),
   },
 };
+
+/* The Independence Statement (2026-11-30): the same template and fields,
+   its words for ADDD to write in the Studio. Nothing of the statement is
+   written here: until it has sections, the page shows its title alone and
+   asks not to be indexed (LegalPage.astro). */
+export const independencePage = {
+  seo: {
+    title: 'Independence Statement — ADDD',
+    description: 'ADDD’s Independence Statement.',
+  },
+  hero: {
+    tagline: 'Legal',
+    heading: 'Independence Statement',
+    lede: '',
+    updatedLabel: 'Last updated',
+    updated: '',
+  },
+  content: {
+    contentsLabel: 'Contents',
+    sections: [] as ReturnType<typeof sections>,
+  },
+};

@@ -44,7 +44,8 @@
    ============================================================ */
 
 // where the panel sticks (the stylesheet's own query)
-const STICKY = "(min-width: 768px) and (min-height: 540px)";
+// (from 992px since 2026-11-30: a tablet has the flow, as a phone does)
+const STICKY = "(min-width: 992px) and (min-height: 540px)";
 // how slow the strip runs with a route in the middle, as a share of its
 // even pace (the rest goes into the hand-over): slow enough to read by,
 // never quite still

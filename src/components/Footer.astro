@@ -1,46 +1,50 @@
 ---
 /*
-  The footer is revealed from under the page (data-depth="under",
-  initDepthTransitions in src/scripts/parallax.js): in a clipping wrap, its
-  contents settle out of a higher offset, the logo from a little higher
-  still (data-depth-layer), and the shadow over it clears, all on the
-  scroll. It sits inside the Barba container, so it is swapped with the
-  page and animates with it.
+  The footer, the nav bar opened out (2026-11-30, at the user's word; the
+  third pass, after the reference of TTM's open menu). The bar stays where
+  it is at the top of the screen and draws in towards the middle, its
+  middle items folding away into it; under it, a small gap apart, a
+  compact white panel opens downward with everything those items held
+  laid open at once; under the panel a slim strip holds the legal pages.
+  All on a black screen, scrubbed by the scroll, so a turn part-way runs
+  it back (src/scripts/footer-dock.js, footer.css).
 
-  On the site's red, a full screen tall, composed on the 12-Column Grid
-  (styles.css, "footer") in two bands (2026-11-29, the footer's
-  refinement): at the top, on one line of names, the four link groups
-  (Services, Resources, Company, Contact, two Grid Columns each on 1–8)
-  and the newsletter signup on 9–12; at the foot the ADDD logo, its four
-  forms solid white across Grid Columns 1–8, and the social marks under
-  the signup, level with its base. From 992 to 1199px the groups go in
-  pairs; below 992px the logo leads across the grid and the rest follows
-  in pairs. No copyright or legal line.
+  In the panel a clear order: the services large, one to a row under a
+  hairline each, as the primary navigation; beside them, small, the
+  resources and the studio's pages, and how to reach ADDD; along its
+  foot, under a hairline, the newsletter and the platforms' marks.
 
-  Every link in the groups is the site's text link (.nav-link,
-  NavLinkLabel.astro), as in the nav; the social marks keep their own.
+  It sits outside the Barba container, after it (BaseLayout.astro), so it
+  is rendered once per document and survives every navigation, as the
+  nav does; each page ends in the dock's run (FooterDock.astro). Without
+  the script it is a plain footer at the end of the document.
+
+  Every word and link comes from the Home page document's Footer and
+  Newsletter signup sections in Sanity, falling back to
+  src/sanity/defaults/home.ts; the platforms' marks and the order stay
+  here.
 */
 import NavLinkLabel from "./NavLinkLabel.astro";
+import NewsletterSignup from "./NewsletterSignup.astro";
 import { linkTarget, reader, siteDocument, SITE_SCOPE } from "../sanity/content";
 import { homePage as HOME } from "../sanity/defaults/home";
 
-// Every word and link of the footer comes from the Home page document's
-// Footer and Newsletter signup sections in Sanity (2026-11-16), falling
-// back to src/sanity/defaults/home.ts; the logo and the social marks'
-// drawings stay here.
 const { t, items } = reader(await siteDocument(Astro.locals), HOME);
-const column = (name: string) => items(`footer.${name}`).map((l) => ({ key: l.key, label: l.t("label"), href: l.t("href") || "/" }));
-const groups = [
-  { kind: "services", title: "servicesTitle", list: "servicesLinks" },
-  { kind: "resources", title: "resourcesTitle", list: "resourcesLinks" },
-  { kind: "company", title: "companyTitle", list: "companyLinks" },
-].map((g) => ({ ...g, links: column(g.list) }));
+const column = (name: string) => items(`footer.${name}`).map((l, i) => ({ key: l.key, index: i, label: l.t("label"), href: l.t("href") || "/" }));
+const services = column("servicesLinks");
+const resources = column("resourcesLinks");
+// The Company list holds the legal pages too (Privacy Policy, Terms &
+// Conditions, the Independence Statement): they go to the strip under
+// the panel, known by where they lead, not by their place in the list.
+const LEGAL = /^\/(privacy|terms|independence)/;
+const companyAll = column("companyLinks");
+const company = companyAll.filter((l) => !LEGAL.test(l.href));
+const legal = companyAll.filter((l) => LEGAL.test(l.href));
 const email = t("footer.email");
 const callHref = t("footer.callHref");
 
-// The social marks, each drawn in a 24 × 24 box in the link's colour: the
-// icon set supplied for the footer (X and Facebook removed 2026-11-16).
-// Where each leads: the footer's fields in the Studio.
+// The platforms' marks, small, each drawn in a 24 × 24 box in the link's
+// colour; where each leads: the footer's fields in the Studio.
 const SOCIAL: { name: string; href: string; paths: string[]; viewBox?: string }[] = [
   {
     name: "LinkedIn",
@@ -63,78 +67,82 @@ const SOCIAL: { name: string; href: string; paths: string[]; viewBox?: string }[
   },
 ];
 ---
-<div data-depth="under" class="footer-wrap" {...SITE_SCOPE}>
-  <footer data-depth-content class="site-footer">
-    <div class="site-footer__grid">
+<footer class="site-footer" data-footer {...SITE_SCOPE}>
+  <!-- the black round it all, on the closing call's dots -->
+  <div class="site-footer__ground" data-footer-ground aria-hidden="true">
+    <span class="site-footer__dots dot-grid" data-footer-dots></span>
+  </div>
 
-      {groups.map((group) => (
-      <div class={`site-footer__group is--${group.kind}`}>
-        <p class="site-footer__eyebrow" data-page-field={`footer.${group.title}`}>{t(`footer.${group.title}`)}</p>
-        <ul class="site-footer__links" data-page-list={`footer.${group.list}`}>
-          {group.links.map((link) => (
-          <li data-page-item={link.key}><a class="nav-link" href={link.href} {...linkTarget(link.href)}><NavLinkLabel data-page-item-field="label">{link.label}</NavLinkLabel></a></li>
+  <div class="site-footer__stage" data-footer-stage>
+    <div class="foot-card" data-footer-card>
+      <div class="foot-card__main">
+        <!-- the primary navigation: the services, large -->
+        <nav class="foot-primary" aria-labelledby="foot-services">
+          <h2 class="foot-label" id="foot-services" data-foot-part data-page-field="footer.servicesTitle">{t("footer.servicesTitle")}</h2>
+          <ul class="foot-services" data-page-list="footer.servicesLinks">
+            {services.map((link) => (
+            <li data-page-item={link.key} data-foot-part><a class="nav-link" href={link.href} {...linkTarget(link.href)}><NavLinkLabel data-page-item-field="label">{link.label}</NavLinkLabel></a></li>
+            ))}
+          </ul>
+        </nav>
+
+        <!-- the secondary: the reading and tools, the studio's pages, and
+             how to reach ADDD -->
+        <div class="foot-secondary">
+          <nav class="foot-group" aria-labelledby="foot-resources">
+            <h2 class="foot-label" id="foot-resources" data-foot-part data-page-field="footer.resourcesTitle">{t("footer.resourcesTitle")}</h2>
+            <ul class="foot-links" data-page-list="footer.resourcesLinks">
+              {resources.map((link) => (
+              <li data-page-item={link.key} data-foot-part><a class="nav-link" href={link.href} {...linkTarget(link.href)}><NavLinkLabel data-page-item-field="label">{link.label}</NavLinkLabel></a></li>
+              ))}
+            </ul>
+          </nav>
+          <nav class="foot-group" aria-labelledby="foot-company" data-page-block="footer.companyLinks">
+            <h2 class="foot-label" id="foot-company" data-foot-part data-page-field="footer.companyTitle">{t("footer.companyTitle")}</h2>
+            <ul class="foot-links">
+              {company.map((link) => (
+              <li data-foot-part><a class="nav-link" href={link.href} {...linkTarget(link.href)}><NavLinkLabel data-page-field={`footer.companyLinks.${link.index}.label`}>{link.label}</NavLinkLabel></a></li>
+              ))}
+            </ul>
+          </nav>
+          <div class="foot-group is--contact">
+            <h2 class="foot-label" data-foot-part data-page-field="footer.contactTitle">{t("footer.contactTitle")}</h2>
+            <ul class="foot-links">
+              {email && <li data-foot-part><a class="nav-link" href={`mailto:${email}`}><NavLinkLabel data-page-field="footer.email">{email}</NavLinkLabel></a></li>}
+              <li data-foot-part><a class="nav-link" href={callHref} {...linkTarget(callHref)}><NavLinkLabel data-page-field="footer.callLabel">{t("footer.callLabel")}</NavLinkLabel></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- the foot: the newsletter, and the platforms' marks -->
+      <div class="foot-card__base">
+        <div class="foot-news">
+          <h2 class="foot-label" data-foot-part data-page-field="footer.signupTagline">{t("footer.signupTagline")}</h2>
+          <!-- sends to beehiiv through /api/subscribe (src/scripts/signup-forms.js) -->
+          <div data-foot-part><NewsletterSignup source="footer" plain /></div>
+        </div>
+        <ul class="foot-social" aria-label="ADDD elsewhere">
+          {SOCIAL.map((social) => (
+          <li data-foot-part>
+            <a class="foot-social__link" href={social.href} {...linkTarget(social.href)} aria-label={social.name}>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox={social.viewBox ?? "0 0 24 24"} fill="currentColor" aria-hidden="true">
+                {social.paths.map((d) => <path d={d} />)}
+              </svg>
+            </a>
+          </li>
           ))}
         </ul>
       </div>
-      ))}
+    </div>
 
-      <!-- The newsletter signup: the shared signup (styles.css), with
-           the audience question, under its name -->
-      <div class="site-footer__signup">
-        <p class="site-footer__eyebrow" data-page-field="footer.signupTagline">{t("footer.signupTagline")}</p>
-        <p class="site-footer__title" data-page-field="footer.signupHeading">{t("footer.signupHeading")}</p>
-        <!-- sends to beehiiv through /api/subscribe (src/scripts/signup-forms.js) -->
-        <form class="newsletter-signup" onsubmit="return false" data-signup="newsletter" data-source="footer">
-          <div class="newsletter-form is--plain">
-            <input type="email" name="email" placeholder={t("signup.placeholder")} aria-label={t("signup.placeholder")} autocomplete="email" required>
-            <button class="newsletter-form__submit" type="submit" data-page-field="signup.button">{t("signup.button")}</button>
-          </div>
-          <input class="signup-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <p class="signup-status" data-signup-status role="status" hidden></p>
-          <fieldset class="newsletter-audience">
-            <legend class="newsletter-audience__legend" data-page-field="signup.audienceQuestion">{t("signup.audienceQuestion")}</legend>
-            <label><input type="radio" name="audience" value="practice" required> <span data-page-field="signup.practiceOption">{t("signup.practiceOption")}</span></label>
-            <label><input type="radio" name="audience" value="vendor"> <span data-page-field="signup.vendorOption">{t("signup.vendorOption")}</span></label>
-          </fieldset>
-        </form>
-      </div>
-
-      <!-- The logo, the footer's anchor: assets/logo.svg's four forms
-           (the upward triangle and the three pointing on, without the
-           disc), solid in the white, its box the forms' own 64 × 16. It
-           settles a little behind the words as the footer is uncovered
-           (data-depth-layer, initDepthTransitions). -->
-      <a class="site-footer__logo" href="/" aria-label="ADDD, home" data-depth-layer="0.06">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="18.4 42.7 64 16" preserveAspectRatio="xMinYMid meet" fill="currentColor" aria-hidden="true">
-          <polygon points="18.4,58.7 34.7,58.7 26.5,42.7"/>
-          <polygon points="34.7,42.7 49.7,50.7 34.7,58.7"/>
-          <polygon points="50.7,42.7 66.4,50.7 50.7,58.7"/>
-          <polygon points="66.8,42.7 82.4,50.7 66.8,58.7"/>
-        </svg>
-      </a>
-
-      <div class="site-footer__group is--contact">
-        <p class="site-footer__eyebrow" data-page-field="footer.contactTitle">{t("footer.contactTitle")}</p>
-        <ul class="site-footer__links">
-          {email && <li><a class="nav-link" href={`mailto:${email}`}><NavLinkLabel data-page-field="footer.email">{email}</NavLinkLabel></a></li>}
-          <li><a class="nav-link" href={callHref} {...linkTarget(callHref)}><NavLinkLabel data-page-field="footer.callLabel">{t("footer.callLabel")}</NavLinkLabel></a></li>
-        </ul>
-      </div>
-
-      <!-- the social marks, at the foot on the left, level with Contact -->
-      <ul class="site-footer__social" aria-label="ADDD elsewhere">
-        {SOCIAL.map((social) => (
-        <li>
-          <a class="site-footer__social-link" href={social.href} aria-label={social.name}>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox={social.viewBox ?? "0 0 24 24"} fill="currentColor" aria-hidden="true">
-              {social.paths.map((d) => <path d={d} />)}
-            </svg>
-          </a>
-        </li>
+    <!-- the strip: the legal pages -->
+    <div class="foot-strip" data-footer-strip>
+      <ul class="foot-strip__list" aria-label="Legal" data-page-block="footer.companyLinks">
+        {legal.map((link) => (
+        <li data-foot-part><a class="nav-link" href={link.href} {...linkTarget(link.href)}><NavLinkLabel data-page-field={`footer.companyLinks.${link.index}.label`}>{link.label}</NavLinkLabel></a></li>
         ))}
       </ul>
-
     </div>
-  </footer>
-  <div class="depth-shade" data-depth-shade aria-hidden="true"></div>
-</div>
+  </div>
+</footer>

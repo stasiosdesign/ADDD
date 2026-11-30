@@ -43,22 +43,35 @@
 }
 .rp-hero__price { display: inline-flex; align-items: baseline; gap: 0.5rem; padding-left: 0.875rem; border-left: 1px solid var(--c-border); color: var(--c-red); }
 .rp-hero__was { color: var(--rp-ink-quiet); text-decoration-thickness: 1px; }
-.rp-hero__title { margin: 0; max-width: 14em; }
-.rp-hero__lede { margin: 0; max-width: 34em; color: var(--rp-ink-soft); }
-.rp-hero__actions { margin-top: 0.5rem; }
+.rp-hero__title { margin: 0; max-width: 14em; text-wrap: balance; }
+.rp-hero__lede { margin: 0; max-width: 34em; font-size: 1.25rem; line-height: 1.5; color: var(--rp-ink-soft); text-wrap: pretty; }
+.rp-hero__actions { margin-top: 1rem; }
 
-/* a few facts as small tags */
-.rp-facts { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+/* its facts (2026-11-30): as written, in the body face, one to a line
+   on a hairline, each beside a small red square, a step quieter than the
+   standfirst. They were small boxed tags in the mono labels, which suit a
+   word or two (40 pages, PDF) but not a sentence. */
+/* (2026-11-30, the audit) its rules as long as the standfirst's measure
+   above them (34em of 1.25rem), so the two end on one line; at 34rem they
+   stopped short of it */
+.rp-facts { width: 100%; max-width: 42.5rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
 .rp-facts__item {
-  padding: 0.4375rem 0.75rem;
-  border: 1px solid var(--c-border);
-  border-radius: var(--radius);
-  background: var(--c-paper);
-  font-family: var(--font-mono);
-  font-size: var(--t-xs);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
-  line-height: 1;
+  position: relative;
+  padding: 0.75rem 0 0.75rem 1.375rem;
+  border-top: 1px solid var(--c-border);
+  font-size: var(--t-rg);
+  line-height: 1.45;
+  color: var(--rp-ink-soft);
+}
+.rp-facts__item:last-child { border-bottom: 1px solid var(--c-border); }
+.rp-facts__item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(0.75rem + 0.5em);
+  width: 0.375rem;
+  height: 0.375rem;
+  background: var(--c-red);
 }
 
 /* the cover: a printed copy, upright, with its shadow on the page */
@@ -80,8 +93,11 @@
     grid-template-columns: subgrid;
     column-gap: normal;
   }
-  .page--grid .rp-hero__words { grid-column: 2 / 7; }
-  .page--grid .rp-hero__cover { grid-column: 8 / 12; justify-self: stretch; width: auto; max-width: 30rem; }
+  /* (2026-11-30) on the site's outer margins: the words from Grid Column 1
+     to 6, the cover on 8–12, its right edge the grid's (the Contact
+     button's) */
+  .page--grid .rp-hero__words { grid-column: 1 / 7; }
+  .page--grid .rp-hero__cover { grid-column: 8 / 13; justify-self: end; width: 100%; max-width: 30rem; }
 }
 
 /* ------------------------------------------------------------
@@ -119,7 +135,7 @@
   line-height: 1.6;
 }
 .rp-list__words { display: flex; flex-direction: column; gap: 0.375rem; }
-.rp-list__title { font-size: var(--t-md); line-height: 1.4; }
+.rp-list__title { font-size: 1.1875rem; line-height: 1.4; }
 .rp-list__text { color: var(--rp-ink-soft); line-height: 1.5; }
 
 /* a line set apart under the rows, beside a red mark */
@@ -139,7 +155,7 @@
 
 @media screen and (min-width: 992px) {
   .page--grid .rp-inside .rp-list,
-  .page--grid .rp-inside .rp-highlight { grid-column: 7 / 12; }
+  .page--grid .rp-inside .rp-highlight { grid-column: 7 / 13; }
 }
 
 /* ------------------------------------------------------------
@@ -166,7 +182,7 @@
   background: var(--c-paper);
 }
 @media screen and (min-width: 992px) {
-  .page--grid .rp-gallery .rp-gallery__row { grid-column: 2 / 12; }
+  .page--grid .rp-gallery .rp-gallery__row { grid-column: 1 / -1; }
 }
 
 /* the report's own text, at a reading measure; its lists as the site's,
@@ -217,8 +233,8 @@
 .rp-audience__lede { margin: 0; color: color-mix(in srgb, var(--c-white) 70%, transparent); }
 .rp-audience .tf-mark { background: var(--c-red); }
 @media screen and (min-width: 992px) {
-  .page--grid .rp-audience .rp-audience__head { grid-column: 2 / 6; margin-bottom: 0; }
-  .page--grid .rp-audience .rp-audience__list { grid-column: 7 / 12; }
+  .page--grid .rp-audience .rp-audience__head { grid-column: 1 / 6; margin-bottom: 0; }
+  .page--grid .rp-audience .rp-audience__list { grid-column: 7 / 13; }
 }
 
 /* ------------------------------------------------------------
@@ -244,3 +260,43 @@
 .rp-form__consent input { flex: none; margin-top: 0.2em; accent-color: var(--c-red); }
 .rp-form.is--own [data-signup-access] { align-self: flex-start; }
 .rp-form.is--own [data-signup-access][hidden] { display: none; }
+
+/* ------------------------------------------------------------
+   On the site's outer margins (2026-11-30, at the user's word: the
+   report's page as the newsletter's): every section's content across
+   the whole grid, Grid Columns 1–12, where the site's pages keep to
+   2–11, so the page lines up with the nav's edges from top to foot. A
+   default without weight, as the site's own (page-grid.css), so each
+   part's own place still wins; then the shared parts' places moved out
+   by a column: the intros' line from Grid Column 1 and their heading to
+   12, the price card's words on 1–6 and the card on 7–12, the related
+   reports' heading row and slider across the grid.
+   ------------------------------------------------------------ */
+@media screen and (min-width: 992px) {
+  :where(.page--report .section > .container) > * { grid-column: 1 / -1; }
+  .page--report .section-title > .text-md { grid-column: 1 / 5; }
+  .page--report .section-title__body { grid-column: 7 / 13; }
+  .page--report .plan__intro,
+  .page--report .plan__rows { grid-column: 1 / 6; }
+  .page--report .plan__cards { grid-column: 7 / 13; }
+  .page--report .rp-related .insight-slider { --slider-cols: 12; }
+}
+/* on a phone the standfirst a step down, as the other pages' openings */
+@media screen and (max-width: 767px) {
+  .rp-hero__lede { font-size: var(--t-md); }
+}
+/* (2026-11-30, the mobile pass) a phone's opening: the cover up under the
+   title, about three fifths of the width on the left edge, so the report
+   is seen before its twelve lines of standfirst rather than after them */
+@media screen and (max-width: 767px) {
+  .rp-hero__grid { gap: 0; }
+  .rp-hero__words { display: contents; }
+  .rp-hero__kind { order: 1; margin-bottom: 1.25rem; }
+  .rp-hero__title { order: 2; }
+  .rp-hero__cover { order: 3; justify-self: start; width: min(62%, 15rem); margin: 2rem 0 0.5rem; }
+  .rp-hero__lede { order: 4; margin-top: 1.75rem; }
+  .rp-facts { order: 5; margin-top: 1.5rem; }
+  .rp-hero__actions { order: 6; margin-top: 1.75rem; }
+  .rp-hero__title { text-wrap: pretty; }
+  .rp-list__item { grid-template-columns: 2.25rem minmax(0, 1fr); }
+}

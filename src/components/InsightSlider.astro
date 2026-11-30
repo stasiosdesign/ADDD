@@ -5,26 +5,30 @@
   previous / next arrows. data-scale and data-rotate are the rest scale
   and tilt of a card once it has stacked at the left edge.
 
-  editorial (the homepage's Research & Insights, 2026-11-05): the cards in
-  their quieter form, numbered, without the category or the metadata
-  (InsightCard.astro).
+  publication (the homepage's Reports & Guides, 2026-11-30): the reports as
+  publications (PublicationCard.astro), the cover beside the words, in a
+  flat row that stops once its last card is in view (data-slider-flat,
+  data-slider-fill: insight-slider.js). It replaced the numbered editorial
+  cards of 2026-11-05.
 */
 import ArrowIcon from "./ArrowIcon.astro";
-import InsightCard, { type Props as Card } from "./InsightCard.astro";
+import InsightCard from "./InsightCard.astro";
+import PublicationCard from "./PublicationCard.astro";
+import type { Card } from "../sanity/insights";
 
 interface Props {
   items: Card[];
-  editorial?: boolean;
+  publication?: boolean;
 }
 
-const { items, editorial = false } = Astro.props;
+const { items, publication = false } = Astro.props;
 ---
-<div data-slider data-scale="0.72" data-rotate="-5" data-slider-fill={editorial ? "" : undefined} data-slider-flat={editorial ? "" : undefined} class:list={["insight-slider", { "is--editorial": editorial }]}>
+<div data-slider data-scale="0.72" data-rotate="-5" data-slider-fill={publication ? "" : undefined} data-slider-flat={publication ? "" : undefined} class:list={["insight-slider", { "is--publication": publication }]}>
   <div data-slider-viewport class="insight-slider__viewport">
     <div data-slider-list class="insight-slider__list">
-      {items.map((item, i) => (
+      {items.map((item) => (
         <div data-slider-item class="insight-slider__item">
-          <InsightCard {...item} editorial={editorial} n={i + 1} />
+          {publication ? <PublicationCard {...item} /> : <InsightCard {...item} />}
         </div>
       ))}
     </div>

@@ -77,13 +77,8 @@ const partnerships = [
 // and the label's word and the way on the Partnership options section's)
 const papers = items("documents.items");
 const documents = papers.map((paper) => ({ kicker: paper.t("kicker"), lede: paper.t("lede"), body: paper.lines("body"), points: paper.lines("points") }));
-const pad = (n: number) => String(n).padStart(2, "0");
-const folderLabel = t("options.folderLabel");
 const folders: Folder[] = partnerships.map((offer, i) => ({
   n: i + 1,
-  label: `${folderLabel} N°${pad(i + 1)}`,
-  labelWord: folderLabel,
-  labelField: "options.folderLabel",
   meta: papers[i]?.t("folderMeta"),
   metaField: `documents.items.${i}.folderMeta`,
   title: offer.title,

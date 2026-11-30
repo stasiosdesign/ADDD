@@ -121,6 +121,12 @@ const FACE_GAP = 0.04;
 const FACE_NAME = 0.062;
 const FACE_SMALL = 0.03;
 const FACE_BAND = 0.26;
+// (2026-11-30) the room the stage's number takes at the top right, beside
+// the name (share of the card's width)
+const FACE_NUM = 0.1;
+// the tint behind an open card: its logo, this blurred (share of the
+// card's width) and this faint; a locked card's grey haze this dark
+const FACE_TINT = { blur: 0.09, alpha: 0.2, grey: 0.07 };
 // the bracket beside a stack: how far out from the cards' edge it runs and
 // how long its ends turn in (card widths), its dots' spacing (px)
 const BRACKET_X = 0.1;
@@ -170,6 +176,7 @@ export function initStackSpace(container) {
     const css = getComputedStyle(root);
     const fonts = {
       display: css.getPropertyValue("--font-display").trim() || "sans-serif",
+      body: css.getPropertyValue("--font-body").trim() || "sans-serif",
       mono: css.getPropertyValue("--font-mono").trim() || "monospace",
     };
     // the page's ground, for the veil over the stacks not being read
@@ -280,7 +287,7 @@ export function initStackSpace(container) {
       // each name's size, shrunk where a long one would run off its card
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.font = `400 ${view.cw * FACE_NAME}px ${fonts.display}`;
-      const room = view.cw * (1 - 2 * FACE_M - FACE_LOGO - FACE_GAP);
+      const room = view.cw * (1 - 2 * FACE_M - FACE_LOGO - FACE_GAP - FACE_NUM);
       cards.forEach((c) => (c.nameScale = c.name ? Math.min(1, room / Math.max(1, ctx.measureText(c.name).width)) : 1));
       paintFaces();
       paintLabels();
@@ -439,6 +446,27 @@ export function initStackSpace(container) {
       x.fillStyle = c.tone.ground;
       x.fill();
       x.clip();
+      // (2026-11-30, at the user's word) a faint tint from the tool's own
+      // logo, blown up and blurred to a haze of its colours at the top
+      // left, as the report cards' grounds are their covers, far fainter;
+      // on a locked card a grey haze in its place
+      if (c.kind === "locked") {
+        const glow = x.createRadialGradient(m * 2, m * 2, 0, m * 2, m * 2, cw * 0.62);
+        glow.addColorStop(0, `rgba(10, 10, 10, ${FACE_TINT.grey})`);
+        glow.addColorStop(1, "rgba(10, 10, 10, 0)");
+        x.fillStyle = glow;
+        x.fillRect(0, 0, cw, ch);
+      } else if (c.image && "filter" in x) {
+        const iw = c.image.naturalWidth || 1;
+        const ih = c.image.naturalHeight || 1;
+        const size = cw * 0.62;
+        const f = size / Math.max(iw, ih);
+        x.save();
+        x.filter = `blur(${(cw * FACE_TINT.blur).toFixed(1)}px) saturate(1.35)`;
+        x.globalAlpha = FACE_TINT.alpha;
+        x.drawImage(c.image, -cw * 0.1, -ch * 0.15, iw * f, ih * f);
+        x.restore();
+      }
       // the band at its foot, a step of the colour, and the hairline over it
       const bandY = ch * (1 - FACE_BAND);
       x.fillStyle = look.band;
@@ -455,15 +483,19 @@ export function initStackSpace(container) {
     // in the band, on the right: its number in the stack (2026-11-16: no
     // stack name there any more: the card in front covers its left, and the
     // bracket beside the row names the stack)
+    // (2026-11-30, at the user's word: the stage moved here from under the
+    // name) in the band, on the right: the stage the card fills, in the
+    // page's own face, quiet; its number went to the top right
     function faceFoot(x, c) {
-      if (!c.n) return;
+      const stage = c.kind === "locked" ? c.stage : c.category;
+      if (!stage) return;
       const { cw, ch } = view;
       const bandY = ch * (1 - FACE_BAND);
-      x.fillStyle = inkOf(c)(0.5);
-      x.font = `400 ${cw * FACE_SMALL}px ${fonts.mono}`;
+      x.fillStyle = inkOf(c)(0.52);
+      x.font = `400 ${cw * FACE_SMALL * 1.2}px ${fonts.body}`;
       x.textAlign = "right";
       x.textBaseline = "middle";
-      x.fillText(`${pad2(c.n)}/${pad2(c.group.toolCount)}`, cw - cw * FACE_M, bandY + (ch - bandY) / 2);
+      x.fillText(fit(x, stage, cw * 0.7), cw - cw * FACE_M, bandY + (ch - bandY) / 2);
     }
     function faceTop(x, c) {
       const { cw } = view;
@@ -472,6 +504,14 @@ export function initStackSpace(container) {
       const l = cw * FACE_LOGO;
       const small = cw * FACE_SMALL;
       const nx = m + l + cw * FACE_GAP;
+      // its number in the stack, small at the top right
+      if (c.n) {
+        x.fillStyle = shade(0.4);
+        x.font = `400 ${small}px ${fonts.mono}`;
+        x.textAlign = "right";
+        x.textBaseline = "top";
+        x.fillText(`${pad2(c.n)}/${pad2(c.group.toolCount)}`, cw - m, m);
+      }
       // the mark's square: the product's own mark on white, or its
       // initials (or the lock) in a quiet square of the card's own ink
       x.beginPath();
@@ -494,10 +534,7 @@ export function initStackSpace(container) {
         x.font = `400 ${cw * FACE_NAME}px ${fonts.display}`;
         x.textAlign = "left";
         x.textBaseline = "middle";
-        x.fillText(LOCKED_WORD, nx, m + l * 0.34);
-        x.fillStyle = shade(0.52);
-        x.font = `400 ${small}px ${fonts.mono}`;
-        x.fillText(fit(x, c.stage.toUpperCase(), cw - nx - m), nx, m + l * 0.82);
+        x.fillText(LOCKED_WORD, nx, m + l / 2);
         return;
       }
       if (c.image) {
@@ -523,17 +560,12 @@ export function initStackSpace(container) {
         x.textBaseline = "middle";
         x.fillText(c.initials, m + l / 2, m + l / 2 + l * 0.02);
       }
-      // its name, beside the mark, and its role under the name
+      // its name, beside the mark, level with it (its stage is at the foot)
       x.fillStyle = c.tone.ink;
       x.font = `400 ${cw * FACE_NAME * c.nameScale}px ${fonts.display}`;
       x.textAlign = "left";
       x.textBaseline = "middle";
-      x.fillText(c.name, nx, m + l * 0.34);
-      if (c.category) {
-        x.fillStyle = shade(0.52);
-        x.font = `400 ${small}px ${fonts.mono}`;
-        x.fillText(fit(x, c.category.toUpperCase(), cw - nx - m), nx, m + l * 0.82);
-      }
+      x.fillText(c.name, nx, m + l / 2);
     }
     // Each stack's name, for the near end of its bracket: painted once,
     // upright, at the screen's pixels, quiet and in the ink (the stack under

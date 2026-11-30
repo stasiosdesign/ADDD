@@ -192,24 +192,24 @@
    stays the strongest thing on its
    ground: the primary's label block turns white with ink text (white text
    on its accent sweep), the secondary a quiet lift off the ground with a
-   hairline round it. The closing CTA is always on the off-white, a dark
-   page's included, so its pair never inverts (:where keeps the
-   exception from outweighing the hover below). */
-:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button:where(:not(.cta *)) {
+   hairline round it. (Until 2026-11-30 the closing CTA, always on the
+   off-white then, was kept out of this; it is always on the ink now, so it
+   takes it as every dark ground does.) */
+:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button {
   --action-button-color-focus: var(--c-white);
 }
-:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button:where(:not(.cta *)):not(.is--secondary) {
+:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button:not(.is--secondary) {
   /* black would vanish into a dark ground, so the arrow block keeps the red */
   --action-button-accent: var(--c-red);
   --action-button-color: var(--c-text);
   --action-button-color-background: var(--c-white);
 }
-:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button:where(:not(.cta *)).is--secondary {
+:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button.is--secondary {
   --action-button-color: var(--c-white);
   --action-button-color-background: rgba(255, 255, 255, 0.1);
   --action-button-hover-color-background: rgba(255, 255, 255, 0.18);
 }
-:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button:where(:not(.cta *)).is--secondary .action-button__bg {
+:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button.is--secondary .action-button__bg {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 
@@ -280,6 +280,14 @@
     --action-button-height: 2.5rem;
     --action-button-inset: 1rem;
     font-size: max(11.5px, 0.75rem);
+  }
+}
+/* On a touch screen below 992px (2026-11-30, the mobile pass) a whole
+   fingertip's height, 44px, and its label a step up, read at arm's length */
+@media screen and (max-width: 991px) and (pointer: coarse) {
+  .action-button {
+    --action-button-height: max(2.75rem, 44px);
+    font-size: max(12px, 0.78rem);
   }
 }
 
@@ -449,7 +457,7 @@
 
 /* on a dark ground the secondary's see-through lift would show the neck
    where it overlaps the pill and the circle, so the pill's is solid */
-:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button.is--pill:where(:not(.cta *)).is--secondary {
+:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button.is--pill.is--secondary {
   --action-button-color-background: #303030;
 }
 
@@ -628,12 +636,12 @@
 /* On a dark ground the black would vanish, so the pair inverts, as the
    site's buttons do there: the primary a white block in ink, the
    secondary a solid block a few steps up from the dark, set in white. */
-:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button.is--frame:where(:not(.cta *)):not(.is--secondary) {
+:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button.is--frame:not(.is--secondary) {
   --frame-ground: var(--c-white);
   --frame-ground-hover: #e6e6e3;
   --frame-ink: var(--c-text);
 }
-:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button.is--frame:where(:not(.cta *)).is--secondary {
+:is(.page--dark, .section--dark, .pg-hero--dark, .service-hero, .service-deck, .hero--centred, .price-card--dark, .sticky-title, [data-ground="dark"]) .action-button.is--frame.is--secondary {
   --frame-scramble: var(--frame-ink);
   --frame-ground: #2a2a29;
   --frame-ground-hover: #363635;

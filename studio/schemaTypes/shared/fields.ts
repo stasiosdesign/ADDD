@@ -199,9 +199,10 @@ export const stageItemsField = (description?: string, name = 'stageItems', title
  * A timeline (StageTimeline.astro, 2026-11-17, at the user's word): all of
  * it in one field, so the Visual editor selects it as one block and the
  * panel shows the whole of it. Each stage a row: its title, how long it
- * takes (its box drawn to that length: three weeks three times one), when
- * it starts (after the one before, unless set), the words beside its
- * title, and its points, each marked by who does it.
+ * takes (its segment of the bar drawn to that length where there is room),
+ * when it starts (after the one before, unless set), the small words over
+ * its title, and its points, each marked by who does it. Every field is
+ * still drawn by the segmented bar (2026-11-30).
  */
 export const timelineField = (description?: string) =>
   defineField({
@@ -233,7 +234,7 @@ export const timelineField = (description?: string) =>
                 name: 'length',
                 title: 'Length',
                 type: 'number',
-                description: 'In the unit above. Sets how long the stage is drawn.',
+                description: 'In the unit above. Sets how long the stage’s segment of the bar is drawn.',
                 initialValue: 1,
                 validation: (rule) => rule.required().min(0.5).max(52),
               }),
@@ -248,7 +249,7 @@ export const timelineField = (description?: string) =>
                 name: 'when',
                 title: 'Timing',
                 type: 'string',
-                description: 'Leave empty to show it from the length, e.g. “Weeks 2–4”.',
+                description: 'The small words over the title. Leave empty to show it from the length and unit, e.g. “Weeks 2–4” or “Step 2”.',
               }),
               defineField({
                 name: 'items',

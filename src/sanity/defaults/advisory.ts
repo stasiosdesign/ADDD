@@ -13,7 +13,7 @@ export const advisoryPage = {
   },
   hero: {
     heading: 'Ongoing strategic guidance for architecture practices',
-    lede: 'After or alongside the main strategic work, Ongoing Advisory gives practice leaders a regular place to make sense of AI, BIM, software, workflows and digital priorities—before isolated decisions create more complexity.',
+    lede: 'A regular place for practice leaders to make sense of AI, BIM, software, workflows and digital priorities, after or alongside the main strategic work, before isolated decisions create more complexity.',
     primaryButton: 'Enquire',
     secondaryButton: 'Membership Pricing',
     // the drawing's words: the session on the frame going round the loop,

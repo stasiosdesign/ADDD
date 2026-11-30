@@ -46,6 +46,9 @@ export const SLOTS = {
   reportCover: { kind: "card", width: 596, phone: 455, sizes: "(min-width: 1920px) 25vw, (min-width: 992px) 32vw, (min-width: 768px) 53vw, (min-width: 480px) 87vw, 90vw", fields: ["report.cover"] },
   // Every report and newsletter card: the cover whole in its 4:3 frame (and its blurred ground)
   cardCover: { kind: "card", width: 368, phone: 459, sizes: "(min-width: 1920px) 21vw, (min-width: 992px) 20vw, (min-width: 768px) 28vw, (min-width: 480px) 60vw, 55vw", fields: ["report.cover"] },
+  // A report as a publication (PublicationCard.astro: the homepage's Reports & Guides, the Reports & Guides page): the cover whole and upright in its panel (and its blurred ground)
+  // (measured 2026-11-30 at 320–1920: the widest cover shown, contained in its panel)
+  publicationCover: { kind: "card", width: 304, phone: 277, sizes: "(min-width: 992px) 16vw, (min-width: 768px) 30vw, 50vw", fields: ["report.cover"] },
   // A report's page: the row of inside pages
   reportGallery: { kind: "card", width: 427, phone: 350, sizes: "(min-width: 1920px) 427px, (min-width: 992px) 27vw, (min-width: 768px) 41vw, 65vw", fields: ["report.gallery[]"] },
   // AEC Tech Partners: the problem cards' photographs
@@ -55,7 +58,10 @@ export const SLOTS = {
   // Early Stage Design: the photograph beside "why"
   whyPhoto: { kind: "photo", width: 921, phone: 715, sizes: "(min-width: 992px) 48vw, (min-width: 768px) 93vw, (min-width: 480px) 94vw, 90vw", fields: ["beforeRevitPage.why.image"] },
   // Home: the credentials' photograph (4:5)
-  credentialsPhoto: { kind: "photo", width: 921, phone: 715, aspect: 4 / 5, sizes: "(min-width: 1920px) 444px, (min-width: 992px) 28vw, (min-width: 768px) 93vw, 94vw", fields: ["homePage.credentials.image"] },
+  // (2026-11-30, second pass) the tall photograph on Grid Columns 1–5, the
+  // screen's width below 992px; and the far one, smaller, under the words
+  credentialsPhoto: { kind: "photo", width: 560, phone: 350, aspect: 4 / 5, sizes: "(min-width: 1920px) 750px, (min-width: 992px) 39vw, 94vw", fields: ["homePage.credentials.image"] },
+  credentialsFar: { kind: "photo", width: 450, phone: 260, aspect: 3 / 2, sizes: "(min-width: 1920px) 600px, (min-width: 992px) 31vw, (min-width: 768px) 46vw, 68vw", fields: ["homePage.credentials.imageSecond"] },
   // Ongoing Advisory: the themes' photographs
   advisoryTopic: { kind: "photo", width: 577, phone: 393, sizes: "(min-width: 992px) 31vw, (min-width: 768px) 49vw, 52vw", fields: ["advisoryPage.themes.photos[].image"] },
   // The practices' logos: the logo wall (Home, Technology Blueprint)

@@ -8,7 +8,7 @@ import {beforeRevitPage} from './pages/before-revit'
 import {blueprintPage} from './pages/blueprint'
 import {contactPage} from './pages/contact'
 import {homePage} from './pages/home'
-import {legalSection, privacyPage, termsPage} from './pages/legal'
+import {independencePage, legalSection, privacyPage, termsPage} from './pages/legal'
 import {licensingAuditPage} from './pages/licensing-audit'
 import {newsletterPage} from './pages/newsletter'
 import {reportsPage} from './pages/reports'
@@ -34,6 +34,7 @@ export const PAGES: PageEntry[] = [
   {type: 'contactPage', title: 'Contact', route: '/contact'},
   {type: 'privacyPage', title: 'Privacy Policy', route: '/privacy-policy'},
   {type: 'termsPage', title: 'Terms & Conditions', route: '/terms'},
+  {type: 'independencePage', title: 'Independence Statement', route: '/independence-statement'},
 ]
 
 export const schemaTypes = [
@@ -51,6 +52,7 @@ export const schemaTypes = [
   contactPage,
   privacyPage,
   termsPage,
+  independencePage,
   legalSection,
   report,
   techStackItem,

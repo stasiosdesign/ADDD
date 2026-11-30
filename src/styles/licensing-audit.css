@@ -1,52 +1,462 @@
 /* ============================================================
    The Software & Licensing Audit page
-   (src/pages/software-licensing-audit.astro), 2026-11-30
+   (src/pages/software-licensing-audit.astro): the second design,
+   2026-11-30 (at the user's word: spacious, editorial, the same words)
    ------------------------------------------------------------
-   Its own parts only: who it is for, and the panels under "Where it
-   can lead" without a price card over them. Every other section is the
-   other service pages' (pages.css, advisory.css, plan.css, styles.css).
+   Every section between the opening and the questions is this page's
+   own, each composed for what it holds, light and ink taking turns:
+     - the problem: the heading held on the left, the four ways spend
+       drifts passing on the right, one to a row beside its drawing;
+     - what we look at (ink): the six areas all in view, three to a row;
+     - what it gives you: four columns under large numerals;
+     - who it is for (white): the leading roles large, the helping ones
+       a step quieter;
+     - the comparison (ink): a table of the page's own, its column lit,
+       on a phone a pair per row;
+     - why ADDD: the independence large, then the photograph beside the
+       background and two points.
+   One type scale for the page: the section headings (.h2) at the site's
+   size held to a measure, a lede a step over body size in the ink held
+   back (.la-lede), body at the reading size, the mono labels kept to the
+   one over each heading. On the 12-Column Grid from 992px, on the site's
+   outer margins (Grid Columns 1–12, the nav's edges); one column inside
+   the margins below. Scoped to the page (.page--audit), so no other
+   page changes.
    ============================================================ */
 
-/* --- Who it's for ---------------------------------------------
-   The head in Grid Columns 2–6; the two lists of roles in 8–11, each
-   role on the site's dotted rule, the second list a shade quieter (the
-   ones who help rather than lead) */
-.la-audience__head > .tagline { margin: 0 0 1rem; }
-.la-audience__head .h2 { margin: 0; max-width: 13em; text-wrap: balance; }
-.la-audience__lede {
-  margin: 1.5rem 0 0;
-  max-width: 30em;
-  color: color-mix(in srgb, var(--c-text) 78%, transparent);
+.page--audit {
+  /* the room between sections, and under a section's heading */
+  --la-sec: 9rem;
+  --la-head-gap: 4.5rem;
+  --la-ink-soft: color-mix(in srgb, currentColor 66%, transparent);
+  --la-ink-quiet: color-mix(in srgb, currentColor 52%, transparent);
+  --la-rule: var(--c-border);
+}
+.page--audit .section--dark { --la-rule: rgba(255, 255, 255, 0.14); }
+.page--audit :is(.la-problem, .la-scope, .la-outcomes, .la-audience, .la-compare, .la-why) {
+  padding-top: var(--la-sec);
+  padding-bottom: var(--la-sec);
+}
+
+/* --- 01 The opening's words, clear of the drawing -------------
+   From 992px the hero (BeforeRevitHero.astro) sets its words over the
+   left of the window and its drawing on the right; this page's heading,
+   longer than the others', ran across the drawing's floating frame at
+   every width (2026-11-30: its first line to 921px at 1440, the drawing
+   from 645px). The drawing's left edge stands at 44.8% of the window at
+   every width (measured at 1100, 1440, 1750 and 1920); the words start a
+   grid margin and 3rem in. So the heading, the standfirst and the buttons
+   are held to the room between, less a gap, and each of the heading's two
+   lines balances over two where it must: the size stays the hero's, and
+   nothing stands over the drawing. */
+@media screen and (min-width: 992px) {
+  .page--audit .br-hero { --la-hero-measure: calc(44.8vw - var(--grid-margin) - 3rem - 2.5rem); }
+  .page--audit .br-hero__heading { max-width: var(--la-hero-measure); }
+  /* and never larger than lets about 6.9em ("Know what your") stand on a
+     line in that room, so a line breaks in two, not three, on a narrow
+     laptop; from about 1100px the hero's own size is the smaller */
+  .page--audit .br-hero__heading:not(.is--long) { font-size: min(5.25rem, 12svh, calc(var(--la-hero-measure) / 6.9)); }
+  .page--audit .br-hero__heading.is--long { font-size: min(4.25rem, 10svh, calc(var(--la-hero-measure) / 6.9)); }
+  .page--audit .br-hero__heading .br-hero__first { text-wrap: balance; }
+  .page--audit .br-hero__lede { max-width: min(29rem, var(--la-hero-measure)); }
+  .page--audit .br-hero__actions { max-width: var(--la-hero-measure); }
+  /* the statement in the hold after it, the same room: each of its lines
+     (one mask each, set on one line as written) may break in two, evenly,
+     inside its own mask, at the statement's own size, so the rise still
+     lifts each line whole and none crosses the drawing (2026-11-30: its
+     first line ran to about 1000px at 1440, over the INVENTORY tag) */
+  .page--audit .br-hero__statement { max-width: var(--la-hero-measure); }
+  .page--audit .br-hero__line { white-space: normal; }
+  .page--audit .br-hero__ink { text-wrap: balance; }
+}
+
+/* --- The page's type ------------------------------------------ */
+.page--audit :is(.la-problem, .la-scope, .la-outcomes, .la-audience, .la-compare, .la-why) .tagline { margin: 0 0 1.25rem; }
+.page--audit :is(.la-problem, .la-scope, .la-outcomes, .la-audience, .la-compare, .la-why) .h2 {
+  margin: 0;
+  max-width: 13em;
+  text-wrap: balance;
+}
+.la-lede {
+  margin: 0;
+  max-width: 34rem;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--la-ink-soft);
   text-wrap: pretty;
 }
-.la-audience__lists { display: grid; gap: 2.5rem; margin-top: 3rem; }
-.la-roles__label { margin: 0 0 0.75rem; color: #6b6b6b; }
+
+/* --- 02 The problem --------------------------------------------
+   The head held on the left while the four rows pass on the right; each
+   row its drawing on a white field (the Hairline figure's plates the
+   field: --pc-frame) beside its title and line */
+.la-problem__head > .la-lede { margin-top: 1.75rem; }
+.la-issues { margin: 0; padding: 0; list-style: none; }
+.la-issue {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  column-gap: 2.5rem;
+  padding: 2.25rem 0;
+  border-top: 1px solid var(--la-rule);
+}
+.la-issue:last-child { border-bottom: 1px solid var(--la-rule); }
+.page--audit .la-issue__figure {
+  --pc-frame: var(--c-paper);
+  --pc-fig-hi: #0a0a0a;
+  --pc-fig-edge: #767676;
+  --pc-fig-mid: #ababab;
+  --pc-fig-lo: #dedede;
+  position: relative;
+  inset: auto;
+  aspect-ratio: 5 / 4;
+  border-radius: var(--radius);
+}
+/* the drawing's own 400 × 320 frame fitted to the field (the field is its
+   shape, 5 : 4), a touch over so its empty margin is trimmed, the drawing
+   whole: the cards' sizing (styles.css) fills a wider frame by its height
+   and cropped these */
+.page--audit .la-issue__figure .problem-card__figure { --fig-k: 0.33cqh; --fig-cx: 200; --fig-cy: 160; }
+.la-issue__words { display: flex; flex-direction: column; gap: 0.75rem; }
+.la-issue__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-h4);
+  font-weight: var(--fw-body);
+  line-height: 1.1;
+  letter-spacing: calc(var(--primary-tracking) - 0.02em);
+  text-wrap: balance;
+}
+.la-issue__text { margin: 0; max-width: 26rem; font-size: var(--t-md); line-height: 1.55; color: var(--la-ink-soft); text-wrap: pretty; }
+
+/* --- 03 What we look at (ink) ----------------------------------
+   The head and its line, then the six areas, three to a row, each on a
+   hairline: its mark in a ring, its name, its line */
+.la-scope__lede { margin-top: 1.75rem; }
+.la-areas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  row-gap: 4rem;
+  margin: var(--la-head-gap) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.la-area { display: flex; flex-direction: column; gap: 1rem; padding-top: 1.75rem; border-top: 1px solid var(--la-rule); }
+.la-area__mark {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--la-rule);
+  border-radius: 50%;
+  color: var(--c-white);
+}
+.la-area__mark svg { width: 1.25rem; height: 1.25rem; }
+.la-area__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: var(--fw-body);
+  line-height: 1.1;
+  letter-spacing: calc(var(--primary-tracking) - 0.02em);
+}
+.la-area__text { margin: 0; max-width: 22rem; font-size: var(--t-md); line-height: 1.55; color: var(--la-ink-soft); text-wrap: pretty; }
+
+/* --- 04 What it is designed to give you ------------------------
+   The head with its line beside it, the four outcomes in columns under
+   large numerals in the display face, and the honest line set apart */
+.la-outcomes__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+  row-gap: 3.5rem;
+  margin: var(--la-head-gap) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.la-outcome { display: flex; flex-direction: column; gap: 0.875rem; padding-top: 1.5rem; border-top: 1px solid var(--la-rule); }
+.la-outcome__n {
+  margin-bottom: 1.25rem;
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: var(--fw-body);
+  line-height: 1;
+  letter-spacing: calc(var(--primary-tracking) - 0.04em);
+  color: color-mix(in srgb, var(--c-text) 22%, transparent);
+}
+.la-outcome__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: var(--fw-body);
+  line-height: 1.15;
+  letter-spacing: calc(var(--primary-tracking) - 0.02em);
+  text-wrap: balance;
+}
+.la-outcome__text { margin: 0; max-width: 20rem; font-size: var(--t-rg); line-height: 1.55; color: var(--la-ink-soft); text-wrap: pretty; }
+.la-outcomes__aim {
+  display: flex;
+  align-items: baseline;
+  gap: 0.875rem;
+  margin: 4.5rem 0 0;
+  max-width: 34rem;
+  font-size: var(--t-rg);
+  line-height: 1.5;
+  color: var(--la-ink-soft);
+}
+
+/* --- 05 Who it is for (white) ----------------------------------
+   The head and its line on the left; the roles that lead it large on the
+   right, the ones who help under them, quieter, each on a dotted rule */
+.page--audit .la-audience { background: var(--c-paper); }
+.la-audience__lede { margin-top: 1.75rem; }
+.la-roles__label {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-meta);
+  font-size: var(--t-meta);
+  letter-spacing: var(--meta-tracking);
+  text-transform: var(--meta-case);
+  color: var(--la-ink-quiet);
+}
 .la-roles__list { margin: 0; padding: 0; list-style: none; }
 .la-roles__list li {
-  padding: 1rem 0;
-  font-size: var(--t-md);
-  line-height: 1.35;
+  padding: 1.125rem 0;
   background: var(--dotted-rule);
-  background-position: top;
+  background-position: bottom;
   background-repeat: round no-repeat;
+  font-family: var(--font-display);
+  line-height: 1.2;
+  letter-spacing: calc(var(--primary-tracking) - 0.02em);
 }
-.la-roles.is--support .la-roles__list li { color: color-mix(in srgb, var(--c-text) 64%, transparent); }
+.la-roles.is--lead .la-roles__list li { font-size: 1.75rem; }
+.la-roles.is--support { margin-top: 3.5rem; }
+.la-roles.is--support .la-roles__list li { font-size: 1.25rem; color: var(--la-ink-soft); }
 
-@media screen and (min-width: 992px) {
-  .la-audience__head { grid-column: 2 / 7; }
-  .la-audience__lists { grid-column: 8 / 12; margin-top: 0.5rem; align-self: start; }
+/* --- 06 The audit beside the Technology Blueprint (ink) ---------
+   A table of the page's own: the services as its two columns, the
+   audit's lit (a ground a step up and a red rule over it), the four
+   questions as its rows on hairlines */
+.la-compare__lede { margin-top: 1.75rem; }
+.la-table {
+  width: 100%;
+  margin-top: var(--la-head-gap);
+  border-collapse: collapse;
+  table-layout: fixed;
 }
-/* a tablet: the two lists side by side under the head */
-@media screen and (min-width: 768px) and (max-width: 991px) {
-  .la-audience__lists { grid-template-columns: 1fr 1fr; gap: 2rem; }
+.la-table th,
+.la-table td { padding: 1.75rem 1.75rem 1.75rem 0; text-align: left; vertical-align: top; }
+.la-table thead th {
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+  font-family: var(--font-meta);
+  font-size: var(--t-meta);
+  font-weight: 400;
+  letter-spacing: var(--meta-tracking);
+  text-transform: var(--meta-case);
+  color: var(--la-ink-quiet);
 }
+.la-table thead th.is--ours { color: var(--c-white); box-shadow: inset 0 2px 0 var(--c-red); }
+.la-table tbody tr { border-top: 1px solid var(--la-rule); }
+.la-table tbody tr:last-child { border-bottom: 1px solid var(--la-rule); }
+.la-table tbody th {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: var(--fw-body);
+  line-height: 1.2;
+  letter-spacing: calc(var(--primary-tracking) - 0.02em);
+}
+.la-table td { font-size: var(--t-md); line-height: 1.5; color: var(--la-ink-quiet); }
+.la-table .is--ours { padding-left: 1.75rem; background: rgba(255, 255, 255, 0.045); }
+.la-table :is(th, td):last-child { padding-left: 1.75rem; }
+.la-table td.is--ours { color: var(--c-white); }
+.la-table__corner { width: 25%; }
 
-/* --- The audit beside the Blueprint -------------------------
-   Ongoing Advisory's table (pages.css, .adv-compare.is--long), its line
-   under the heading rather than beside it */
-.la-compare__lede { margin: 1.5rem 0 0; max-width: 30em; color: rgba(255, 255, 255, 0.72); text-wrap: pretty; }
+/* --- 07 Why ADDD ------------------------------------------------
+   The head on the left and the independence large beside it; under them
+   Allister's photograph, and beside it the background and two points */
+.la-why__lede {
+  margin: 0;
+  max-width: 30rem;
+  font-family: var(--font-display);
+  font-size: 1.625rem;
+  font-weight: var(--fw-body);
+  line-height: 1.3;
+  letter-spacing: calc(var(--primary-tracking) - 0.015em);
+  text-wrap: pretty;
+}
+.la-why__media { margin: 0; }
+.la-why__photo { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--radius); }
+.la-why__words { display: flex; flex-direction: column; gap: 2.5rem; }
+.la-why__text { margin: 0; max-width: 28rem; font-size: var(--t-md); line-height: 1.6; color: var(--la-ink-soft); text-wrap: pretty; }
+.la-points { margin: 0; padding: 0; list-style: none; }
+.la-point {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--la-rule);
+}
+.la-point:last-child { border-bottom: 1px solid var(--la-rule); }
+.la-point__words { display: flex; flex-direction: column; gap: 0.5rem; }
+.la-point__title { font-family: var(--font-display); font-size: 1.375rem; line-height: 1.2; letter-spacing: calc(var(--primary-tracking) - 0.02em); }
+.la-point__text { max-width: 26rem; font-size: var(--t-rg); line-height: 1.55; color: var(--la-ink-soft); }
 
-/* --- Where it can lead ----------------------------------------
+/* --- 08 Where it can lead ---------------------------------------
    PlanNext's panels (plan.css) on their own: the heading starts the
-   section rather than following a price card */
-.la-onward .plan-next__heading { margin-top: 0; }
+   section, at a section heading's size, with room under it */
+.page--audit .la-onward { padding-top: calc(var(--la-sec) * 0.75); }
+.page--audit .la-onward .container > .plan-next__heading {
+  grid-column: 1 / -1;
+  margin: 0 0 2.5rem;
+  font-family: var(--font-display);
+  font-size: var(--t-h3);
+  font-weight: var(--fw-body);
+  line-height: 1.15;
+  letter-spacing: calc(var(--primary-tracking) - 0.02em);
+}
+
+/* ============================================================
+   The grid, from 992px: everything on the outer margins
+   ============================================================ */
+@media screen and (min-width: 992px) {
+  :where(.page--audit .section > .container) > * { grid-column: 1 / -1; }
+
+  /* the problem: the head on 1–5, held; the rows on 7–12 */
+  .page--audit .la-problem__head {
+    grid-column: 1 / 6;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--nav-h) + 3.5rem);
+  }
+  .page--audit .la-issues { grid-column: 7 / 13; }
+
+  /* what we look at: the head on 1–6, its line beside it on 8–12 at its
+     foot; the areas across */
+  .page--audit .la-scope > .container { align-items: end; }
+  .page--audit .la-scope__head { grid-column: 1 / 7; grid-row: 1; }
+  .page--audit .la-scope__lede { grid-column: 8 / 13; grid-row: 1; margin-top: 0; }
+  .page--audit .la-areas { grid-column: 1 / -1; grid-row: 2; }
+
+  /* what it gives you: as the areas, the outcomes four across, the
+     honest line on 1–6 */
+  .page--audit .la-outcomes > .container { align-items: end; }
+  .page--audit .la-outcomes__head { grid-column: 1 / 7; grid-row: 1; }
+  .page--audit .la-outcomes__lede { grid-column: 8 / 13; grid-row: 1; }
+  .page--audit .la-outcomes__list { grid-column: 1 / -1; grid-row: 2; }
+  .page--audit .la-outcomes__aim { grid-column: 1 / 7; grid-row: 3; }
+
+  /* who it is for: the head on 1–5, the roles on 7–12 */
+  .page--audit .la-audience > .container { align-items: start; }
+  .page--audit .la-audience__head { grid-column: 1 / 6; grid-row: 1 / span 2; }
+  .page--audit .la-roles.is--lead { grid-column: 7 / 13; grid-row: 1; }
+  .page--audit .la-roles.is--support { grid-column: 7 / 13; grid-row: 2; }
+
+  /* the comparison: the head on 1–7, the table across */
+  .page--audit .la-compare__head { grid-column: 1 / 8; }
+
+  /* why ADDD: the head on 1–7 and the independence on 9–12, level with
+     the heading's foot; the photograph on 1–7, the words on 9–12 under
+     the independence, on its edge */
+  .page--audit .la-why > .container { row-gap: var(--la-head-gap); }
+  .page--audit .la-why__head { grid-column: 1 / 8; grid-row: 1; align-self: end; }
+  .page--audit .la-why__lede { grid-column: 9 / 13; grid-row: 1; align-self: end; }
+  .page--audit .la-why__media { grid-column: 1 / 8; grid-row: 2; align-self: start; }
+  .page--audit .la-why__words { grid-column: 9 / 13; grid-row: 2; }
+}
+
+/* A laptop's narrower width (992–1199px): the areas two to a row, the
+   outcomes two to a row, the problem rows' drawing a little smaller */
+@media screen and (min-width: 992px) and (max-width: 1199px) {
+  .la-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .la-outcomes__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .la-issue { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: 1.75rem; }
+  .page--audit .la-problem__head { grid-column: 1 / 6; }
+  .page--audit .la-issues { grid-column: 6 / 13; }
+}
+
+/* ============================================================
+   Below 992px: one column inside the margins, each section recomposed
+   ============================================================ */
+@media screen and (max-width: 991px) {
+  .page--audit { --la-sec: 6.5rem; --la-head-gap: 3.5rem; }
+  .la-problem__head { margin-bottom: 3rem; }
+  .la-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 3rem; }
+  .la-outcomes__list { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 3rem; }
+  .la-outcomes__lede { margin-top: 1.75rem; }
+  .la-roles.is--lead { margin-top: 3.5rem; }
+  .la-roles.is--support { margin-top: 3rem; }
+  .la-why__lede { margin-top: 2rem; }
+  .la-why__media { margin-top: 3.5rem; }
+  .la-why__words { margin-top: 3rem; }
+}
+
+/* A phone: the type a step down, one to a row, the drawing over its
+   words, the comparison a pair per row */
+@media screen and (max-width: 767px) {
+  .page--audit { --la-sec: 5rem; --la-head-gap: 2.75rem; }
+  .la-lede { font-size: var(--t-md); }
+  .la-problem__head { margin-bottom: 2rem; }
+  .la-issue { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; padding: 2rem 0 2.25rem; }
+  .page--audit .la-issue__figure { aspect-ratio: 16 / 10; }
+  .la-issue__title { font-size: 1.625rem; }
+
+  .la-areas { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .la-area {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 1.125rem;
+    row-gap: 0.5rem;
+    padding: 1.75rem 0;
+  }
+  .la-area:last-child { border-bottom: 1px solid var(--la-rule); }
+  .la-area__mark { grid-row: 1 / span 2; width: 2.5rem; height: 2.5rem; margin: 0; }
+  .la-area__title { font-size: 1.5rem; align-self: center; }
+
+  .la-outcomes__list { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .la-outcome {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    column-gap: 1rem;
+    row-gap: 0.5rem;
+    padding: 1.75rem 0;
+  }
+  .la-outcome:last-child { border-bottom: 1px solid var(--la-rule); }
+  .la-outcome__n { grid-row: 1 / span 2; margin: 0; font-size: 2.25rem; }
+  .la-outcome__title { font-size: 1.375rem; }
+  .la-outcomes__aim { margin-top: 2.5rem; }
+
+  .la-roles.is--lead .la-roles__list li { font-size: 1.375rem; }
+  .la-roles.is--support .la-roles__list li { font-size: 1.125rem; }
+
+  /* the comparison a pair per row: its question, then each service's
+     answer under the service's name (data-col) */
+  .la-table,
+  .la-table tbody,
+  .la-table tr,
+  .la-table th,
+  .la-table td { display: block; }
+  .la-table { table-layout: auto; }
+  .la-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .la-table tbody tr { padding: 1.75rem 0; }
+  .la-table tbody th { padding: 0 0 1.25rem; font-size: 1.375rem; }
+  .la-table td,
+  .la-table td:last-child { padding: 1rem 0 1rem 1rem; border-left: 1px solid var(--la-rule); }
+  .la-table td + td { margin-top: 0.75rem; }
+  .la-table .is--ours { padding-left: 1rem; background: none; border-left-color: var(--c-red); }
+  .la-table td::before {
+    content: attr(data-col);
+    display: block;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-meta);
+    font-size: var(--t-meta);
+    letter-spacing: var(--meta-tracking);
+    text-transform: var(--meta-case);
+    color: var(--la-ink-quiet);
+  }
+
+  .la-why__lede { font-size: 1.375rem; }
+  .la-why__media { margin-top: 2.5rem; }
+  .la-why__words { margin-top: 2.5rem; gap: 2rem; }
+}

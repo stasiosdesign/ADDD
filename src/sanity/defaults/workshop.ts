@@ -11,7 +11,7 @@ export const workshopPage = {
   hero: {
     tagline: 'Workflow Workshop',
     heading: 'Find out where your practice is losing time',
-    lede: 'A half-day session with your team, starting from a real project. You’ll map how work moves around the practice, identify where workflows and tools create friction, and receive a written report with findings and priorities.',
+    lede: 'A half-day session with your team, starting from a real project: map how work moves around the practice, find where workflows and tools create friction, and receive a written report of findings and priorities.',
     primaryButton: 'Start Workshop',
     secondaryButton: 'View Pricing',
     // the statement that comes up as the opening's words scroll away

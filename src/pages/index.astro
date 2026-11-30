@@ -170,15 +170,14 @@ const steps = list<{ _key: string; title?: string; text?: string }>("approach.st
 }));
 const costCards = list<{ _key: string; title?: string; text?: string; image?: unknown }>("cost.cards");
 const routeCards = items("routes.cards").map((card) => ({
-  tagline: card.t("tagline"),
   title: card.t("title"),
   text: card.t("text"),
   format: card.t("format"),
-  kind: card.t("kind"),
   covers: card.lines("covers"),
   href: card.t("href"),
 }));
 const credentialsImage = img("credentials.image", needOf(SLOTS.credentialsPhoto));
+const credentialsSecond = img("credentials.imageSecond", needOf(SLOTS.credentialsFar));
 // The route cards' destinations stay here, by position (their diagrams
 // are the services' own: ServiceDiagram.astro)
 // a free report's word on its card: the Reports page's (reportPage.freeLabel)
@@ -239,7 +238,7 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
   <!-- The statement stands on the band's dots drawn as a grid of cells,
        from under the wall to over the approach's heading (cells;
        cell-grid.js) -->
-  <StickyTitle id="approach" class="logos" navHold navHoldUntil=".approach-stack__slot:nth-child(2)" headings={[t("approach.statement")]} field="approach.statement" hold={STATEMENT_HOLD} still={STATEMENT_HOLD} dots wide cells=".approach-stack__head" breaks={["decisions", "software. They", "practice works,"]}>
+  <StickyTitle id="approach" class="logos" navHold navHoldUntil=".approach-stack__slot:nth-child(2)" headings={[t("approach.statement")]} field="approach.statement" hold={STATEMENT_HOLD} still={STATEMENT_HOLD} flowNarrow dots wide cells=".approach-stack__head" breaks={["decisions", "software. They", "practice works,"]}>
     <!-- The software marks where the screen is empty round the statement
          (PHOTOS, above), each in a cell of the grid behind it, lit in its
          turn while the statement is held: a red outline drawn round the
@@ -304,19 +303,23 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
       <div data-problem-parallax class="problem-grid">
         {costCards.map((card, i) => (
         <ProblemCard title={card.title} text={card.text} titleField={`cost.cards.${i}.title`} textField={`cost.cards.${i}.text`}>
-          {(() => { const picture = blockReader(card, D.cost.cards.find((c) => c._key === card._key)).img("image", needOf(SLOTS.costCard)); return (
-          <div class="problem-card__frame">
-            <Img image={sized(picture.src, "costCard")} class="problem-card__image" width="450" height="268" alt="" loading="lazy" decoding="async" draggable="false" data-page-field={`cost.cards.${i}.image`} data-page-width={needOf(SLOTS.costCard)} />
+          {(() => { const figure = [
+            { name: "overlap", label: "Tool plates laid three deep over a floor of seats, most of the seats empty" },
+            { name: "datum", label: "Three stairs climbing to the same level, each built its own way" },
+            { name: "islands", label: "One record copied onto four separate platforms, a fifth copy lost between them" },
+          ][i % 3]; return (
+          <div class="problem-card__frame is--figure">
+            <div class="problem-card__figure" data-problem-figure={figure.name} data-label={figure.label}></div>
           </div>
           ); })()}
-          <!-- the picture in the card's field of dots (ProblemCard.astro):
-               one photograph, the same in all three cards, from the site's
-               own files, cut to the frame (object-fit: cover). Not bound to
-               the Studio for now (2026-11-03: the Studio still holds each
-               card's earlier picture, and the defaults theirs). To bind it,
-               take the src from img("cost.cards.N.image", 1200, the
-               default), with data-page-field="cost.cards.N.image" and
-               data-page-width="1200", once the photo is in the Studio -->
+          <!-- the card's drawing in its field of dots (ProblemCard.astro):
+               a Hairline figure of its own in the frame, in the cards' order
+               (problem-figures.js; cost-figures.js, generated from
+               source-assets/hairline/cost/): the tools laid over the seats,
+               the teams' stairs to one level, the record copied onto
+               systems that never meet. Since 2026-11-30 in place of the
+               photograph; the cards' pictures stay in the Studio, hidden
+               (OMITS in studio/schemaTypes/objects/blocks.ts) -->
         </ProblemCard>
         ))}
       </div>
@@ -328,7 +331,7 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
        section's title held on the left (ServiceDeck.astro). The panel that takes the routes in turn
        (ServiceTabs.astro) now lives on the AEC Tech Partners page. -->
   <ServiceDeck heading={t("routes.heading")} cards={routeCards} hrefs={routeHrefs} dots
-    label={t("routes.label")} labelField="routes.label" go={t("routes.go")} goField="routes.go"
+    go={t("routes.go")} goField="routes.go"
     button={{ href: t("routes.buttonHref"), label: t("routes.button"), field: "routes.button", icon: "stack" }} />
 
   <!-- ========== 6. TESTIMONIALS ========== -->
@@ -340,31 +343,37 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
   <Testimonials />
 
   <!-- ========== 7. CREDENTIALS ========== -->
-  <!-- creds--on-rule: the photograph on the left, the words on the right
-       (styles.css, "the credentials' two columns"); until 2026-11-16 the
-       testimonials' rule ran on down through it -->
-  <section class="section creds--on-rule">
+  <!-- Allister (2026-11-30, second pass, at the user's word: the three
+       panels read rigid, the middle one crowded): an editorial pair on the
+       band's ink and the folders' field of dots. On the left one tall
+       photograph, the anchor; on the right the heading, the words a size up
+       with the button straight under them, and the wide stage photograph
+       smaller, set to the right edge at the column's foot, so the two
+       pictures are a near and a far view. Below 992px the heading, the
+       photograph, the words and the button, the stage photograph inset
+       under them. Styles: styles.css, "Allister". -->
+  <section class="section allister" data-ground="dark" aria-labelledby="allister-heading">
+    <span class="allister__dots dot-grid band-field" aria-hidden="true"></span>
     <div class="container">
-      <div class="creds__title">
-        <p class="tagline tagline--plain" data-page-field="credentials.tagline">{t("credentials.tagline")}</p>
-        <h2 class="h2" data-split="heading" data-page-field="credentials.heading">{t("credentials.heading")}</h2>
-      </div>
-
-      <div class="creds__grid">
-        <!-- one photograph, whole, at its own proportion -->
-        <div class="creds__media">
-          {credentialsImage.src ? (
-            <Img image={sized(credentialsImage.src, "credentialsPhoto")} class="creds__photo" width={credentialsImage.width} height={credentialsImage.height} alt={credentialsImage.alt} loading="lazy" decoding="async" data-page-field="credentials.image" data-page-width={needOf(SLOTS.credentialsPhoto)} />
-          ) : (
-            <div class="ph" data-page-field="credentials.image"></div>
-          )}
+      <figure class="allister__lead">
+        {credentialsImage.src ? (
+          <Img image={sized(credentialsImage.src, "credentialsPhoto")} width={credentialsImage.width} height={credentialsImage.height} alt={credentialsImage.alt} loading="lazy" decoding="async" data-page-field="credentials.image" data-page-width={needOf(SLOTS.credentialsPhoto)} />
+        ) : <div class="ph" data-page-field="credentials.image"></div>}
+      </figure>
+      <div class="allister__side">
+        <div class="allister__title">
+          <p class="tagline" data-page-field="credentials.tagline">{t("credentials.tagline")}</p>
+          <h2 class="h2" id="allister-heading" data-split="heading" data-page-field="credentials.heading">{t("credentials.heading")}</h2>
         </div>
-        <div class="creds__text">
-          <p data-page-field="credentials.text">{t("credentials.text")}</p>
-          <div class="actions">
-            <ActionButton href={t("credentials.buttonHref")} variant="secondary" shape={CTA}><span data-page-field="credentials.button">{t("credentials.button")}</span></ActionButton>
-          </div>
+        <div class="allister__body">
+          <p class="allister__intro" data-page-field="credentials.text">{t("credentials.text")}</p>
+          <ActionButton href={t("credentials.buttonHref")} variant="secondary" shape={CTA}><span data-page-field="credentials.button">{t("credentials.button")}</span></ActionButton>
         </div>
+        <figure class="allister__far">
+          {credentialsSecond.src ? (
+            <Img image={sized(credentialsSecond.src, "credentialsFar")} width={credentialsSecond.width} height={credentialsSecond.height} alt={credentialsSecond.alt} loading="lazy" decoding="async" data-page-field="credentials.imageSecond" data-page-width={needOf(SLOTS.credentialsFar)} />
+          ) : <div class="ph" data-page-field="credentials.imageSecond"></div>}
+        </figure>
       </div>
     </div>
   </section>
@@ -380,21 +389,25 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
         items={faqItems} />
   </FaqSection>
 
-  <!-- ========== 9. RESEARCH & INSIGHT ==========
+  <!-- ========== 9. REPORTS & GUIDES (was Research & Insights) ==========
        The newsletter signup that closed it is in the footer
        (Footer.astro), so the closing call to action that follows
        stands on its own. -->
   <section class="section research">
     <div class="container">
-      <!-- the heading alone, on its two lines (2026-11-05: the standfirst is
-           no longer shown), and the cards in their editorial form -->
+      <!-- the heading on its two lines (2026-11-05: the standfirst is no
+           longer shown) with the way to every report at the row's end
+           (2026-11-30), then the reports as publications (PublicationCard) -->
       <div class="research__head section-title is--alone">
         <div class="section-title__body">
           <h2 class="h2" data-split="heading" data-page-field="research.heading">{t("research.heading").split("\n").map((line) => <span>{line}</span>)}</h2>
         </div>
+        <div class="research__all">
+          <ActionButton href="/reports" variant="secondary" shape={CTA}><span data-page-field="research.allButton">{t("research.allButton")}</span></ActionButton>
+        </div>
       </div>
 
-      <InsightSlider items={related} editorial />
+      <InsightSlider items={related} publication />
     </div>
   </section>
 

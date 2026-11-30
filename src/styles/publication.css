@@ -1,0 +1,311 @@
+/* ============================================================
+   Reports & Guides as publications (2026-11-30)
+   ------------------------------------------------------------
+   PublicationCard.astro, on the homepage's Reports & Guides (a flat row
+   in the insight slider, InsightSlider.astro "publication") and the
+   Reports & Guides page (reports.astro, a grid). After the user's
+   reference, a printed card: a picture on a flat coloured block to the
+   left, the words on white to the right, and no borders anywhere (the
+   white card on the page's light ground, the cover's block against the
+   white).
+
+     the cover   the report's cover whole and upright, in its own
+                 proportions (object-fit: contain, never cropped), on a
+                 ground of the same picture enlarged and blurred, so the
+                 panel takes the cover's own colours with nothing set by
+                 hand. The ground is one file with the cover (the same
+                 copies), so it costs no second download, and it is drawn
+                 once, never animated (README, "Performance").
+     the words   one passage: the title, a blank line, the description,
+                 both at one size (the title in the text's colour, the
+                 description quieter). The passage is a fixed number of
+                 lines on every card (--pub-lines), so every card is the
+                 same size whatever its title: a long title leaves the
+                 description fewer lines, and a description that runs over
+                 ends in a dotted line on its last line. Then, after a
+                 comfortable space, a thin rule across the column and under
+                 it what the report is, with the arrow.
+
+   The card is its own size container: from 30rem across the panels sit
+   side by side; narrower (a phone, or two across on a tablet), the cover
+   stands over the words. So one card serves every list at every width.
+   ============================================================ */
+.pub-card {
+  container: pub-card / inline-size;
+  display: block;
+  height: 100%;
+  border-radius: var(--radius);
+  background: var(--c-white);
+  color: var(--c-text);
+  text-decoration: none;
+  overflow: hidden;
+  -webkit-user-drag: none;
+}
+.pub-card__frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* stacked, a taller row's room goes to the words (their foot keeps to
+     the card's foot), so the covers of a row stay level */
+  grid-template-rows: auto 1fr;
+  height: 100%;
+}
+
+/* --- The cover panel --------------------------------------------- */
+.pub-card__cover {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--c-light-fg);
+}
+/* the panel's least height, from its width (the row may make it taller,
+   and the pictures fill whatever it is): stacked, a little taller than
+   wide, so an upright cover stands large in it */
+.pub-card__cover::before {
+  content: "";
+  display: block;
+  padding-top: 92%;
+}
+.pub-card__cover img {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+/* the ground: the cover itself, past the panel's edges and blurred, under a
+   light veil that keeps it quiet behind the sharp cover */
+.pub-card__ground {
+  z-index: -2;
+  object-fit: cover;
+  transform: scale(1.35);
+  filter: blur(22px) saturate(1.15);
+  opacity: 0.9;
+}
+.pub-card__cover:not(.is--empty)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(255 255 255 / 0.14);
+  pointer-events: none;
+}
+/* the cover: whole, upright, centred, its proportions its own; lifted by a
+   soft shadow that follows the page's own edge (a drop-shadow, so the
+   letterbox round a contained picture casts none) */
+.pub-card__img {
+  box-sizing: border-box;
+  padding: 10% 13%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.625rem 1.25rem rgb(0 0 0 / 0.24));
+  transition: transform 0.6s var(--ease-osmo);
+}
+
+/* --- The words --------------------------------------------------- */
+.pub-card__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.5rem 1.375rem 1.125rem;
+}
+/* the passage: a fixed number of lines (--pub-lines, the title, the blank
+   line and the description together), every length in it a whole number
+   of lines (1.3em), so the description's box always ends on a line */
+.pub-card__passage {
+  --pub-lines: 7;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: calc(var(--pub-lines) * 1.3em);
+  margin-bottom: 2rem;
+  font-family: var(--font-body);
+  font-weight: var(--fw-body);
+  font-size: clamp(1.0625rem, 3.8cqi, 1.3125rem);
+  line-height: 1.3;
+  letter-spacing: var(--primary-tracking);
+}
+.pub-card__title,
+.pub-card__text {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-wrap: pretty;
+}
+.pub-card__title { color: var(--c-text); }
+.pub-card__text {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  margin-top: 1.3em;
+  color: color-mix(in srgb, var(--c-text) 56%, transparent);
+}
+/* a description that runs over: its last line becomes a dotted line, the
+   text going on (2px squares, as the site's text links' dots). Shown only
+   when the description overflows its box, which the box's own scroll
+   timeline says: it is active only while there is something to scroll.
+   Where scroll timelines aren't supported the box simply ends on a whole
+   line. */
+@supports (animation-timeline: scroll()) {
+  .pub-card__text {
+    animation: pub-card-runs-over 1ms linear both;
+    animation-timeline: scroll(self block);
+  }
+  .pub-card__text::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1.3em;
+    visibility: var(--pub-runs-over, hidden);
+    background:
+      linear-gradient(90deg, color-mix(in srgb, var(--c-text) 34%, transparent) 0 2px, transparent 2px) left 0 top 58% / 6px 2px repeat-x,
+      var(--c-white);
+    pointer-events: none;
+  }
+}
+@keyframes pub-card-runs-over {
+  from, to { --pub-runs-over: visible; }
+}
+/* the foot: a thin rule across the column, then what it is, and the arrow */
+.pub-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 0.875rem;
+  border-top: 1px solid color-mix(in srgb, var(--c-text) 14%, transparent);
+}
+.pub-card__type {
+  font-family: var(--font-body);
+  font-size: var(--t-sm);
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--c-text) 72%, transparent);
+}
+/* the arrow, bare: at rest a diagonal (↗), turning a quarter of a right
+   angle on to the level (→) when the card is pointed at */
+.pub-card__go {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-right: -0.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: square;
+  color: var(--c-text);
+  transform: rotate(-45deg);
+  transition: transform 0.5s var(--ease-osmo), color 0.35s var(--ease-osmo);
+}
+
+/* --- Side by side, from 30rem across ----------------------------- */
+@container pub-card (min-width: 30rem) {
+  /* the cover's panel a little under half, upright (4:5 at least) */
+  .pub-card__frame { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: minmax(0, 1fr); }
+  .pub-card__cover::before { padding-top: 125%; }
+  .pub-card__body { padding: clamp(1.5rem, 5cqi, 2.5rem); padding-bottom: clamp(1.125rem, 3.6cqi, 1.75rem); }
+  .pub-card__passage { --pub-lines: 9; }
+}
+
+/* --- States ------------------------------------------------------ */
+/* pointed at: the cover rises a little off its ground and the arrow turns
+   level and takes the red, as every card's arrow on the site does */
+@media (hover: hover) {
+  .pub-card:hover .pub-card__img { transform: translateY(-0.375rem); }
+  .pub-card:hover .pub-card__go { transform: rotate(0deg); color: var(--c-red); }
+}
+.pub-card:focus-visible { outline: 2px solid var(--c-text); outline-offset: 4px; }
+.pub-card:focus-visible .pub-card__go { transform: rotate(0deg); color: var(--c-red); }
+@media (prefers-reduced-motion: reduce) {
+  .pub-card__go { transition: color 0.35s var(--ease-osmo); }
+}
+/* a dragged row: the card under the pointer must not follow its link */
+.insight-slider.is--dragging .pub-card { pointer-events: none; }
+
+/* ------------------------------------------------------------
+   The homepage's row (InsightSlider.astro, "publication"): flat, from
+   Grid Column 1 on to the screen's right edge (styles.css, page-grid.css),
+   each card six Grid Columns wide, so two stand whole and the third shows
+   its edge; on a tablet one and a part, on a phone one and a sliver.
+   ------------------------------------------------------------ */
+.insight-slider.is--publication { container-type: inline-size; }
+.insight-slider.is--publication .insight-slider__item {
+  width: 82cqw;
+  max-width: none;
+  margin-right: var(--grid-gutter);
+}
+@media screen and (min-width: 992px) {
+  .page--grid .insight-slider.is--publication .insight-slider__item {
+    width: calc((100cqw - (var(--slider-cols) - 1) * var(--grid-gutter)) * 6 / var(--slider-cols) + 5 * var(--grid-gutter));
+  }
+}
+@media screen and (max-width: 767px) {
+  .insight-slider.is--publication .insight-slider__item { width: 88cqw; }
+}
+
+/* The way to every report, at the heading row's end, on the heading's
+   foot; under the heading below 992px */
+.research__all { display: flex; }
+@media screen and (min-width: 992px) {
+  .page--grid .research__head .research__all { grid-column: 8 / 13; grid-row: 1; justify-self: end; align-self: end; }
+}
+@media screen and (max-width: 991px) {
+  .research__head .research__all { order: 3; margin-top: 1.75rem; }
+}
+
+/* ------------------------------------------------------------
+   The Reports & Guides page (reports.astro)
+   ------------------------------------------------------------ */
+/* The page's heading: the h1 on the left, the introduction on the right
+   on the heading's foot, with the room of the columns between them; the
+   cards and the filters below run the full grid, Grid Columns 1–12, so
+   every edge on the page is one of the cards' edges. */
+.pub-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+.pub-head__title .tagline { margin: 0 0 1.25rem; }
+.pub-head__h {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--fw-body);
+  font-size: var(--t-h1);
+  line-height: 1.02;
+  letter-spacing: calc(var(--primary-tracking) - 0.03em);
+  text-wrap: balance;
+}
+.pub-head__lede { margin: 0; max-width: 34rem; text-wrap: pretty; }
+@media screen and (min-width: 992px) {
+  .page--grid .pg-hero > .container > .pub-head {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    column-gap: normal;
+    align-items: end;
+  }
+  .page--grid .pub-head__title { grid-column: 1 / 8; }
+  .page--grid .pub-head__lede { grid-column: 9 / 13; max-width: none; margin-bottom: 0.4em; }
+  .page--grid .pub-head__h { font-size: 4.75rem; }
+  .page--grid .pg-hero > .container > .pub-archive { grid-column: 1 / -1; }
+}
+
+/* the archive: the filters, then the cards two across on a desktop (each
+   six Grid Columns, side by side), two across on a tablet (each cover over
+   its words), one on a phone */
+.pub-archive > p { margin: 3rem 0 0; max-width: 32em; }
+.pub-grid {
+  display: grid;
+  /* the containing block for whatever is filtered out of it */
+  position: relative;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gutter);
+  margin-top: 2rem;
+}
+.pub-card.filter-item { transition: opacity 0.4s var(--ease-osmo); }
+.pub-card.filter-item[data-filter-status="transition-out"] { transition-duration: 0.26s; }
+@media screen and (max-width: 767px) {
+  .pub-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.5rem; }
+}

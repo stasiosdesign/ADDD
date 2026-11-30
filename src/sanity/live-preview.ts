@@ -37,7 +37,7 @@ import { longDate, valueAt, type Block, type Doc } from './content';
 import { hasImage, imageAttrs, urlFor } from './image';
 import { widthsUpTo } from '../images/ladder';
 import { PAGE_QUERY } from './queries';
-import { layoutTimeline, type TimelineValue } from './timeline';
+import { layoutTimeline, timelineColumns, type TimelineValue } from './timeline';
 
 type Path = NonNullable<Parameters<typeof createDataAttribute>[0]['path']>;
 type Ref = { id: string; type: string };
@@ -268,7 +268,7 @@ function applyClaims(claims: Claims, scope: Element[], ref: Ref) {
 // A timeline (StageTimeline.astro): redrawn from the draft, every stage at its
 // length, so changing one in the Studio resizes its box at once
 function renderTimeline(root: HTMLElement, value: TimelineValue) {
-  const { units, stages } = layoutTimeline(value);
+  const { stages } = layoutTimeline(value);
   const rows = [...root.querySelectorAll<HTMLElement>('[data-tl-row]')];
   const template = rows[0];
   if (!template || stages.length === 0) return;
@@ -279,13 +279,11 @@ function renderTimeline(root: HTMLElement, value: TimelineValue) {
     rows.push(copy);
   }
   rows.slice(stages.length).forEach((row) => row.remove());
-  root.style.setProperty('--tl-count', String(units));
+  // each stage a column, its segment of the bar as long as its length (the
+  // segmented bar, 2026-11-30; solid and striped in turn by its place, in CSS)
+  holder.style.setProperty('--tl-cols', timelineColumns(stages));
   stages.forEach((stage, i) => {
     const row = rows[i];
-    const num = row.querySelector('[data-tl-num]');
-    if (num) num.textContent = `${String(i + 1).padStart(2, '0')} /`;
-    const box = row.querySelector<HTMLElement>('[data-tl-box]');
-    if (box) box.style.gridColumn = `${stage.start + 2} / span ${stage.span}`;
     const title = row.querySelector('[data-tl-title]');
     if (title) title.textContent = stage.title;
     const when = row.querySelector<HTMLElement>('[data-tl-when]');

@@ -8,7 +8,8 @@ import ClosingCta from "../../components/ClosingCta.astro";
 import InsightSlider from "../../components/InsightSlider.astro";
 import PricingPlan from "../../components/PricingPlan.astro";
 import PlanNext from "../../components/PlanNext.astro";
-import { cachedDocument, collection, collectionItem, isExternal, linkTarget, reader } from "../../sanity/content";
+import { cachedDocument, collection, collectionItem, isExternal, linkTarget, reader, siteDocument, SITE_SCOPE } from "../../sanity/content";
+import { homePage as HOME } from "../../sanity/defaults/home";
 import { reportsPage as REPORTS } from "../../sanity/defaults/reports";
 import { contentClient } from "../../sanity/content-client";
 import { hasImage, imageAttrs, type SanityImage } from "../../sanity/image";
@@ -92,6 +93,10 @@ const report: Report = item;
 const { t: reportsWords } = reader(await cachedDocument(Astro.locals, "reportsPage"), REPORTS);
 const rp = (name: string) => reportsWords(`reportPage.${name}`);
 const RP = { "data-page-doc": "reportsPage", "data-page-type": "reportsPage" };
+// the link to the privacy notice under the report's own and beehiiv's forms
+// (2026-11-30): the newsletter sign-up's words, the Home page's
+const { t: site } = reader(await siteDocument(Astro.locals), HOME);
+const privacyHref = site("signup.privacyHref") || "/privacy-policy";
 
 const text = (value?: string | null) => value?.trim() ?? "";
 const lines = (list?: (string | null)[] | null) => (list ?? []).map(text).filter(Boolean);
@@ -122,11 +127,20 @@ const gallery = (report.gallery ?? []).filter(hasImage).map((image) => ({ ...ima
 const access: Access = report.access ?? {};
 const method = access.method ?? (free ? "beehiiv" : "buy");
 const getHref = text(access.href);
-const beehiivSrc = (() => {
-  const form = text(access.beehiivForm);
-  if (!form) return "";
-  return form.startsWith("http") ? form : `https://subscribe-forms.beehiiv.com/${form}`;
+// beehiiv's embedded form (2026-11-30): its ID, its address, or the whole
+// embed code beehiiv gives, pasted as it is (its iframe's address, and its
+// height when the Studio gives none); a stray slash or anything else in the
+// field is set aside, never sent on as an address
+const beehiivForm = (() => {
+  const raw = text(access.beehiivForm);
+  if (!raw) return null;
+  const pasted = raw.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i)?.[1] ?? raw;
+  const id = pasted.trim().replace(/^https?:\/\/subscribe-forms\.beehiiv\.com/i, "").replace(/^\/+/, "").split(/[?#\s"']/)[0];
+  if (!/^[\w-]+$/.test(id)) return null;
+  const height = Number(access.beehiivHeight) || Number(raw.match(/height:\s*(\d+)px/i)?.[1]) || 240;
+  return { src: `https://subscribe-forms.beehiiv.com/${id}`, height };
 })();
+const beehiivSrc = beehiivForm?.src ?? "";
 // a sign-up of the website's own (2026-11-19), for a report with an automation
 // chosen: sent to /api/subscribe (api/subscribe.js), which looks the report up
 // itself; it takes the place of an embedded beehiiv form
@@ -184,7 +198,7 @@ const related: Card[] = others.slice(0, 6).map((other) => {
               {wasPrice && !free && <s class="rp-hero__was" data-page-field="wasPrice">{wasPrice}</s>}
             </span>
           </p>
-          <h1 class="h2 rp-hero__title" data-split="heading" data-page-field="title">{item.title}</h1>
+          <h1 class:list={[item.title.length > 40 ? "h2" : "h1", "rp-hero__title"]} data-split="heading" data-page-field="title">{item.title}</h1>
           {text(report.standfirst) && <p class="text-md rp-hero__lede" data-page-field="standfirst">{report.standfirst}</p>}
           {facts.length > 0 && (
           <ul class="rp-facts" role="list" data-page-field="facts">
@@ -325,10 +339,12 @@ const related: Card[] = others.slice(0, 6).map((other) => {
             <input class="signup-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
             <p class="signup-status" data-signup-status role="status" hidden></p>
             {ownHasDownload && <ActionButton href="#" variant="secondary" data-signup-access target="_blank" rel="noopener" hidden>Download the report</ActionButton>}
+            <p class="signup-note rp-form__privacy" {...SITE_SCOPE}><a href={privacyHref} data-page-field="signup.privacyLink">{site("signup.privacyLink")}</a></p>
           </form>
           ) : method === "beehiiv" ? (
           <div class="rp-form is--beehiiv" data-product-form="beehiiv">
-            <iframe class="rp-form__frame beehiiv-embed" src={beehiivSrc} title={`${rp("formTitle")}: ${item.title}`} loading="lazy" frameborder="0" scrolling="no" style={`height:${access.beehiivHeight || 240}px`} data-test-id="beehiiv-embed"></iframe>
+            <iframe class="rp-form__frame beehiiv-embed" src={beehiivSrc} title={`${rp("formTitle")}: ${item.title}`} loading="lazy" frameborder="0" scrolling="no" style={`height:${beehiivForm?.height ?? 240}px`} data-test-id="beehiiv-embed"></iframe>
+            <p class="signup-note rp-form__privacy" {...SITE_SCOPE}><a href={privacyHref} data-page-field="signup.privacyLink">{site("signup.privacyLink")}</a></p>
           </div>
           ) : (
           <div class="rp-form is--hubspot" data-product-form="hubspot" data-region={text(access.hubspotRegion) || "na1"} data-portal={text(access.hubspotPortal)} data-form={text(access.hubspotForm)} aria-label={`${rp("formTitle")}: ${item.title}`}></div>

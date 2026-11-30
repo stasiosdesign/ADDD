@@ -2,9 +2,8 @@
    Ongoing Advisory: How it Works and Themes Covered (advisory.astro,
    2026-11-05, after the user's two references)
 
-   How it Works: the heading centred over four grey panels in a bento
-   (a wide and a narrow over a narrow and a wide), each with its own
-   small drawing, and the ADDD mark where they meet.
+   How it Works: the heading centred over four hairline cards two by two,
+   each a schematic drawing of its own above its words (2026-11-30).
 
    Themes Covered: three parts. The heading on the left and the drawing
    on the right are held on the screen (sticky) while the large list of
@@ -31,154 +30,457 @@
   letter-spacing: calc(var(--primary-tracking) - 0.03em);
 }
 
-/* The four panels (2026-11-16, tidied at the user's word: an even two by
-   two, one height, no mark over their corners): each its number and title
-   and its words at the top, a small drawing of its own along its foot. */
+/* The four panels (2026-11-30, after the user's second reference; before
+   it, 2026-11-16, an even two by two of grey panels, words over a small
+   drawing). Four cards of one shape on a hairline: each a drawing on a
+   dotted sheet of its own, then its title and words under it. The
+   drawings are schematic and fine: 1px lines in ink, one red for what the
+   card is about, the Studio's words set as small mono labels.
+   advisory-bento.js brings each drawing in once as its card comes into
+   view; without it, or with less motion, they stand as drawn. */
 .adv-bento {
-  --bento-gap: 0.875rem;
+  --bento-gap: 1rem;
+  /* the cells a step under the white section, so the tone alone sets them
+     out (their outline, and the sheets's, dropped 2026-11-30) */
   --bento-ground: var(--c-light-bg);
-  --bento-pad: 2.5rem;
+  --bento-line: rgba(10, 10, 10, 0.08);
+  --bento-pad: 1.25rem;
+  /* the drawings' inks: lines, hairlines, fills; their labels' size */
+  --fig-ink: rgba(10, 10, 10, 0.5);
+  --fig-hair: rgba(10, 10, 10, 0.16);
+  --fig-fill: rgba(10, 10, 10, 0.1);
+  --fig-label: max(10px, 0.6875rem);
+  --bento-ease: cubic-bezier(0.22, 1, 0.36, 1);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--bento-gap);
   margin-top: 4rem;
 }
 .adv-bento__cell {
-  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 22rem;
   padding: var(--bento-pad);
   overflow: hidden;
   background: var(--bento-ground);
   border-radius: var(--radius);
 }
-.adv-bento__words { max-width: 26rem; }
+.adv-bento__words { padding: 1.75rem 0.5rem 0.75rem; }
+/* the title, and the card's number at the far end of its line */
+.adv-bento__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.adv-bento__n {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--fig-label);
+  line-height: 1;
+  color: color-mix(in srgb, var(--c-text) 45%, transparent);
+}
 .adv-bento__title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: var(--fw-body);
-  font-size: 1.5rem;
+  font-size: 1.375rem;
   line-height: 1.2;
   letter-spacing: calc(var(--primary-tracking) - 0.02em);
   text-wrap: balance;
 }
-.adv-bento__n { color: color-mix(in srgb, var(--c-text) 40%, transparent); }
 .adv-bento__text {
-  margin: 0.875rem 0 0;
+  max-width: 30rem;
+  margin: 0.625rem 0 0;
   font-size: 0.9375rem;
-  line-height: 1.5;
-  color: color-mix(in srgb, var(--c-text) 62%, transparent);
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--c-text) 58%, transparent);
   text-wrap: pretty;
 }
-/* every drawing along the panel's foot, a clear step under the words */
-.adv-chips,
-.adv-between,
-.adv-path,
-.adv-members { margin-top: auto; padding-top: 2.5rem; }
 
-/* 01: the themes that come round, those in session dark */
-/* (the two rows flow as one, so no chip is left alone on a line) */
-.adv-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* the sheet each drawing is on: one shape in every card (it grows to the
+   row's tallest), a lattice of faint dots on a fixed pitch, the drawing
+   centred on it and the card's number in its corner */
+.adv-fig {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 auto;
+  aspect-ratio: 3 / 2;
+  padding: 2rem;
+  background-color: var(--c-white);
+  background-image: radial-gradient(circle, rgba(10, 10, 10, 0.13) 0.75px, transparent 1px);
+  background-size: 12px 12px;
+  background-position: center;
+  border-radius: var(--radius);
+}
+/* the Studio's words in a drawing: small mono capitals */
+.adv-fig__label {
+  font-family: var(--font-mono);
+  font-size: var(--fig-label);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c-text) 62%, transparent);
+  white-space: nowrap;
+}
+
+/* 01: a year of sessions, a month a column and its weeks the squares, the
+   week of each month's session red, stronger month by month; the themes
+   that come round under it, those in session dark */
+.adv-sched {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 24rem;
+}
+.adv-cal {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+}
+.adv-cal__month { display: grid; gap: 3px; }
+.adv-cal__num {
+  padding-bottom: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: max(9px, 0.5625rem);
+  line-height: 1;
+  color: color-mix(in srgb, var(--c-text) 45%, transparent);
+}
+.adv-cal__wk {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--c-white);
+  box-shadow: inset 0 0 0 1px var(--fig-hair);
+}
+.adv-cal__wk.is--session { box-shadow: none; }
+.adv-cal__wk.is--session::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c-red);
+  opacity: var(--lit, 1);
+}
+.adv-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .adv-chips__row { display: contents; }
 .adv-chip {
   flex: none;
-  padding: 0.5625rem 0.875rem;
+  padding: 0.3125rem 0.4375rem;
   background: var(--c-white);
-  border-radius: var(--radius);
-  font-size: max(12px, 0.8125rem);
-  line-height: 1;
-}
-.adv-chip.is--on { background: var(--c-text); color: var(--c-white); }
-
-/* 02 and 03: a dotted line across the panel, a label at either end */
-.adv-between__row,
-.adv-path {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-.adv-between__end,
-.adv-path__end {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  box-shadow: inset 0 0 0 1px var(--fig-hair);
+  border-radius: var(--radius-sm);
   font-family: var(--font-mono);
-  font-size: max(11.5px, 0.75rem);
-  letter-spacing: var(--label-tracking);
+  font-size: var(--fig-label);
+  line-height: 1;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--c-text) 60%, transparent);
 }
-.adv-between__line,
-.adv-path__line {
-  flex: 1;
-  min-width: 1.5rem;
-  height: 2px;
-  background: linear-gradient(to right, color-mix(in srgb, var(--c-text) 45%, transparent) 2px, transparent 2px) 0 0 / 8px 2px repeat-x;
-}
-/* 02: the questions between two sessions, three red dots on the line */
-.adv-between { display: flex; flex-direction: column; gap: 1rem; }
-.adv-between__line { display: flex; align-items: center; justify-content: space-evenly; }
-.adv-between__line i { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--c-red); box-shadow: 0 0 0 4px var(--bento-ground); }
-.adv-between__label { align-self: center; font-family: var(--font-display); font-size: 1.125rem; letter-spacing: -0.01em; }
-/* 03: a question, through a framework, to a decision */
-.adv-path__dot { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: var(--c-red); }
-.adv-path__dot.is--ink { background: var(--c-text); }
-.adv-path__end:not(.is--start) { flex-direction: row-reverse; }
-.adv-path__mid { flex: none; font-family: var(--font-display); font-size: 1.125rem; line-height: 1.2; letter-spacing: -0.01em; }
+.adv-chip.is--on { background: var(--c-text); box-shadow: none; color: var(--c-white); }
 
-/* 04: the roles under one membership */
-.adv-members__bars {
+/* 02: two sessions on a dotted line, three questions (red) raised between
+   them, each dropping into the shared channel under the line, where the
+   thread answers them (ink); the drops run behind the channel */
+.adv-guide {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 1.75rem;
+  width: 100%;
+}
+.adv-guide__session {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
-  max-width: 26rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem;
+  background: var(--c-white);
+  box-shadow: inset 0 0 0 1px var(--fig-ink);
 }
-.adv-members__bars li {
+.adv-guide__num {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.adv-guide__line {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(to right, var(--fig-ink) 1px, transparent 1px) 0 0 / 4px 1px repeat-x;
+}
+.adv-guide__q {
+  position: absolute;
+  top: 0;
+  left: calc(22% + var(--i) * 28%);
+  width: 9px;
+  height: 9px;
+  margin: -4px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--c-red);
+  box-shadow: 0 0 0 3px var(--c-white);
+}
+.adv-guide__q::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 100%;
+  width: 1px;
+  height: 7rem;
+  background: var(--fig-hair);
+}
+.adv-guide__channel {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-white);
+  box-shadow: inset 0 0 0 1px var(--fig-ink);
+}
+.adv-guide__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.6875rem 1rem;
+  gap: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  border-bottom: 1px solid var(--fig-hair);
+}
+.adv-guide__ctl { display: flex; gap: 3px; }
+.adv-guide__ctl i { width: 5px; height: 5px; box-shadow: inset 0 0 0 1px var(--fig-ink); }
+.adv-guide__thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.625rem;
+}
+.adv-guide__msg { display: flex; align-items: flex-start; gap: 0.5rem; }
+.adv-guide__msg.is--a { flex-direction: row-reverse; }
+.adv-guide__who { flex: none; width: 0.625rem; height: 0.625rem; background: var(--c-red); }
+.adv-guide__msg.is--a .adv-guide__who { background: var(--c-text); }
+.adv-guide__lines { display: flex; flex-direction: column; gap: 4px; flex: 1; padding-top: 1px; }
+.adv-guide__msg.is--a .adv-guide__lines { align-items: flex-end; }
+.adv-guide__lines i { display: block; width: var(--w); height: 4px; background: var(--fig-fill); }
+
+/* 03: a question (red) along a wire into a framework, a comparison table
+   on a stack of others; its row lit, its answer marked, and out along a
+   wire to the decision (ink); the three named on one line under it */
+.adv-tool {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9px minmax(1rem, 1fr) minmax(0, 14rem) minmax(1rem, 1fr) 9px;
+  align-items: center;
+  width: 100%;
+  padding-bottom: 1.75rem;
+}
+.adv-tool__dot { display: block; width: 9px; height: 9px; border-radius: 50%; background: var(--c-red); }
+.adv-tool__end.is--end .adv-tool__dot { background: var(--c-text); }
+.adv-tool__wire { position: relative; height: 1px; background: var(--fig-ink); transform-origin: left center; }
+.adv-tool__wire::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -2.5px;
+  width: 5px;
+  height: 5px;
+  border: solid var(--fig-ink);
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+.adv-tool__stack { position: relative; display: block; margin-top: 1rem; }
+.adv-tool__sheet {
+  position: absolute;
+  inset: 0;
+  display: block;
   background: var(--c-white);
-  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--fig-hair);
+}
+.adv-tool__sheet.is--back2 { transform: translateY(-1rem) scaleX(0.86); opacity: 0.6; }
+.adv-tool__sheet.is--back1 { transform: translateY(-0.5rem) scaleX(0.93); }
+.adv-tool__sheet.is--front { position: relative; padding: 1px; box-shadow: inset 0 0 0 1px var(--fig-ink); }
+/* the table: its lines are the gaps between white cells */
+.adv-tool__matrix {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.7fr repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1.375rem;
+  gap: 1px;
+  background: var(--fig-hair);
+}
+.adv-tool__cell { display: flex; align-items: center; justify-content: center; padding: 0 0.375rem; background: var(--c-white); }
+.adv-tool__cell:nth-child(4n + 1) { justify-content: flex-start; }
+.adv-tool__cell > i { display: block; width: var(--w); height: 4px; background: var(--fig-fill); }
+.adv-tool__cell.is--head > i { background: var(--fig-hair); height: 3px; }
+.adv-tool__cell.is--pick > i { background: color-mix(in srgb, var(--c-red) 45%, transparent); }
+.adv-tool__mark { display: block; width: 6px; height: 6px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--fig-ink); }
+.adv-tool__mark.is--f { background: var(--fig-hair); box-shadow: none; }
+.adv-tool__mark.is--x { width: 7px; height: 7px; border-radius: 0; background: var(--c-red); box-shadow: none; }
+/* the question's row, lit over the table, on its middle row */
+.adv-tool__band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(40% - 1px);
+  height: calc(20% + 1px);
+  background: color-mix(in srgb, var(--c-red) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-red) 55%, transparent);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.adv-tool__label { position: absolute; bottom: 0; }
+.adv-tool__label.is--start { left: 0; }
+.adv-tool__label.is--mid { left: 50%; transform: translateX(-50%); }
+.adv-tool__label.is--end { right: 0; }
+
+/* 04: ADDD's membership at the head, a branch down to each role (as many
+   as the Studio lists), each role included */
+.adv-org {
+  --tree: 2rem;
+  --org-gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.adv-org__hub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  background: var(--c-text);
+  color: var(--c-white);
   font-size: max(12px, 0.8125rem);
   line-height: 1;
 }
-.adv-members__bars li span + span { color: color-mix(in srgb, var(--c-text) 50%, transparent); }
-.adv-members__bars li.is--on { background: var(--c-text); color: var(--c-white); }
-.adv-members__tick {
-  width: 0.4375rem;
-  height: 0.75rem;
-  border: solid var(--c-red);
-  border-width: 0 2px 2px 0;
-  transform: translateY(-0.1rem) rotate(45deg);
+.adv-org__hub::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: calc(var(--tree) / 2);
+  background: var(--fig-ink);
 }
+.adv-org__mark { display: block; width: 2rem; height: auto; fill: currentColor; }
+.adv-org__roles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--org-gap);
+  width: 100%;
+  margin-top: var(--tree);
+}
+.adv-org__role {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.875rem;
+  min-width: 0;
+  padding: 0.75rem 0.625rem 0.625rem;
+  background: var(--c-white);
+  box-shadow: inset 0 0 0 1px var(--fig-ink);
+}
+/* the branch down to the role, and its share of the line across */
+.adv-org__role::before,
+.adv-org__role::after {
+  content: "";
+  position: absolute;
+  background: var(--fig-ink);
+}
+.adv-org__role::before { left: 50%; bottom: 100%; width: 1px; height: calc(var(--tree) / 2); }
+.adv-org__role::after {
+  left: calc(var(--org-gap) / -2);
+  right: calc(var(--org-gap) / -2);
+  bottom: calc(100% + var(--tree) / 2);
+  height: 1px;
+}
+.adv-org__role:first-child::after { left: 50%; }
+.adv-org__role:last-child::after { right: 50%; }
+.adv-org__role:only-child::after { display: none; }
+.adv-org__port {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  background: var(--c-white);
+  box-shadow: inset 0 0 0 1px var(--fig-ink);
+}
+.adv-org__name {
+  font-size: max(12px, 0.8125rem);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.adv-org__inc {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--fig-hair);
+}
+.adv-org__tick {
+  flex: none;
+  width: 4px;
+  height: 7px;
+  margin: -2px 1px 0;
+  border: solid var(--c-red);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+/* Coming in (advisory-bento.js arms each card, data-armed, and shows it,
+   is--shown, once it is in view): transforms and opacity only, each part
+   after the last; nothing moves after that */
+.adv-bento__cell[data-armed]:not(.is--shown) .adv-cal__wk.is--session { opacity: 0; transform: scale(0.4); }
+.adv-bento__cell[data-armed]:not(.is--shown) .adv-chip.is--on { opacity: 0; }
+.adv-bento__cell[data-armed]:not(.is--shown) .adv-guide__q { opacity: 0; transform: scale(0.3); }
+.adv-bento__cell[data-armed]:not(.is--shown) .adv-guide__msg { opacity: 0; transform: translateY(0.375rem); }
+.adv-bento__cell[data-armed]:not(.is--shown) .adv-tool__wire,
+.adv-bento__cell[data-armed]:not(.is--shown) .adv-tool__band { transform: scaleX(0); }
+.adv-bento__cell[data-armed]:not(.is--shown) .adv-tool__mark.is--x,
+.adv-bento__cell[data-armed]:not(.is--shown) .adv-tool__end.is--end .adv-tool__dot { opacity: 0; transform: scale(0.2); }
+.adv-bento__cell[data-armed]:not(.is--shown) .adv-org__role { opacity: 0; transform: translateY(0.375rem); }
+
+.adv-bento__cell.is--shown :is(.adv-cal__wk.is--session, .adv-chip.is--on, .adv-guide__q, .adv-guide__msg, .adv-tool__wire, .adv-tool__band, .adv-tool__mark.is--x, .adv-tool__dot, .adv-org__role) {
+  transition: opacity 0.6s var(--bento-ease) var(--d, 0s), transform 0.8s var(--bento-ease) var(--d, 0s);
+}
+.adv-bento__cell.is--shown .adv-cal__wk.is--session { --d: calc(0.1s + var(--i) * 0.07s); }
+.adv-bento__cell.is--shown .adv-chip.is--on { --d: 0.95s; }
+.adv-bento__cell.is--shown .adv-guide__q { --d: calc(0.15s + var(--i) * 0.45s); }
+.adv-bento__cell.is--shown .adv-guide__msg { --d: calc(0.4s + var(--i) * 0.45s); }
+.adv-bento__cell.is--shown .adv-tool__wire { --d: 0.1s; }
+.adv-bento__cell.is--shown .adv-tool__band { --d: 0.45s; }
+.adv-bento__cell.is--shown .adv-tool__mark.is--x { --d: 0.8s; }
+.adv-bento__cell.is--shown .adv-tool__wire.is--out { --d: 0.95s; }
+.adv-bento__cell.is--shown .adv-tool__end.is--end .adv-tool__dot { --d: 1.3s; }
+.adv-bento__cell.is--shown .adv-org__role { --d: calc(0.2s + var(--i) * 0.14s); }
 
 @media screen and (max-width: 991px) {
   .adv-how__head .h2 { font-size: 3rem; }
-  .adv-bento { --bento-pad: 2rem; margin-top: 3rem; }
-  .adv-bento__cell { min-height: 20rem; }
+  .adv-bento { --bento-pad: 0.875rem; --bento-gap: 0.75rem; margin-top: 3rem; }
+  .adv-fig { padding: 1.75rem 1.25rem; }
+  .adv-bento__words { padding: 1.5rem 0.375rem 0.5rem; }
+  .adv-bento__title { font-size: 1.25rem; }
+  .adv-tool { grid-template-columns: 9px minmax(0.75rem, 1fr) minmax(0, 12rem) minmax(0.75rem, 1fr) 9px; }
+  .adv-org { --org-gap: 0.375rem; }
+  .adv-org__role { padding: 0.625rem 0.5rem 0.5rem; }
 }
 @media screen and (max-width: 767px) {
   .adv-how__head .h2 { font-size: 2.5rem; }
-  .adv-bento { --bento-pad: 1.5rem; grid-template-columns: minmax(0, 1fr); }
-  .adv-bento__cell { min-height: 0; }
-  .adv-chips, .adv-between, .adv-path, .adv-members { padding-top: 2rem; }
+  .adv-bento { grid-template-columns: minmax(0, 1fr); }
+  .adv-fig { aspect-ratio: 4 / 3; }
 }
-/* the two lines a little tighter, so they fit the panel's width: on a
-   phone, and (2026-11-29) on a tablet and a narrower desktop too, where
-   the third card's line ran out past its panel */
-@media screen and (max-width: 1199px) {
-  .adv-between__row, .adv-path { gap: 0.5rem; }
-  .adv-between__end, .adv-path__end { font-size: max(11px, 0.6875rem); letter-spacing: 0; }
-  .adv-between__line, .adv-path__line { min-width: 0.5rem; }
-  .adv-path__mid { font-size: 1rem; }
+/* a phone upright: the channel across the whole drawing, under both
+   sessions; the framework's brackets let go; the roles a little closer */
+@media screen and (max-width: 479px) {
+  .adv-fig { padding: 1.5rem 1rem; }
+  .adv-guide__channel { grid-column: 1 / -1; }
+  .adv-tool__label.is--mid > span:not([data-page-field]) { display: none; }
+  .adv-org__role { padding: 0.625rem 0.4375rem 0.4375rem; }
+  .adv-org__inc { gap: 0.25rem; }
 }
 
 /* ------------------------------------------------------------
@@ -326,7 +628,10 @@
   .adv-topics__aside { grid-column: 2; }
 }
 @media screen and (max-width: 767px) {
-  .adv-topics { --topic-size: 2.25rem; }
+  /* (2026-11-30, the mobile pass) the themes a calmer step on a phone, and
+     less room after the last (enough for it to reach the middle) */
+  .adv-topics { --topic-size: 1.75rem; }
+  .adv-topics__list { padding-bottom: 32vh; }
   .adv-topics__grid { grid-template-columns: minmax(0, 1fr) 42%; column-gap: 1rem; }
   .adv-topics__caption { font-size: max(12.5px, 0.875rem); margin-top: 0.625rem; }
 }

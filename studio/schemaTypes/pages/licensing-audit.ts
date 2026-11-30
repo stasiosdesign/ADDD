@@ -26,7 +26,9 @@ export const licensingAuditPage = defineType({
       buttonField('Scrolls down to What we look at.', 'secondaryButton', 'Second button text'),
       textField('Comes up as the opening scrolls away. One line here is one line on the page.', 'statement', 'Statement', 3),
       headingField('On the frame held over the drawing, e.g. “Licences · Subscriptions”.', 'figureFrame', 'Drawing: frame label'),
-      linesField('figureNote', 'Drawing: note', 'Beside the drawing, one line per entry.'),
+      // the note on the drawing's frame; the page's own drawing (the ledger,
+      // 2026-11-30) says it for itself, so it is no longer shown: hidden
+      retired(linesField('figureNote', 'Drawing: note')),
       headingField('The name on the drawing’s base.', 'figurePlatform', 'Drawing: base label'),
       counted(linesField('figureTags', 'Drawing: tags'), 1, 3, 'One to three labels, set around the drawing.'),
       retired(buttonField(undefined, 'button')),
@@ -36,14 +38,16 @@ export const licensingAuditPage = defineType({
       taglineField(),
       headingField(),
       leadField(),
-      counted(itemsField('tiles', 'Cards', 'tile'), 2, 4, 'Two to four cards, side by side in one strip, each with its own drawing.'),
+      counted(itemsField('tiles', 'Cards', 'tile'), 2, 4, 'Two to four, one to a row beside its own drawing (in order: lockers, a stack, a rising line, a padlock). Three since 2026-11-30.'),
     ]),
     pageSection('scope', 'What we look at', '', [
       taglineField(),
       headingField(),
       leadField(),
-      itemsField('areas', 'Areas', 'tile', 'Each area’s title is its tab; its text, the heading of the panel it opens.'),
-      headingField('At the foot of each panel, after the area’s title.', 'panelLabel', 'Panel label'),
+      itemsField('areas', 'Areas', 'tile', 'All six shown together, each its title and its line.'),
+      // the label at the foot of each tab's panel; the areas are no longer
+      // tabs since the page's second design (2026-11-30): hidden
+      retired(headingField(undefined, 'panelLabel', 'Panel label')),
     ]),
     pageSection('outcomes', 'What it gives you', '', [
       leadField(),

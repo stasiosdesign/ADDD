@@ -562,14 +562,16 @@
 .sd-sheet__mark img { width: 68%; height: 68%; object-fit: contain; }
 .sd-sheet__names { flex: 1; min-width: 0; }
 .sd-sheet__name { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 1.25rem; line-height: 1.15; }
+/* the stage, at the foot on the right (2026-11-30): in the page's own
+   face, small and quiet, the card's last word rather than a badge */
 .sd-sheet__role {
-  margin: 0 0 0.25rem;
-  font-family: var(--font-mono);
-  font-size: max(10px, 0.625rem);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
-  line-height: 1.3;
-  color: rgba(10, 10, 10, 0.5);
+  flex: none;
+  max-width: 55%;
+  margin: 0 0 0 auto;
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  text-align: right;
+  color: rgba(10, 10, 10, 0.46);
 }
 .sd-sheet__n {
   flex: none;
@@ -580,8 +582,48 @@
   color: rgba(10, 10, 10, 0.4);
 }
 /* under the name, in its column (the mark's width and the gap in) */
-.sd-sheet__desc,
-.sd-sheet__alt { max-width: 30rem; margin-left: 3.5rem; }
+.sd-sheet__desc { max-width: 30rem; margin-left: 3.5rem; }
+/* the foot: the alternatives on the left, the stage on the right, on one
+   line where they fit, a little air above */
+.sd-sheet__foot {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem 1.5rem;
+  margin: 1rem 0 0 3.5rem;
+}
+/* a locked stage: the stage under "Locked", on the right as on the others */
+.sd-sheet__card.is--locked .sd-sheet__foot { margin-top: 0.5rem; }
+/* The tint (2026-11-30): the tool's logo, blown up and blurred to a haze
+   of its colours, held well back, gathered towards the mark at the top
+   left and gone before the right; on a locked stage a grey haze in its
+   place. Behind the card's words, inside its corners. */
+.sd-sheet__tint {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(120% 140% at 0% 0%, #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 75%);
+  mask-image: radial-gradient(120% 140% at 0% 0%, #000 0%, rgb(0 0 0 / 0.35) 45%, transparent 75%);
+}
+.sd-sheet__tint img {
+  position: absolute;
+  left: -12%;
+  top: -55%;
+  width: 62%;
+  height: 210%;
+  object-fit: contain;
+  filter: blur(34px) saturate(1.35);
+  opacity: 0.2;
+}
+.sd-sheet__tint.is--mono {
+  background:
+    radial-gradient(60% 90% at 6% 12%, rgb(10 10 10 / 0.11), transparent 70%),
+    radial-gradient(45% 80% at 34% 100%, rgb(255 255 255 / 0.5), transparent 70%);
+  filter: blur(6px) grayscale(1);
+}
+.sd-sheet__card > :not(.sd-sheet__tint) { position: relative; z-index: 1; }
 .sd-sheet__desc {
   margin-top: 0.875rem;
   margin-bottom: 0;
@@ -589,10 +631,11 @@
   line-height: 1.5;
   color: rgba(10, 10, 10, 0.72);
 }
-/* its alternatives: one quiet line */
+/* its alternatives: one quiet line, at the foot on the left */
 .sd-sheet__alt {
-  margin-top: 0.5rem;
-  margin-bottom: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
   font-size: var(--t-sm);
   line-height: 1.45;
   color: rgba(10, 10, 10, 0.48);
@@ -674,13 +717,56 @@
   .sd__cta .action-button { width: 100%; }
   .sd__info { display: none; }
   .sd-sheet { --sheet-top: calc(var(--nav-h) + 1.5rem); }
-  .sd-sheet__close { left: auto; right: calc(var(--grid-margin) + 0.5rem); top: calc(var(--sheet-top) + 0.5rem); }
+  /* (2026-11-30, the audit) the close button in the nav's band, where the
+     menu button stands under the veil, and the column fading out just
+     under that band as it scrolls: in the column's corner it stood over
+     every card that scrolled up under it */
+  .sd-sheet__close { left: auto; right: var(--grid-margin); top: calc(var(--nav-h) / 2 - 1.25rem); }
+  .sd-sheet__scroll {
+    -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--sheet-top) - 1rem), #000 calc(var(--sheet-top) - 0.25rem));
+    mask-image: linear-gradient(to bottom, transparent calc(var(--sheet-top) - 1rem), #000 calc(var(--sheet-top) - 0.25rem));
+  }
   .sd-sheet__card { padding: 1.25rem; }
-  .sd-sheet__desc, .sd-sheet__alt { margin-left: 0; }
+  .sd-sheet__desc, .sd-sheet__foot { margin-left: 0; }
   .sd-sheet__card.is--head { padding: 1.5rem 1.25rem; }
-  .sd-sheet__card.is--head .sd-sheet__kicker { padding-right: 2.75rem; }
   .sd-sheet__title { font-size: 1.75rem; }
   .sd-sheet__summary { font-size: 1rem; }
   .sd-sheet__cta-title { font-size: 1.25rem; }
+  /* (2026-11-30, the audit) the way in on the same inset as the cards
+     over it: its own 1.75rem outweighed the phone's 1.25rem */
+  .sd-sheet__card.is--cta { padding: 1.25rem; }
   .sd-sheet__card.is--cta .action-button { width: 100%; }
+  /* the blocks a little closer set, so more than one stack is in view:
+     each tool's row, the head and the name a step tighter */
+  .sd-flat__head { padding: 1rem 1rem 0.875rem; }
+  .sd-flat__name { font-size: 1.375rem; }
+  .sd-flat__tool { padding: 0.5rem 1rem; }
+  .sd-flat__open { padding: 0.75rem 1rem; }
+}
+/* (2026-11-30, the audit) A phone's list: the title, its line and the
+   switch go up with the list as it is read, rather than holding about a
+   third of the screen over it. The list starts at the screen's top, its
+   first block where it was, under the switch, and the heading is moved by
+   the list's own scroll, at the list's pace, so the two never overlap
+   (a scroll-driven animation; where there is none, the heading stays
+   pinned over the list as before). */
+@supports (animation-timeline: scroll()) and (timeline-scope: --a) {
+  @media screen and (max-width: 767px) {
+    .sd { timeline-scope: --sd-list; }
+    .sd-flat {
+      scroll-timeline: --sd-list block;
+      top: 0;
+      padding-top: calc(var(--nav-h) + 13rem);
+      -webkit-mask-image: linear-gradient(to bottom, transparent var(--nav-h), #000 calc(var(--nav-h) + 1rem), #000 calc(100% - 6rem), transparent calc(100% - 1rem));
+      mask-image: linear-gradient(to bottom, transparent var(--nav-h), #000 calc(var(--nav-h) + 1rem), #000 calc(100% - 6rem), transparent calc(100% - 1rem));
+    }
+    .sd[data-view="flat"] .sd__head {
+      animation: sd-head-away linear both;
+      animation-timeline: --sd-list;
+      animation-range: 0 12rem;
+    }
+  }
+}
+@keyframes sd-head-away {
+  to { translate: 0 -12rem; opacity: 0; }
 }

@@ -37,7 +37,7 @@ export const contactPage = {
     emailError: 'Please enter a valid email address.',
     topicLabel: 'What is your enquiry about?',
     topicPlaceholder: 'Select an option',
-    topics: ['Workflow Workshop', 'Early Stage Design', 'Technology Blueprint', 'Ongoing Advisory', 'AEC Tech Partners', 'Reports and research', 'Something else'],
+    topics: ['Workflow Workshop', 'Early Stage Design', 'Technology Blueprint', 'Ongoing Advisory', 'Software & Licensing Audit', 'AEC Tech Partners', 'Reports and research', 'Something else'],
     topicError: 'Please choose what your enquiry is about.',
     messageLabel: 'Message',
     messagePlaceholder: 'Tell us more about your enquiry',

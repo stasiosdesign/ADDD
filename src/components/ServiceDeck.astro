@@ -50,10 +50,7 @@ interface Props {
       the title is) */
   aside?: string;
   asideField?: string;
-  /** the routes' folders: the word before each number ("Service" N°01) and
-      the way on at each foot ("View service"), with their fields */
-  label?: string;
-  labelField?: string;
+  /** the routes' folders: the way on at each foot ("View service"), with its field */
   go?: string;
   goField?: string;
   /** the homepage's routes: their words, and where each leads */
@@ -66,15 +63,11 @@ interface Props {
   /** a field of fine dots behind it, as How we work's band has (the homepage's, 2026-11-16) */
   dots?: boolean;
 }
-const { heading, headingField = "routes.heading", lede, ledeField, button, aside, asideField, label = "Service", labelField, go = "View service", goField, cards = [], hrefs = [], folders: own, id, dots = false } = Astro.props;
-const pad = (n: number) => String(n).padStart(2, "0");
+const { heading, headingField = "routes.heading", lede, ledeField, button, aside, asideField, go = "View service", goField, cards = [], hrefs = [], folders: own, id, dots = false } = Astro.props;
 const folders: Folder[] = own ?? cards.map((card, i) => {
   const route = SERVICES[i];
   return {
     n: i + 1,
-    label: `${label} N°${pad(i + 1)}`,
-    labelWord: label,
-    labelField,
     meta: card.format || route?.format,
     metaField: `routes.cards.${i}.format`,
     title: card.title,
@@ -83,8 +76,8 @@ const folders: Folder[] = own ?? cards.map((card, i) => {
     textField: `routes.cards.${i}.text`,
     covers: card.covers?.length ? card.covers : route?.covers,
     coversField: `routes.cards.${i}.covers`,
-    kind: card.kind || route?.kind,
-    kindField: `routes.cards.${i}.kind`,
+    // no pill on the services: their kind ("Workshop", "Audit"…) repeated
+    // the title (taken out 2026-11-30)
     go,
     goField,
     action: `${go.split(" ")[0] || "View"} ${card.title || "the service"}`,

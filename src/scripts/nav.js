@@ -22,6 +22,18 @@ import { findGrounds, lastInDocument, observeLine } from "./grounds.js";
 // the nav's change between its light and dark states (initNavTheme)
 CustomEase.create("navTheme", "0.45, 0, 0.25, 1");
 
+// The footer dock (footer-dock.js): while the bar is unfolding into the
+// footer, or is the footer, it stays in view, whatever a held section
+// would ask, and takes the light state, the footer card's white. Set by the
+// dock as its run starts and ends; the reveal and the theme each settle
+// again when it changes.
+const dock = { on: false, subs: new Set() };
+export function setNavDocked(on) {
+  if (dock.on === on) return;
+  dock.on = on;
+  dock.subs.forEach((fn) => fn());
+}
+
 /** The nav and the logo, wired up once per document. */
 export function initNav() {
   initMegaNav();
@@ -1000,11 +1012,6 @@ const NAV_ALWAYS_FLOATS = true;
 // middle goes before the bar comes back, as a share of the screen: a
 // little short of it, so the bar is back as the card comes to the middle
 const NAV_HOLD_PAST = -0.06;
-// the stretch of scroll before the footer's entrance (its top at the
-// screen's foot) over which the bar goes up with the scroll, as a share of
-// the screen: short, so it stays as long as it can, long enough to read as
-// a movement rather than a snap
-const NAV_FOOTER_AHEAD = 0.25;
 
 function initNavReveal() {
   const nav = document.querySelector("[data-menu-wrap]");
@@ -1152,18 +1159,8 @@ function initNavReveal() {
         : top + section.offsetHeight - bar;
       return [afterHero ? hero.end : top - window.innerHeight, end];
     });
-    // the end of the page: gone with the scroll over the stretch before
-    // the footer's entrance, and held out from the entrance on (never at
-    // the very top: a page opens with its bar)
-    const footer = container.querySelector(".footer-wrap");
-    const footerIn = footer ? page(footer) - window.innerHeight : Infinity;
-    let foot = null;
-    if (footerIn < Infinity) {
-      const stretch = window.innerHeight * NAV_FOOTER_AHEAD;
-      const end = Math.max(footerIn, 1 + stretch);
-      foot = { start: end - stretch, end };
-      holds.push([end, Infinity]);
-    }
+    // The end of the page is the footer dock's (footer-dock.js): the bar
+    // stays, and unfolds into the footer (setNavDocked).
     // where the bar starts to float: as the page's hero (its first
     // section, whichever kind) has gone up under the full bar, or, on a
     // hero that names the moment (data-nav-float-from: a service page's,
@@ -1172,7 +1169,7 @@ function initNavReveal() {
     const at = container.querySelector("[data-nav-float-from]");
     const first = at ? null : container.querySelector("[data-hero-parallax], .pg-hero, .hero") || container.firstElementChild;
     const floatFrom = at ? Math.max(1, page(at) - ways.full) : first ? page(first) + first.offsetHeight - ways.full : Infinity;
-    zones = { hero, holds, floatFrom, foot };
+    zones = { hero, holds, floatFrom };
     distance = floating ? ways.floating : ways.full;
   }
 
@@ -1187,15 +1184,10 @@ function initNavReveal() {
   // frame of the scroll.
   let focused = false;
   function wanted(y) {
-    if (nav.getAttribute("data-menu-open") === "true" || focused) return [0, false];
+    if (nav.getAttribute("data-menu-open") === "true" || focused || dock.on) return [0, false];
     if (!zones) return [0, false];
-    const { hero, holds, foot } = zones;
+    const { hero, holds } = zones;
     if (hero && y > hero.start && y < hero.end) return [(y - hero.start) / (hero.end - hero.start), true];
-    // nearing the footer, the bar follows the scroll out, unless a hold
-    // already has it out
-    if (foot && y > foot.start && y < foot.end && !holds.some(([from, to]) => y >= from && y < to)) {
-      return [(y - foot.start) / (foot.end - foot.start), true];
-    }
     return [holds.some(([from, to]) => y >= from && y < to) ? 1 : 0, false];
   }
 
@@ -1267,6 +1259,7 @@ function initNavReveal() {
 
   barba.hooks.beforeEnter((data) => bind(data?.next?.container));
   barba.hooks.afterLeave(() => bind(null));
+  dock.subs.add(() => update());
 
   initNavTheme(nav);
 }
@@ -1370,7 +1363,7 @@ function initNavTheme(nav) {
   let covered = false;
   function decide() {
     const top = lastInDocument(onLine);
-    apply(top ? grounds.get(top) : "light", covered);
+    apply(dock.on ? "light" : top ? grounds.get(top) : "light", covered);
     covered = false;
   }
 
@@ -1409,6 +1402,7 @@ function initNavTheme(nav) {
   }
 
   watch();
+  dock.subs.add(decide);
   // each new page, once its components are built and before the wipe
   // uncovers it (the lifecycle's own beforeEnter runs first)
   barba.hooks.beforeEnter(() => watch(true));

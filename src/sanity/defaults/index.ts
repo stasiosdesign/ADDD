@@ -24,7 +24,7 @@ import { stackDiagnosticPage } from './stack-diagnostic';
 import { licensingAuditPage } from './licensing-audit';
 import { reportsPage } from './reports';
 import { newsletterPage } from './newsletter';
-import { privacyPage, termsPage } from './legal';
+import { independencePage, privacyPage, termsPage } from './legal';
 import { CLIENTS } from './clients';
 
 export type { ImageDefault } from './types';
@@ -45,6 +45,7 @@ export const PAGE_DEFAULTS = {
   contactPage,
   privacyPage,
   termsPage,
+  independencePage,
 } as const;
 
 export type PageType = keyof typeof PAGE_DEFAULTS;

@@ -55,7 +55,7 @@ export const homePage = {
     cards: keyed('card', [
       { title: 'Too Many Tools.', text: 'New tools get added, old licences remain, and costs keep rising. Yet nobody has a clear picture of what’s actually being used or delivering value.', image: { path: '/assets/images/team-model-review.webp', alt: '' } },
       { title: 'Inconsistent Workflows.', text: 'Every team develops its own way of working. The same problems get solved repeatedly, mistakes recur, and valuable time disappears between projects.', image: { path: '/assets/images/team-model-review.webp', alt: '' } },
-      { title: 'Lost Information.', text: 'Files, decisions and project data are scattered across disconnected systems. Teams waste time searching, re-entering information and recreating work that’s already been done.', image: { path: '/assets/images/team-model-review.webp', alt: '' } },
+      { title: 'Lost Information.', text: 'Files, decisions and project data sit in disconnected systems. Teams lose time searching, re-entering information and redoing work that’s already been done.', image: { path: '/assets/images/team-model-review.webp', alt: '' } },
     ]),
   },
   routes: {
@@ -69,11 +69,11 @@ export const homePage = {
     // the lines on the sheet inside it (its page's hero's own), and where
     // it leads
     cards: keyed('route', [
-      { tagline: 'A focused issue', title: 'Workflow Workshop', text: 'A half-day session with your team, focused on the practice as a whole: map how work moves around the practice, find where tools and workflows create friction, and leave with a written report of priorities.', format: 'Half a day', kind: 'Workshop', covers: ['A half day with your team', 'How work actually moves', 'Where tools and workflows create friction', 'A written report of priorities', 'No further commitment'], href: '/workshops-audits' },
+      { tagline: 'A focused issue', title: 'Workflow Workshop', text: 'A half-day session with your team on the practice as a whole: map how work moves, find where tools and workflows create friction, and leave with a written report of priorities.', format: 'Half a day', kind: 'Workshop', covers: ['A half day with your team', 'How work actually moves', 'Where tools and workflows create friction', 'A written report of priorities', 'No further commitment'], href: '/workshops-audits' },
       { tagline: 'Early-stage design workflow', title: 'Early Stage Design', text: 'A review of the early stages of design, before work moves into Revit or Archicad: the tools, information and decisions that shape a project before it is modelled.', format: 'Early design', kind: 'Research', covers: ['The early stages of design', 'Tools, information and decisions', 'What carries into Revit or Archicad', 'What is recreated or lost on the way', 'What should change first'], href: '/before-revit' },
       { tagline: 'A practice-wide issue', title: 'Technology Blueprint', text: 'An eight-week, practice-wide strategy across workflows, software and licensing costs, infrastructure, data and AI readiness, ending in a sequenced roadmap.', format: 'Eight weeks', kind: 'Strategy', covers: ['Eight weeks, practice-wide', 'Workflows and software', 'Licensing costs', 'Infrastructure, data and AI readiness', 'A sequenced roadmap'], href: '/technology-blueprint' },
       { tagline: 'Ongoing guidance', title: 'Ongoing Advisory', text: 'Regular strategic guidance for practice leaders on AI, BIM, software and digital priorities, before isolated decisions add more complexity.', format: 'Monthly', kind: 'Advisory', covers: ['A monthly 60-minute session', 'A rotating theme', 'Decision frameworks and comparisons', 'Questions between sessions', 'One practice membership'], href: '/advisory' },
-      { tagline: 'A focused cost question', title: 'Software & Licensing Audit', text: 'An independent, desk-based audit of what the practice pays for in software, how it is licensed and how much of it is used, to show where spend no longer matches what the practice needs.', format: 'Desk-based', kind: 'Audit', covers: ['What the practice pays for', 'Licences and their terms', 'How software is used', 'Overlaps and redundancy', 'Fit with the practice’s needs'] },
+      { tagline: 'A focused cost question', title: 'Software & Licensing Audit', text: 'An independent, desk-based audit of your software spend, licensing and use, showing where costs no longer match what the practice needs.', format: 'Desk-based', kind: 'Audit', covers: ['What the practice pays for', 'Licences and their terms', 'How software is used', 'Overlaps and redundancy', 'Fit with the practice’s needs'] },
     ]),
   },
   testimonials: {
@@ -94,12 +94,14 @@ export const homePage = {
   credentials: {
     tagline: 'Credentials',
     heading: 'Strategy built on real architecture practice',
-    text: 'Allister combines 25 years of architecture experience with BIM, Head of Technology and AEC software product expertise. His advice is grounded in how projects are actually delivered, how teams use tools and how vendor products perform in practice.',
+    // (2026-11-30) the middle of three panels: who Allister is and what
+    // ADDD brings, in the About page's verified facts
+    text: 'Allister has spent more than 25 years in architecture, as a BIM manager, a Head of Technology and in AEC software. ADDD’s advice comes from that experience of how projects are really delivered.',
     button: 'About Allister',
     buttonHref: '/about',
-    // the photograph beside the words: none yet (the page shows its
-    // placeholder until one is set in the Studio)
-    image: { path: '', alt: '' },
+    // the photographs either side of the words
+    image: { path: '/assets/images/allister-presenting.jpg', alt: 'Allister Lewis presenting at a lectern', width: 1440, height: 864 },
+    imageSecond: { path: '/assets/images/allister-keynote-stage.jpg', alt: 'Allister Lewis speaking on stage at RELEASE [AEC]', width: 1920, height: 1281 },
   },
   fit: {
     faqHeading: 'Questions & Answers',
@@ -134,12 +136,18 @@ export const homePage = {
   },
   research: {
     // on two lines: a line break written here starts the second
-    heading: 'Research\n& Insights',
+    // (2026-11-30: the reports' one name, Reports & Guides; was Research &
+    // Insights)
+    heading: 'Reports\n& Guides',
+    // the button to the Reports & Guides page, at the heading row's end
+    allButton: 'View all reports',
   },
   closingCta: {
     // (2026-11-16, at the user's word: much shorter; was "Make sense of
     // your technology setup")
-    heading: 'Start with clarity.',
+    // (2026-11-30, at the user's word: a natural invitation, the statement's
+    // own idea; was "Start with clarity.")
+    heading: 'Let’s look at how your practice really works.',
     primaryButton: 'Free Tech Stacks',
     primaryHref: '/stack-diagnostic',
     // the software marks that turn in the tiles round the words, in order
@@ -176,10 +184,11 @@ export const homePage = {
     // word that turns ("Work", then "shop" or "flow")
     services: keyed('nav-service', [
       { name: 'Workshop', stem: 'Work', words: ['shop', 'flow'], lines: ['A half-day practice workflow session,', 'followed by a written report.'], href: '/workshops-audits' },
+      // (2026-11-30, at the user's word) the Audit second, after the Workshop
+      { name: 'Licensing Audit', lines: ['What your practice pays for,', 'set against what it uses.'], href: '/software-licensing-audit' },
       { name: 'Early Stage Design', lines: ['A review of early-stage design,', 'before Revit or Archicad.'], href: '/before-revit' },
       { name: 'Tech Blueprint', lines: ['An eight-week practice-wide strategy', 'and a sequenced roadmap.'], href: '/technology-blueprint' },
       { name: 'ADDD Advisory', lines: ['Monthly advice on AI, BIM, software', 'and other digital priorities.'], href: '/advisory' },
-      { name: 'Licensing Audit', lines: ['What your practice pays for,', 'set against what it uses.'], href: '/software-licensing-audit' },
     ]),
     // the Resources dropdown's five tiles
     stacksTile: { name: 'Free Tech Stacks', text: 'See how software fits together across architecture workflows.', href: '/stack-diagnostic' },
@@ -203,6 +212,21 @@ export const homePage = {
     audienceQuestion: 'Which describes you?',
     practiceOption: 'I run or work in a practice',
     vendorOption: 'I sell to practices',
+    // (2026-11-30) under every newsletter form (NewsletterSignup.astro): who
+    // sends it, how often, how to leave, and the privacy notice; then the
+    // newsletter's dialog (SubscribeDialog.astro), in the About page's words
+    // in the Privacy Policy's own words for what a subscriber is sent
+    // (its section on the mailing list), so the two never disagree
+    // (2026-11-30) the shortest line that still says who sends, what (the
+    // newsletter and the promotional emails beyond it), and that it can be
+    // withdrawn; the Privacy Policy link follows it (UK GDPR art. 7(3), 13;
+    // PECR reg. 22)
+    note: 'Weekly newsletter and occasional ADDD event and service emails. Unsubscribe any time.',
+    privacyLink: 'Privacy Policy',
+    privacyHref: '/privacy-policy',
+    joinButton: 'Join the newsletter',
+    dialogHeading: 'Get ADDDitive in your inbox',
+    dialogText: 'Get the new tools, workflows and ideas worth your attention in one short weekly read.',
   },
 
   // The footer (Footer.astro): three columns of links, the signup, the
@@ -232,6 +256,8 @@ export const homePage = {
       // the legal pages (2026-11-25)
       { label: 'Privacy Policy', href: '/privacy-policy' },
       { label: 'Terms & Conditions', href: '/terms' },
+      // (2026-11-30) beside them, the Independence Statement
+      { label: 'Independence Statement', href: '/independence-statement' },
     ]),
     signupTagline: 'ADDDitive newsletter',
     signupHeading: 'Get ADDDitive in your inbox',

@@ -38,8 +38,20 @@
   margin: 0 auto;
 }
 .ws-head > .tagline { margin-bottom: 1rem; }
+/* a phone: the head on the page's left edge, as its other sections, not
+   centred over a ragged paragraph (2026-11-30, the mobile pass) */
+@media screen and (max-width: 767px) {
+  .ws-head { align-items: flex-start; text-align: left; margin-left: 0; }
+}
 .ws-head > .h2 { max-width: 37.5rem; text-wrap: balance; }
 .ws-head > .text-md { margin-top: 1.5rem; line-height: 1.5; }
+/* the standfirst at a reading measure (it ran to 98 characters a line
+   under Before Revit's heading, 2026-11-30 audit), its lines balanced
+   while centred */
+.ws-head > .text-md { max-width: 36rem; text-wrap: balance; }
+@media screen and (max-width: 767px) {
+  .ws-head > .text-md { text-wrap: pretty; }
+}
 .ws-head.is--left { align-items: flex-start; text-align: left; margin: 0; }
 
 /* The opening: the shared split hero (SplitHero.astro; styles.css,

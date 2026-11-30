@@ -237,7 +237,7 @@ export const techFirmsPage = {
     tagline: 'How it works',
     heading: 'From first call to reporting',
     measurementTitle: 'How success is measured',
-    measurement: 'For promotional partnerships, tracked links are agreed and set up before anything is published, and trial sign-ups are reported monthly where they apply. Views and impressions give context, but they are not treated as the only measure of commercial success. ADDD does not guarantee sign-ups or sales.',
+    measurement: 'For promotional partnerships, tracked links are agreed before anything is published, and trial sign-ups are reported monthly where they apply. Views and impressions give context, but are not the only measure of success. ADDD does not guarantee sign-ups or sales.',
     intelligenceMeasurement: 'Practice intelligence is measured differently: briefings arrive every quarter, against a scope agreed at the start, rather than against conversion figures.',
     independenceTitle: 'Editorial independence',
     independence: [
@@ -253,10 +253,12 @@ export const techFirmsPage = {
     timeline: {
       unit: 'step',
       stages: keyed('stage', [
-        { title: 'Discuss and assess fit', length: 1, when: 'First call', items: keyed('point', [{ label: 'Your objective', by: 'you' }, { label: 'Audience fit', by: 'addd' }]) },
-        { title: 'Agree the format', length: 1, when: 'Agreement', items: keyed('point', [{ label: 'Partnership', by: 'addd' }, { label: 'Deliverables', by: 'addd' }, { label: 'Measures', by: 'addd' }]) },
-        { title: 'Produce and deliver', length: 1, when: 'Production', items: keyed('point', [{ label: 'Content', by: 'addd' }, { label: 'Distribution', by: 'addd' }, { label: 'Intelligence briefing', by: 'optional' }]) },
-        { title: 'Report', length: 1, when: 'Reporting', items: keyed('point', [{ label: 'Reporting against the measures', by: 'addd' }]) },
+        // (2026-11-30: no timing words, so each is labelled Step 1–4; the
+        // old ones only repeated the titles)
+        { title: 'First call', length: 1, items: keyed('point', [{ label: 'Your objective', by: 'you' }, { label: 'Audience fit', by: 'addd' }]) },
+        { title: 'Agree the format', length: 1, items: keyed('point', [{ label: 'Partnership', by: 'addd' }, { label: 'Deliverables', by: 'addd' }, { label: 'Measures', by: 'addd' }]) },
+        { title: 'Produce and deliver', length: 1, items: keyed('point', [{ label: 'Content', by: 'addd' }, { label: 'Distribution', by: 'addd' }, { label: 'Intelligence briefing', by: 'optional' }]) },
+        { title: 'Report', length: 1, items: keyed('point', [{ label: 'Against the agreed measures', by: 'addd' }]) },
       ]),
     },
     keyAddd: 'ADDD',

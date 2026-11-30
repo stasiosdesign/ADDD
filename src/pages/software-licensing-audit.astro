@@ -6,8 +6,6 @@ import ClosingCta from "../components/ClosingCta.astro";
 import FaqPanel from "../components/FaqPanel.astro";
 import BookCallDialog from "../components/BookCallDialog.astro";
 import FaqSection from "../components/FaqSection.astro";
-import LayersDiagram from "../components/LayersDiagram.astro";
-import ProblemCard from "../components/ProblemCard.astro";
 import BookCallFloat from "../components/BookCallFloat.astro";
 import PlanNext from "../components/PlanNext.astro";
 import Img from "../components/Img.astro";
@@ -19,18 +17,28 @@ import { SLOTS, needOf } from "../images/slots";
 /*
   The Software & Licensing Audit (2026-11-30): ADDD's fifth service, a
   focused, desk-based audit of what a practice pays for in software, how it
-  is licensed and how it is used. Rebuilt from the service brief on the
-  parts the other service pages are made of, so it reads as one of the
-  family, in an order of its own:
+  is licensed and how it is used.
+
+  The second design (2026-11-30, at the user's word: the same words, given
+  room). The opening, the questions and the close are the family's; every
+  section between is composed for this page (licensing-audit.css), each a
+  little its own, light and ink taking turns, on the site's outer margins
+  (Grid Columns 1–12):
 
     01 the opening (BeforeRevitHero.astro: the press, in this page's words)
-    02 the problem: how software spend drifts, four problem cards, each
-       with its own Hairline drawing (problem-figures.js)
-    03 what we look at: the six areas, in the Technology Blueprint's tabs
-    04 what it is designed to give you, on the ink (the step cards)
-    05 who it is for: the roles that lead it and help with it
-    06 the audit beside the Technology Blueprint (Ongoing Advisory's table)
-    07 why ADDD: independence, with Allister's photograph
+    02 the problem: the heading held on the left while the four ways spend
+       drifts pass on the right, each with its own Hairline drawing
+       (problem-figures.js)
+    03 what we look at, on the ink: the six areas all in view, each its
+       mark, its name and its line
+    04 what it is designed to give you: four columns under large numerals,
+       the honest line set apart under them
+    05 who it is for, on white: the roles that lead it large, the ones who
+       help with it a step quieter
+    06 the audit beside the Technology Blueprint, on the ink: a table of
+       the page's own, its column lit; on a phone each row a pair
+    07 why ADDD: the independence first, large, then the photograph beside
+       the background and the two points
     08 where it can lead: the Blueprint and Ongoing Advisory (PlanNext)
     09 common questions, with the booking calendar; the closing section,
        its one button opening the calendar too
@@ -39,9 +47,8 @@ import { SLOTS, needOf } from "../images/slots";
   results (still to be settled with ADDD), so no price card and no
   timeline. Every word is the Software & Licensing Audit page document's
   in Sanity (studio/schemaTypes/pages/licensing-audit.ts), each falling
-  back to its own (src/sanity/defaults/licensing-audit.ts). Styles: the
-  shared service sections' (pages.css, advisory.css, plan.css) and
-  licensing-audit.css.
+  back to its own (src/sanity/defaults/licensing-audit.ts), and every
+  element showing one names its field for the Visual editor.
 */
 const { t, list, lines, img, items } = reader(await pageDocument(Astro.locals.sanity, "licensingAuditPage"), D);
 
@@ -56,6 +63,8 @@ const leads = lines("audience.leads");
 const supports = lines("audience.supports");
 const whyPhoto = img("why.image", needOf(SLOTS.whyPhoto));
 const pad = (n: number) => String(n).padStart(2, "0");
+const oursLabel = t("difference.oursLabel");
+const othersLabel = t("difference.othersLabel");
 
 // Where the panels under "Where it can lead" go when a panel sets no link of its own
 const ONWARD = ["/technology-blueprint", "/advisory"];
@@ -71,20 +80,20 @@ const onward = items("onward.links").map((panel) => ({
   buttonField: `onward.links.${panel.index}.button`,
 }));
 
-// The problem cards' drawings (Hairline: problem-figures.js), in the cards'
-// order: a row of lockers, some left closed (seats no one uses); a stack of
-// plates, one over another (tools that do the same job); a padlock (terms
-// that outlived their reasons); a plot that keeps climbing (costs that rise
-// on their own)
+// The problems' drawings (Hairline: problem-figures.js), in their order: a
+// row of lockers, some left closed (seats no one uses); a stack of plates,
+// one over another (tools that do the same job); a plot that keeps
+// climbing (costs that rise on their own). Three since 2026-11-30; a
+// fourth problem, should one be added, gets the padlock
 const PROBLEM_FIGURES = [
   { figure: "lockers", label: "A row of lockers, some of them never opened" },
   { figure: "stack", label: "A stack of plates, one laid over another" },
-  { figure: "padlock", label: "A padlock, closed" },
   { figure: "plot", label: "A line on a chart that keeps on climbing" },
+  { figure: "padlock", label: "A padlock, closed" },
 ];
 
-// The six areas' icons, drawn as the Technology Blueprint's are (the tab's
-// ink, currentColor), in the areas' order: the inventory (a register of
+// The six areas' marks, drawn as the Technology Blueprint's icons are (in
+// the ink, currentColor), in the areas' order: the inventory (a register of
 // rows), licensing (an agreement), utilisation (a gauge), cost (a stack of
 // coins), duplication (two overlapping squares) and fit (a tick in a ring)
 const AREA_ICONS = [
@@ -106,162 +115,145 @@ const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup"
   pageName="Software & Licensing Audit"
   doc={{ id: "licensingAuditPage" }}
 >
-<main class="page--grid page--licensing-audit">
+<main class="page--grid page--licensing-audit page--audit">
 
   <!-- 01 The opening (BeforeRevitHero.astro): dark, the label, the heading,
        the standfirst and the two buttons on the left, the press on the
        right in this page's words, held while the words scroll away and the
-       statement comes up. The main button opens the free call's calendar;
+       statement comes up. Its press is the page's own (press="ledger": the
+       ledger's rows landing across the seats in use, some empty); no note
+       on its frame, which the drawing says for itself. Its words are held
+       clear of the drawing (licensing-audit.css). The main button opens the free call's calendar;
        the second glides down to what the audit looks at. No row of
        practices: the audit has no engagements of its own to show yet. -->
-  <BeforeRevitHero label={t("hero.tagline")} heading={t("hero.heading")} lede={t("hero.lede")} statement={t("hero.statement")} marks={false}
-    words={{ frame: t("hero.figureFrame"), note: lines("hero.figureNote"), platform: t("hero.figurePlatform"), tags: lines("hero.figureTags") }}>
+  <BeforeRevitHero label={t("hero.tagline")} heading={t("hero.heading")} lede={t("hero.lede")} statement={t("hero.statement")} marks={false} press="ledger"
+    words={{ frame: t("hero.figureFrame"), platform: t("hero.figurePlatform"), tags: lines("hero.figureTags") }}>
     <Fragment slot="actions">
       <ActionButton {...BOOK}><span data-page-field="hero.primaryButton">{t("hero.primaryButton")}</span></ActionButton>
       <ActionButton href="#what-we-look-at" variant="secondary" arrow="down"><span data-page-field="hero.secondaryButton">{t("hero.secondaryButton")}</span></ActionButton>
     </Fragment>
   </BeforeRevitHero>
 
-  <!-- 02 The problem: the problem cards (ProblemCard.astro), each with its
-       own Hairline drawing on its field of dots, set out as a stair by the
-       scroll as the other service pages' are -->
-  <section class="section ws-section br-problems" id="overview">
+  <!-- 02 The problem: the heading and its line held on the left while the
+       four ways spend drifts pass on the right, one to a row, each its
+       Hairline drawing on a quiet field beside its words -->
+  <section class="section la-problem" id="overview" aria-labelledby="problem-heading">
     <div class="container">
-      <div class="ws-head">
+      <header class="la-problem__head">
         <p class="tagline" data-page-field="problem.tagline">{t("problem.tagline")}</p>
-        <h2 class="h2" data-split="heading" data-page-field="problem.heading">{t("problem.heading")}</h2>
-        <p class="text-md" data-page-field="problem.lede">{t("problem.lede")}</p>
-      </div>
-      <div data-problem-parallax class="problem-grid ws-problems">
+        <h2 class="h2" id="problem-heading" data-split="heading" data-page-field="problem.heading">{t("problem.heading")}</h2>
+        <p class="la-lede" data-page-field="problem.lede">{t("problem.lede")}</p>
+      </header>
+      <ol class="la-issues" role="list">
         {problems.map((tile, i) => (
-        <ProblemCard title={tile.title} text={tile.text} titleField={`problem.tiles.${i}.title`} textField={`problem.tiles.${i}.text`}>
-          <div class="problem-card__frame is--figure">
+        <li class="la-issue">
+          <div class="la-issue__figure problem-card__frame is--figure">
             <div class="problem-card__figure" data-problem-figure={PROBLEM_FIGURES[i % PROBLEM_FIGURES.length].figure} data-label={PROBLEM_FIGURES[i % PROBLEM_FIGURES.length].label}></div>
           </div>
-        </ProblemCard>
+          <div class="la-issue__words">
+            <h3 class="la-issue__title" data-page-field={`problem.tiles.${i}.title`}>{tile.title}</h3>
+            <p class="la-issue__text" data-page-field={`problem.tiles.${i}.text`}>{tile.text}</p>
+          </div>
+        </li>
         ))}
-      </div>
+      </ol>
     </div>
   </section>
 
-  <!-- 03 What we look at: the Technology Blueprint's tabs (pages.css,
-       .examine; tabs.js), the six areas on the left, each its number, name
-       and icon, and the open area's panel on the right -->
-  <section class="section examine-sec br-scope" id="what-we-look-at" aria-labelledby="scope-heading">
+  <!-- 03 What we look at, on the ink: the heading and its line, then the six
+       areas all in view, three to a row, each its mark, its name and its
+       line on a hairline -->
+  <section class="section section--dark la-scope" id="what-we-look-at" aria-labelledby="scope-heading">
     <div class="container">
-      <div class="br-scope__head">
+      <header class="la-scope__head">
         <p class="tagline" data-page-field="scope.tagline">{t("scope.tagline")}</p>
         <h2 class="h2" id="scope-heading" data-split="heading" data-page-field="scope.heading">{t("scope.heading")}</h2>
-        <p class="text-md" data-page-field="scope.lede">{t("scope.lede")}</p>
-      </div>
-      <div class="examine" data-tabs>
-        <div class="examine__list" role="tablist" aria-orientation="vertical" aria-label={t("scope.heading")} data-page-list="scope.areas">
-          {areas.map((area, i) => (
-          <button type="button" role="tab" class="examine__tab" id={`scope-tab-${i + 1}`} aria-controls={`scope-panel-${i + 1}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? undefined : "-1"} data-filter-status={i === 0 ? "active" : undefined} data-page-item={area._key}>
-            <span class="examine__tab-n" aria-hidden="true">{i + 1}</span>
-            <span class="examine__tab-label" data-page-item-field="title">{area.title}</span>
-            <span class="examine__ring" aria-hidden="true"><svg class="examine__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-miterlimit="10" set:html={iconOf(i)}></svg></span>
-          </button>
-          ))}
-        </div>
-        <div class="examine__stage">
-          <div class="examine__media" aria-hidden="true">
-            <LayersDiagram class="examine__diagram" />
-          </div>
-          {areas.map((area, i) => (
-          <div class:list={["examine__panel", { "is--active": i === 0 }]} role="tabpanel" id={`scope-panel-${i + 1}`} aria-labelledby={`scope-tab-${i + 1}`}>
-            <div class="examine__top">
-              <h3 class="examine__title" data-page-field={`scope.areas.${i}.text`}>{area.text}</h3>
-              <span class="examine__ring is--corner" aria-hidden="true"><svg class="examine__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-miterlimit="10" set:html={iconOf(i)}></svg></span>
-            </div>
-            <div class="examine__foot">
-              <p class="examine__big" aria-hidden="true">{pad(i + 1)}<span>/{pad(areas.length)}</span></p>
-              <p class="examine__small"><span>* {area.title}</span><span data-page-field="scope.panelLabel">{t("scope.panelLabel")}</span></p>
-            </div>
-          </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 What it is designed to give you: the step cards on the ink, set out
-       as a stair (advisory.css, .adv-gains), and the honest line under them -->
-  <section class="section section--dark adv-gains br-output" id="outcomes">
-    <div class="container">
-      <div class="section-title">
-        <p class="text-md" data-page-field="outcomes.lede">{t("outcomes.lede")}</p>
-        <div class="section-title__body">
-          <p class="tagline" data-page-field="outcomes.tagline">{t("outcomes.tagline")}</p>
-          <h2 class="h2" data-split="heading" data-page-field="outcomes.heading">{t("outcomes.heading")}</h2>
-        </div>
-      </div>
-
-      <div class="adv-gains__row" data-problem-parallax data-problem-parallax-step="2.5" data-page-list="outcomes.items">
-        {outcomes.map((item, i) => (
-        <article class="step-card adv-gain" data-page-item={item._key}>
-          <header class="step-card__head">
-            <span class="step-card__badge" aria-hidden="true">{pad(i + 1)}</span>
-            <h3 class="step-card__title" data-page-item-field="title">{item.title}</h3>
-          </header>
-          <div class="step-card__foot">
-            <p class="step-card__p" data-page-item-field="text">{item.text}</p>
-          </div>
-        </article>
+      </header>
+      <p class="la-lede la-scope__lede" data-page-field="scope.lede">{t("scope.lede")}</p>
+      <ol class="la-areas" role="list" data-page-list="scope.areas">
+        {areas.map((area, i) => (
+        <li class="la-area" data-page-item={area._key}>
+          <span class="la-area__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-miterlimit="10" set:html={iconOf(i)}></svg></span>
+          <h3 class="la-area__title" data-page-item-field="title">{area.title}</h3>
+          <p class="la-area__text" data-page-item-field="text">{area.text}</p>
+        </li>
         ))}
-      </div>
-
-      <p class="br-output__aim"><span class="br-mark" aria-hidden="true"></span><span data-page-field="outcomes.statement">{t("outcomes.statement")}</span></p>
+      </ol>
     </div>
   </section>
 
-  <!-- 05 Who it is for: the head on the left, and on the right the two
-       lists of roles on the site's dotted rules, the ones who lead it and
-       the ones who help (licensing-audit.css) -->
-  <section class="section la-audience" id="who-its-for">
+  <!-- 04 What it is designed to give you: the heading with its line beside
+       it, then the four outcomes in columns under large numerals, and the
+       honest line set apart under them -->
+  <section class="section la-outcomes" id="outcomes" aria-labelledby="outcomes-heading">
     <div class="container">
-      <div class="la-audience__head">
+      <header class="la-outcomes__head">
+        <p class="tagline" data-page-field="outcomes.tagline">{t("outcomes.tagline")}</p>
+        <h2 class="h2" id="outcomes-heading" data-split="heading" data-page-field="outcomes.heading">{t("outcomes.heading")}</h2>
+      </header>
+      <p class="la-lede la-outcomes__lede" data-page-field="outcomes.lede">{t("outcomes.lede")}</p>
+      <ol class="la-outcomes__list" role="list" data-page-list="outcomes.items">
+        {outcomes.map((item, i) => (
+        <li class="la-outcome" data-page-item={item._key}>
+          <span class="la-outcome__n" aria-hidden="true">{pad(i + 1)}</span>
+          <h3 class="la-outcome__title" data-page-item-field="title">{item.title}</h3>
+          <p class="la-outcome__text" data-page-item-field="text">{item.text}</p>
+        </li>
+        ))}
+      </ol>
+      <p class="la-outcomes__aim"><span class="br-mark" aria-hidden="true"></span><span data-page-field="outcomes.statement">{t("outcomes.statement")}</span></p>
+    </div>
+  </section>
+
+  <!-- 05 Who it is for, on white: the heading large across, its line under
+       it; then the roles that lead it, large, and the ones who help, a
+       step quieter, each on the site's dotted rule -->
+  <section class="section la-audience" id="who-its-for" aria-labelledby="audience-heading">
+    <div class="container">
+      <header class="la-audience__head">
         <p class="tagline" data-page-field="audience.tagline">{t("audience.tagline")}</p>
-        <h2 class="h2" data-split="heading" data-page-field="audience.heading">{t("audience.heading")}</h2>
-        <p class="text-md la-audience__lede" data-page-field="audience.lede">{t("audience.lede")}</p>
+        <h2 class="h2" id="audience-heading" data-split="heading" data-page-field="audience.heading">{t("audience.heading")}</h2>
+        <p class="la-lede la-audience__lede" data-page-field="audience.lede">{t("audience.lede")}</p>
+      </header>
+      <div class="la-roles is--lead">
+        <p class="la-roles__label" data-page-field="audience.leadsLabel">{t("audience.leadsLabel")}</p>
+        <ul class="la-roles__list" role="list" data-page-block="audience.leads">
+          {leads.map((role) => <li>{role}</li>)}
+        </ul>
       </div>
-      <div class="la-audience__lists">
-        <div class="la-roles">
-          <p class="tagline tagline--sm la-roles__label" data-page-field="audience.leadsLabel">{t("audience.leadsLabel")}</p>
-          <ul class="la-roles__list" role="list" data-page-block="audience.leads">
-            {leads.map((role) => <li>{role}</li>)}
-          </ul>
-        </div>
-        <div class="la-roles is--support">
-          <p class="tagline tagline--sm la-roles__label" data-page-field="audience.supportsLabel">{t("audience.supportsLabel")}</p>
-          <ul class="la-roles__list" role="list" data-page-block="audience.supports">
-            {supports.map((role) => <li>{role}</li>)}
-          </ul>
-        </div>
+      <div class="la-roles is--support">
+        <p class="la-roles__label" data-page-field="audience.supportsLabel">{t("audience.supportsLabel")}</p>
+        <ul class="la-roles__list" role="list" data-page-block="audience.supports">
+          {supports.map((role) => <li>{role}</li>)}
+        </ul>
       </div>
     </div>
   </section>
 
-  <!-- 06 The audit beside the Technology Blueprint: Ongoing Advisory's
-       table on the ink (pages.css, .adv-compare), the audit's column lit -->
-  <section class="section section--dark adv-compare-sec la-compare">
+  <!-- 06 The audit beside the Technology Blueprint, on the ink: the heading
+       and its line, then the comparison, the audit's column lit. A table of
+       the page's own: on a phone each row stands as a pair, each answer
+       under the name of the service it belongs to (data-col) -->
+  <section class="section section--dark la-compare" aria-labelledby="compare-heading">
     <div class="container">
-      <div class="section-title adv-compare__title">
-        <div class="section-title__body">
-          <h2 class="h2" data-split="heading" data-page-field="difference.heading">{t("difference.heading")}</h2>
-          <p class="text-md la-compare__lede" data-page-field="difference.lede">{t("difference.lede")}</p>
-        </div>
-      </div>
-      <table class="adv-compare is--long" role="table">
-        <thead role="rowgroup">
-          <tr role="row"><th role="columnheader"><span class="visually-hidden" data-page-field="difference.rowsLabel">{t("difference.rowsLabel")}</span></th><th class="is--ours" role="columnheader" scope="col" data-page-field="difference.oursLabel">{t("difference.oursLabel")}</th><th role="columnheader" scope="col" data-page-field="difference.othersLabel">{t("difference.othersLabel")}</th></tr>
+      <header class="la-compare__head">
+        <h2 class="h2" id="compare-heading" data-split="heading" data-page-field="difference.heading">{t("difference.heading")}</h2>
+        <p class="la-lede la-compare__lede" data-page-field="difference.lede">{t("difference.lede")}</p>
+      </header>
+      <table class="la-table">
+        <thead>
+          <tr>
+            <th scope="col" class="la-table__corner"><span class="visually-hidden" data-page-field="difference.rowsLabel">{t("difference.rowsLabel")}</span></th>
+            <th scope="col" class="is--ours" data-page-field="difference.oursLabel">{oursLabel}</th>
+            <th scope="col" data-page-field="difference.othersLabel">{othersLabel}</th>
+          </tr>
         </thead>
-        <tbody role="rowgroup" data-page-list="difference.rows">
+        <tbody data-page-list="difference.rows">
           {rows.map((row) => (
-          <tr role="row" data-page-item={row._key}>
-            <th role="rowheader" scope="row" data-page-item-field="label">{row.label}</th>
-            <td role="cell" class="is--ours"><span class="adv-compare__mark" aria-hidden="true"></span><span data-page-item-field="ours">{row.ours}</span></td>
-            <td role="cell"><span data-page-item-field="others">{row.others}</span></td>
+          <tr data-page-item={row._key}>
+            <th scope="row" data-page-item-field="label">{row.label}</th>
+            <td class="is--ours" data-col={oursLabel}><span data-page-item-field="ours">{row.ours}</span></td>
+            <td data-col={othersLabel}><span data-page-item-field="others">{row.others}</span></td>
           </tr>
           ))}
         </tbody>
@@ -269,34 +261,32 @@ const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup"
     </div>
   </section>
 
-  <!-- 07 Why ADDD: the homepage's credentials (styles.css, .creds), as Early
-       Stage Design's: the head, then Allister's photograph beside the words
-       and the two points on the site's dotted rule -->
-  <section class="section br-why">
+  <!-- 07 Why ADDD: the heading, and the independence large beside it; then
+       Allister's photograph, and beside it the background and the two
+       points on the site's dotted rule -->
+  <section class="section la-why" aria-labelledby="why-heading">
     <div class="container">
-      <div class="creds__title">
+      <header class="la-why__head">
         <p class="tagline" data-page-field="why.tagline">{t("why.tagline")}</p>
-        <h2 class="h2" data-split="heading" data-page-field="why.heading">{t("why.heading")}</h2>
-      </div>
-      <div class="creds__grid">
-        <div class="creds__media">
-          <Img image={sized(whyPhoto.src, "whyPhoto")} class="br-why__photo" width={whyPhoto.width ?? 960} height={whyPhoto.height ?? 640} alt={whyPhoto.alt} loading="lazy" decoding="async" draggable="false" data-page-field="why.image" data-page-width={needOf(SLOTS.whyPhoto)} />
-        </div>
-        <div class="creds__text">
-          <p class="text-md" data-page-field="why.lede">{t("why.lede")}</p>
-          <p data-page-field="why.text">{t("why.text")}</p>
-          <ul class="br-points" role="list" data-page-list="why.points">
-            {points.map((point) => (
-            <li data-page-item={point._key}>
-              <span class="br-mark" aria-hidden="true"></span>
-              <span class="br-points__words">
-                <span class="br-points__title" data-page-item-field="title">{point.title}</span>
-                <span class="br-points__text" data-page-item-field="text">{point.text}</span>
-              </span>
-            </li>
-            ))}
-          </ul>
-        </div>
+        <h2 class="h2" id="why-heading" data-split="heading" data-page-field="why.heading">{t("why.heading")}</h2>
+      </header>
+      <p class="la-why__lede" data-page-field="why.lede">{t("why.lede")}</p>
+      <figure class="la-why__media">
+        <Img image={sized(whyPhoto.src, "whyPhoto")} class="la-why__photo" width={whyPhoto.width ?? 960} height={whyPhoto.height ?? 640} alt={whyPhoto.alt} loading="lazy" decoding="async" draggable="false" data-page-field="why.image" data-page-width={needOf(SLOTS.whyPhoto)} />
+      </figure>
+      <div class="la-why__words">
+        <p class="la-why__text" data-page-field="why.text">{t("why.text")}</p>
+        <ul class="la-points" role="list" data-page-list="why.points">
+          {points.map((point) => (
+          <li class="la-point" data-page-item={point._key}>
+            <span class="br-mark" aria-hidden="true"></span>
+            <span class="la-point__words">
+              <span class="la-point__title" data-page-item-field="title">{point.title}</span>
+              <span class="la-point__text" data-page-item-field="text">{point.text}</span>
+            </span>
+          </li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>

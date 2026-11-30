@@ -39,7 +39,7 @@ export function initInsightSlider(container) {
 
     const minScale = Number(root.dataset.scale ?? 0.72);
     const maxRotation = Number(root.dataset.rotate ?? -5);
-    // data-slider-fill (the homepage's Research & Insights, 2026-11-05): the
+    // data-slider-fill (the homepage's Reports & Guides, since 2026-11-05): the
     // deck stops when its last card reaches the viewport's right edge, so the
     // row is always full; without it, it runs on until the last card alone
     // is left at the front
@@ -93,8 +93,7 @@ export function initInsightSlider(container) {
 
     function syncControls() {
       dots.forEach((d, i) => d.classList.toggle("is--active", i === index));
-      // the deck's front card (the homepage's editorial cards light it on a
-      // touch screen, where nothing is pointed at: styles.css)
+      // the deck's front card, marked for styling (is--current)
       slides.forEach((s, i) => s.classList.toggle("is--current", i === index));
       if (prevBtn) prevBtn.disabled = index <= 0;
       if (nextBtn) nextBtn.disabled = index >= last;

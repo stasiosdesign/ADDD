@@ -1,89 +1,146 @@
 /* ============================================================
-   Stage timeline (StageTimeline.astro), 2026-11-16 after the user's
-   reference: a staircase of stages. A row per stage under a dashed rule,
-   its number at the left; its box over the units of the run it takes, a
-   solid rule along its top with a square at its start, its title in
-   capitals, its items each with a small square; the box's ground a soft
-   shade fading down. On an ink section (is--dark) the same in white.
+   Stage timeline (StageTimeline.astro), 2026-11-30, second pass: the
+   segmented bar after the user's reference, in white and tonal greys on
+   the ink. One prominent bar across, a segment per stage, solid and
+   finely striped in turn; a thin line dropping from each segment's start
+   (and one closing the last); by the line, the stage's timing words small
+   over its title large; down the line, its points, each a small circle on
+   the line with a short bold label beside it.
+
+   Each stage a column of the track (--tl-cols, timelineColumns in
+   src/sanity/timeline.ts): its segment as long as its length (--tl-unit
+   to a half unit), never shorter than --tl-min. Longer than the frame,
+   the track runs past it and is dragged sideways (stage-timeline.js:
+   is--draggable). On an ink section (is--dark) the bar and words are
+   white; on white, ink.
    ============================================================ */
 .stage-timeline {
   --tl-ink: var(--c-text);
-  --tl-soft: color-mix(in srgb, var(--tl-ink) 58%, transparent);
-  --tl-dash: color-mix(in srgb, var(--tl-ink) 28%, transparent);
-  --tl-shade: color-mix(in srgb, var(--tl-ink) 6%, transparent);
-  --tl-you: color-mix(in srgb, var(--tl-ink) 32%, transparent);
-  --tl-num: 4rem;
-  --tl-sq: 0.5625rem;
+  --tl-ground: var(--c-white);
+  --tl-soft: color-mix(in srgb, var(--tl-ink) 56%, transparent);
+  --tl-line: color-mix(in srgb, var(--tl-ink) 20%, transparent);
+  --tl-line-lit: color-mix(in srgb, var(--tl-ink) 46%, transparent);
+  --tl-solid: color-mix(in srgb, var(--tl-ink) 88%, var(--tl-ground));
+  --tl-stripe: color-mix(in srgb, var(--tl-ink) 46%, transparent);
+  --tl-stripe-lit: color-mix(in srgb, var(--tl-ink) 72%, transparent);
+  --tl-you: color-mix(in srgb, var(--tl-ink) 42%, var(--tl-ground));
+  /* a stage's shortest, and its length to a half unit (half a week) */
+  --tl-min: 24rem;
+  --tl-unit: 7rem;
+  /* the bar's height, the stripes' pitch, the room from the line to the
+     words, and a point's circle */
+  --tl-bar: 3.5rem;
+  --tl-pitch: 6px;
+  --tl-inset: 1.25rem;
+  --tl-dot: 0.5625rem;
+  position: relative;
   color: var(--tl-ink);
 }
 .stage-timeline.is--dark {
   --tl-ink: var(--c-white);
-  --tl-dash: rgba(255, 255, 255, 0.24);
-  --tl-shade: rgba(255, 255, 255, 0.06);
-  --tl-you: rgba(255, 255, 255, 0.4);
-}
-.stage-timeline__rows { margin: 0; padding: 0; list-style: none; }
-
-/* a row: its number, then the run's units; a dashed rule over it */
-.stage-timeline__row {
-  display: grid;
-  grid-template-columns: var(--tl-num) repeat(var(--tl-count), minmax(0, 1fr));
-  align-items: start;
-  background: linear-gradient(to right, var(--tl-dash) 4px, transparent 4px) 0 0 / 8px 1px repeat-x;
-}
-.stage-timeline__num {
-  grid-column: 1;
-  grid-row: 1;
-  padding-top: 1.375rem;
-  font-family: var(--font-mono);
-  font-size: max(11.5px, 0.75rem);
-  letter-spacing: var(--label-tracking);
-  color: var(--tl-soft);
+  --tl-ground: var(--c-dark-fg);
+  --tl-line: rgba(255, 255, 255, 0.2);
+  --tl-line-lit: rgba(255, 255, 255, 0.5);
+  --tl-solid: #e8e8e6;
+  --tl-stripe: rgba(255, 255, 255, 0.46);
+  --tl-stripe-lit: rgba(255, 255, 255, 0.72);
+  --tl-you: #7a7a78;
 }
 
-/* the box: a solid rule along its top, a square at its start */
-.stage-timeline__box {
-  grid-row: 1;
+/* The frame the track moves in. In a section it runs out to the
+   section's edges (the page gutter either side), so a dragged stage
+   slides out to the edge of the screen rather than stopping at the text
+   line; the track itself still starts and ends on the text line. */
+.stage-timeline__viewport {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+.section .stage-timeline__viewport {
+  margin-inline: calc(-1 * var(--page-pad));
+  padding-inline: var(--page-pad);
+}
+.stage-timeline__viewport:focus-visible {
+  outline: 1px solid var(--tl-line-lit);
+  outline-offset: 0.5rem;
+}
+
+/* The track: a column per stage, three rows shared by all of them (the
+   bar, the words under it, the points), so every title starts on one
+   line and every first point on another, however the words wrap */
+.stage-timeline__rows {
   position: relative;
-  min-width: 0;
-  padding: 1.25rem 1rem 1.5rem;
-  border-top: 2px solid var(--tl-ink);
-  margin-top: -1px;
-  background: linear-gradient(to bottom, var(--tl-shade), transparent);
+  display: grid;
+  grid-template-columns: var(--tl-cols, repeat(auto-fit, minmax(var(--tl-min), 1fr)));
+  grid-template-rows: auto auto 1fr;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.stage-timeline__box::before {
+.stage-timeline__row {
+  position: relative;
+  display: grid;
+  grid-row: 1 / span 3;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+/* the thin line from the segment's start, down past its last point; the
+   last stage's closing line at its end */
+.stage-timeline__row::before,
+.stage-timeline__row:last-child::after {
   content: "";
   position: absolute;
-  left: calc(var(--tl-sq) / -2);
-  top: calc(var(--tl-sq) / -2 - 1px);
-  width: var(--tl-sq);
-  height: var(--tl-sq);
-  background: var(--tl-ink);
+  top: var(--tl-bar);
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--tl-line);
+  transition: background-color 0.3s ease;
 }
-.stage-timeline__title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  margin: 0;
-  font-family: var(--font-body, inherit);
-  font-size: max(12.5px, 0.875rem);
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+.stage-timeline__row:last-child::after { left: auto; right: 0; }
+
+/* the bar's segment: solid, then finely striped (thin upright lines), in
+   turn; a hair of the ground between one and the next */
+.stage-timeline__bar {
+  display: block;
+  height: var(--tl-bar);
+  margin-right: 2px;
+  background: var(--tl-solid);
+  transition: background-color 0.3s ease;
 }
-.stage-timeline__when {
-  font-family: var(--font-mono);
-  font-size: max(11px, 0.6875rem);
-  font-weight: 400;
-  letter-spacing: var(--label-tracking);
-  color: var(--tl-soft);
+.stage-timeline__row:last-child .stage-timeline__bar { margin-right: 0; }
+.stage-timeline__row:nth-child(even) .stage-timeline__bar {
+  background: repeating-linear-gradient(90deg, var(--tl-stripe) 0 1px, transparent 1px var(--tl-pitch));
 }
 
-/* its items, each with a square: ink (ADDD), grey (your team), hollow
-   (optional) */
+/* under the segment's start, by the line: its timing words small, its
+   title large */
+.stage-timeline__head {
+  min-width: 0;
+  padding: 1.75rem 2.5rem 0 var(--tl-inset);
+}
+.stage-timeline__when {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-meta, var(--font-body));
+  font-size: var(--t-meta, 0.8125rem);
+  letter-spacing: var(--meta-tracking, -0.01em);
+  text-transform: var(--meta-case, none);
+  line-height: 1.3;
+  color: var(--tl-soft);
+}
+.stage-timeline__when[hidden] { display: none; }
+.stage-timeline__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--t-h3, 2.75rem);
+  font-weight: var(--fw-body, 400);
+  line-height: 1.05;
+  letter-spacing: calc(var(--primary-tracking, -0.01em) - 0.03em);
+  text-wrap: balance;
+}
+
+/* down the line, its points: a small circle on the line, the label beside
+   it in bold. The circle filled (ADDD), grey (your team) or hollow
+   (optional), ringed in the ground so the line stops short of it */
 .stage-timeline__items,
 .stage-timeline__key {
   margin: 0;
@@ -93,50 +150,149 @@
 .stage-timeline__items {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  gap: 1.375rem;
+  padding: 3rem 2.5rem 1.75rem var(--tl-inset);
 }
-.stage-timeline__items li,
-.stage-timeline__key li {
-  display: flex;
-  align-items: baseline;
-  gap: 0.625rem;
-  font-size: max(12px, 0.8125rem);
-  font-weight: 400;
-  line-height: 1.35;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+.stage-timeline__items li {
+  position: relative;
+  font-size: var(--t-rg, 1rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: var(--primary-tracking, -0.01em);
 }
 .stage-timeline__items li::before,
 .stage-timeline__key li::before {
   content: "";
   flex: none;
-  width: 0.6875rem;
-  height: 0.6875rem;
-  translate: 0 0.08em;
+  width: var(--tl-dot);
+  height: var(--tl-dot);
+  border-radius: 50%;
   background: var(--tl-ink);
 }
-.stage-timeline__items li.is--you::before,
-.stage-timeline__key li.is--you::before { background: var(--tl-you); }
-.stage-timeline__items li.is--optional::before,
-.stage-timeline__key li.is--optional::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--tl-ink); }
+.stage-timeline__items li::before {
+  position: absolute;
+  /* centred on the line, at the label's first line */
+  left: calc(-1 * var(--tl-inset) - var(--tl-dot) / 2 + 0.5px);
+  top: calc(0.65em - var(--tl-dot) / 2);
+  box-shadow: 0 0 0 0.3125rem var(--tl-ground);
+}
+.stage-timeline__items li.is--you,
+.stage-timeline__items li.is--optional { font-weight: 500; }
+.stage-timeline__items li.is--you { color: color-mix(in srgb, var(--tl-ink) 78%, transparent); }
+.stage-timeline__items li.is--optional { color: var(--tl-soft); }
+:is(.stage-timeline__items, .stage-timeline__key) li.is--you::before { background: var(--tl-you); }
+:is(.stage-timeline__items, .stage-timeline__key) li.is--optional::before {
+  background: var(--tl-ground);
+  box-shadow: inset 0 0 0 1px var(--tl-ink), 0 0 0 0.3125rem var(--tl-ground);
+}
+.stage-timeline__key li.is--optional::before { box-shadow: inset 0 0 0 1px var(--tl-ink); }
 
-/* the key, under the chart, after the last row's dashed rule */
+/* the key, under the chart, out of the way of the drag */
 .stage-timeline__key {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 2rem;
-  margin-top: 2.5rem;
-  padding-top: 1.25rem;
-  background: linear-gradient(to right, var(--tl-dash) 4px, transparent 4px) 0 0 / 8px 1px repeat-x;
+  margin-top: 3rem;
 }
-.stage-timeline__key li { font-family: var(--font-mono); font-size: max(11px, 0.6875rem); letter-spacing: var(--label-tracking); color: var(--tl-soft); }
+.stage-timeline__key li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-meta, var(--font-body));
+  font-size: var(--t-meta, 0.8125rem);
+  letter-spacing: var(--meta-tracking, -0.01em);
+  text-transform: var(--meta-case, none);
+  color: var(--tl-soft);
+}
+.stage-timeline__key li::before { width: 0.4375rem; height: 0.4375rem; }
 
-/* Below 992px: every box takes the row's width */
-/* (2026-11-29, the responsive pass: to 1199px) between 992 and 1200 a
-   week was about 110px wide, too narrow for its words, and the last
-   stage's ran out past the box */
-@media screen and (max-width: 1199px) {
-  .stage-timeline { --tl-num: 3rem; }
-  .stage-timeline__box { grid-column: 2 / -1 !important; }
+/* A pointed-at stage: its segment and its line a step brighter (not
+   while the chart is being dragged) */
+@media (hover: hover) and (pointer: fine) {
+  .stage-timeline:not(.is--dragging) .stage-timeline__row:hover::before { background: var(--tl-line-lit); }
+  .stage-timeline:not(.is--dragging) .stage-timeline__row:nth-child(odd):hover .stage-timeline__bar { background-color: var(--tl-ink); }
+  .stage-timeline:not(.is--dragging) .stage-timeline__row:nth-child(even):hover .stage-timeline__bar {
+    background: repeating-linear-gradient(90deg, var(--tl-stripe-lit) 0 1px, transparent 1px var(--tl-pitch));
+  }
+}
+
+/* Draggable (more stages than room): the hand, and no selecting words
+   while dragging */
+.stage-timeline.is--draggable .stage-timeline__rows { cursor: grab; }
+.stage-timeline.is--dragging .stage-timeline__rows { cursor: grabbing; user-select: none; }
+
+/* A tablet: a stage a little under half the frame, so two and part of a
+   third show and say there is more */
+@media screen and (min-width: 768px) and (max-width: 991px) {
+  .stage-timeline {
+    --tl-min: 20rem;
+    --tl-unit: 5.5rem;
+    --tl-bar: 3rem;
+  }
+  .stage-timeline__head { padding-right: 2rem; }
+  .stage-timeline__items { padding-top: 2.5rem; padding-right: 2rem; }
+}
+
+/* Phones: a stage about four fifths of the screen, so the next one shows
+   at the edge and says there is more */
+@media screen and (max-width: 767px) {
+  .stage-timeline {
+    --tl-min: min(19rem, 80vw);
+    --tl-unit: 3.5rem;
+    --tl-bar: 2.5rem;
+    --tl-pitch: 5px;
+    --tl-inset: 1rem;
+  }
+  .stage-timeline__head { padding-top: 1.25rem; padding-right: 1.5rem; }
+  .stage-timeline__when { margin-bottom: 0.5rem; }
+  .stage-timeline__items { gap: 1.125rem; padding-top: 2rem; padding-right: 1.5rem; padding-bottom: 1.25rem; }
+  .stage-timeline__items li { font-size: var(--t-sm); }
+  .stage-timeline__key { margin-top: 2.25rem; gap: 0.75rem 1.5rem; }
+}
+
+/* ------------------------------------------------------------
+   The "Drag" circle (stage-timeline.js): follows a mouse over a timeline
+   that can be dragged, down and right of the pointer, which stays as it
+   is. One for the page, on <body>, fixed; never takes a pointer event.
+   ------------------------------------------------------------ */
+.stage-timeline-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 90;
+  pointer-events: none;
+}
+.stage-timeline-cursor__disc {
+  position: absolute;
+  left: 0.875rem;
+  top: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 5.25rem;
+  height: 5.25rem;
+  border-radius: 50%;
+  background: var(--c-text);
+  color: var(--c-white);
+  font-family: var(--font-mono);
+  font-size: max(11px, 0.6875rem);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  transform-origin: 0 0;
+  /* hidden until stage-timeline.js brings it in (opacity and scale) */
+  opacity: 0;
+  visibility: hidden;
+}
+.stage-timeline-cursor__dot {
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+/* on an ink section: the light disc, ink words */
+.stage-timeline-cursor.is--dark .stage-timeline-cursor__disc {
+  background: var(--c-light-fg, #f0f0f0);
+  color: var(--c-text);
 }

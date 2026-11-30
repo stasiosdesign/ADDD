@@ -74,11 +74,23 @@ const themePhoto = (i: number) => PHOTOS[i % Math.max(1, PHOTOS.length)] ?? THEM
 // the bento's small drawings: their words (structure.* in Sanity)
 const chips = items("structure.chips").map((c) => [c.t("name"), Boolean(c.block.on)] as [string, boolean]);
 const chipRows: [string, boolean][][] = [chips.slice(0, Math.ceil(chips.length / 2)), chips.slice(Math.ceil(chips.length / 2))];
-// How it Works (2026-11-05, after the user's reference; tidied 2026-11-16):
-// four panels two by two, each its words at the top and a small drawing of
-// its own along its foot
+// How it Works (2026-11-05, after the user's reference; tidied 2026-11-16;
+// redrawn 2026-11-30 after the user's second reference): four hairline
+// panels two by two, each a drawing of its own on a dotted sheet above its
+// words (advisory.css; advisory-bento.js brings each drawing in once)
 const BENTO = ["sessions", "guidance", "tools", "membership"] as const;
-// the first panel's chips: themes that come round, those in session dark
+// 01: a year of monthly sessions, the week each month's session fell in (a
+// drawing, not a schedule), lit a step stronger month by month
+const SESSION_WEEKS = [1, 2, 0, 1, 3, 2, 1, 0, 2, 1, 3, 1];
+// 03: the framework as a comparison table: each row its criterion's length
+// and three marks (o open, f filled, x the one chosen); the middle row is the
+// question being decided
+const TOOL_ROWS: [number, ...("o" | "f" | "x")[]][] = [
+  [72, "f", "o", "f"],
+  [58, "o", "x", "o"],
+  [80, "f", "f", "o"],
+  [46, "o", "f", "f"],
+];
 
 // a booking or enquiry button: the free call's calendar (BookCallDialog.astro,
 // "book-call"), as Book a Call opens it (2026-11-05)
@@ -134,64 +146,123 @@ const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup"
         <h2 class="h2" data-split="heading" data-page-field="structure.heading">{t("structure.heading")}</h2>
       </div>
 
-      <div class="adv-bento" data-page-list="structure.tiles">
+      <div class="adv-bento" data-page-list="structure.tiles" data-adv-bento>
         {structureTiles.slice(0, 4).map((item, i) => (
-        <article class:list={["adv-bento__cell", `is--${BENTO[i]}`]} data-page-item={item._key}>
+        <article class:list={["adv-bento__cell", `is--${BENTO[i]}`]} data-page-item={item._key} data-bento-cell>
+          <!-- the panel's drawing, on a dotted sheet of its own; every word
+               in it is the Studio's -->
+          <div class:list={["adv-fig", `is--${BENTO[i]}`]} aria-hidden="true">
+            {BENTO[i] === "sessions" && (<Fragment>
+            <!-- a year of sessions, one a month, each lit a step stronger
+                 (they compound), and the themes that come round under it,
+                 those in session dark -->
+            <div class="adv-sched">
+              <div class="adv-cal">
+                {SESSION_WEEKS.map((week, m) => (
+                <div class="adv-cal__month">
+                  <span class="adv-cal__num">{pad2(m + 1)}</span>
+                  {[0, 1, 2, 3].map((w) => w === week
+                    ? <span class="adv-cal__wk is--session" style={`--i:${m};--lit:${(0.3 + (0.7 * m) / 11).toFixed(2)}`}></span>
+                    : <span class="adv-cal__wk"></span>)}
+                </div>
+                ))}
+              </div>
+              <div class="adv-chips">
+                {chipRows.map((row) => (
+                <div class="adv-chips__row">
+                  {row.map(([name, on]) => <span class:list={["adv-chip", { "is--on": on }]}>{name}</span>)}
+                </div>
+                ))}
+              </div>
+            </div>
+            </Fragment>
+            )}
+
+            {BENTO[i] === "guidance" && (<Fragment>
+            <!-- from one session to the next along a dotted line, the
+                 questions raised between them (red) dropping into the
+                 shared channel, where they are answered (ink) -->
+            <div class="adv-guide">
+              <span class="adv-guide__session"><span class="adv-guide__num">01</span><span class="adv-fig__label" data-page-field="structure.sessionLabel">{t("structure.sessionLabel")}</span></span>
+              <span class="adv-guide__line">
+                {[0, 1, 2].map((k) => <i class="adv-guide__q" style={`--i:${k}`}></i>)}
+              </span>
+              <span class="adv-guide__session"><span class="adv-guide__num">02</span><span class="adv-fig__label" data-page-field="structure.sessionLabel">{t("structure.sessionLabel")}</span></span>
+              <span class="adv-guide__channel">
+                <span class="adv-guide__head"><span class="adv-fig__label"><span>[ </span><span data-page-field="structure.channelLabel">{t("structure.channelLabel")}</span><span> ]</span></span><span class="adv-guide__ctl"><i></i><i></i><i></i></span></span>
+                <span class="adv-guide__thread">
+                  {[["q", 78, 46], ["a", 64, 82], ["q", 52, 0]].map(([who, a, b], k) => (
+                  <span class:list={["adv-guide__msg", `is--${who}`]} style={`--i:${k}`}>
+                    <i class="adv-guide__who"></i>
+                    <span class="adv-guide__lines"><i style={`--w:${a}%`}></i>{b ? <i style={`--w:${b}%`}></i> : null}</span>
+                  </span>
+                  ))}
+                </span>
+              </span>
+            </div>
+            </Fragment>
+            )}
+
+            {BENTO[i] === "tools" && (<Fragment>
+            <!-- a question, through a framework (a comparison table on a
+                 stack of others), to a decision: the question's row lit
+                 and its answer marked -->
+            <div class="adv-tool">
+              <span class="adv-tool__end is--start"><i class="adv-tool__dot"></i></span>
+              <span class="adv-tool__wire"></span>
+              <span class="adv-tool__stack">
+                <span class="adv-tool__sheet is--back2"></span>
+                <span class="adv-tool__sheet is--back1"></span>
+                <span class="adv-tool__sheet is--front">
+                  <span class="adv-tool__matrix">
+                    <span class="adv-tool__cell is--head"><i style="--w:44%"></i></span>
+                    {[0, 1, 2].map(() => <span class="adv-tool__cell is--head"><i style="--w:56%"></i></span>)}
+                    {TOOL_ROWS.map(([w, ...marks], r) => (<Fragment>
+                    <span class:list={["adv-tool__cell", { "is--pick": r === 1 }]}><i style={`--w:${w}%`}></i></span>
+                    {marks.map((m) => <span class:list={["adv-tool__cell", { "is--pick": r === 1 }]}><b class={`adv-tool__mark is--${m}`}></b></span>)}
+                    </Fragment>))}
+                    <span class="adv-tool__band"></span>
+                  </span>
+                </span>
+              </span>
+              <span class="adv-tool__wire is--out"></span>
+              <span class="adv-tool__end is--end"><i class="adv-tool__dot"></i></span>
+              <span class="adv-fig__label adv-tool__label is--start" data-page-field="structure.pathStart">{t("structure.pathStart")}</span>
+              <span class="adv-fig__label adv-tool__label is--mid"><span>[ </span><span data-page-field="structure.pathMiddle">{t("structure.pathMiddle")}</span><span> ]</span></span>
+              <span class="adv-fig__label adv-tool__label is--end" data-page-field="structure.pathEnd">{t("structure.pathEnd")}</span>
+            </div>
+            </Fragment>
+            )}
+
+            {BENTO[i] === "membership" && (<Fragment>
+            <!-- the whole practice under one membership: ADDD's membership
+                 at the head, a branch down to each role, each included -->
+            <div class="adv-org">
+              <span class="adv-org__hub">
+                <svg class="adv-org__mark" viewBox="18 42 65 17" aria-hidden="true"><polygon points="18.4,58.7 34.7,58.7 26.5,42.7"/><polygon points="34.7,42.7 49.7,50.7 34.7,58.7"/><polygon points="50.7,42.7 66.4,50.7 50.7,58.7"/><polygon points="66.8,42.7 82.4,50.7 66.8,58.7"/></svg>
+                <span data-page-field="structure.membersTitle">{t("structure.membersTitle")}</span>
+              </span>
+              <span class="adv-org__roles">
+                {lines("structure.members").map((member, k) => (
+                <span class="adv-org__role" style={`--i:${k}`}>
+                  <i class="adv-org__port"></i>
+                  <span class="adv-org__name" data-page-field={`structure.members.${k}`}>{member}</span>
+                  <span class="adv-fig__label adv-org__inc"><i class="adv-org__tick"></i><span data-page-field="structure.membersIncluded">{t("structure.membersIncluded")}</span></span>
+                </span>
+                ))}
+              </span>
+            </div>
+            </Fragment>
+            )}
+          </div>
+
           <div class="adv-bento__words">
-            <h3 class="adv-bento__title"><span class="adv-bento__n">{pad2(i + 1)} /</span> <span data-page-item-field="title">{item.title}</span></h3>
+            <div class="adv-bento__head">
+              <h3 class="adv-bento__title"><span data-page-item-field="title">{item.title}</span></h3>
+              <span class="adv-bento__n" aria-hidden="true">{pad2(i + 1)}</span>
+            </div>
             <p class="adv-bento__text" data-page-item-field="text">{item.text}</p>
           </div>
-
-          {BENTO[i] === "sessions" && (<Fragment>
-          <!-- a month's themes coming round: two rows of chips, the ones
-               in session dark, running out past the panel's sides -->
-          <div class="adv-chips" aria-hidden="true">
-            {chipRows.map((row) => (
-            <div class="adv-chips__row">
-              {row.map(([name, on]) => <span class:list={["adv-chip", { "is--on": on }]}>{name}</span>)}
-            </div>
-            ))}
-          </div>
-          </Fragment>
-          )}
-
-          {BENTO[i] === "guidance" && (<Fragment>
-          <!-- from one session to the next along a dotted line, the
-               questions answered in the shared channel between them -->
-          <div class="adv-between" aria-hidden="true">
-            <div class="adv-between__row">
-              <span class="adv-between__end" data-page-field="structure.sessionLabel">{t("structure.sessionLabel")}</span>
-              <span class="adv-between__line"><i></i><i></i><i></i></span>
-              <span class="adv-between__end" data-page-field="structure.sessionLabel">{t("structure.sessionLabel")}</span>
-            </div>
-            <span class="adv-between__label" data-page-field="structure.channelLabel">{t("structure.channelLabel")}</span>
-          </div>
-          </Fragment>
-          )}
-
-          {BENTO[i] === "tools" && (<Fragment>
-          <!-- from a question to a decision, down one dotted line -->
-          <div class="adv-path" aria-hidden="true">
-            <span class="adv-path__end is--start"><span class="adv-path__dot"></span>{t("structure.pathStart")}</span>
-            <span class="adv-path__line"></span>
-            <span class="adv-path__mid" data-page-field="structure.pathMiddle">{t("structure.pathMiddle")}</span>
-            <span class="adv-path__line"></span>
-            <span class="adv-path__end"><span class="adv-path__dot is--ink"></span>{t("structure.pathEnd")}</span>
-          </div>
-          </Fragment>
-          )}
-
-          {BENTO[i] === "membership" && (<Fragment>
-          <!-- the whole practice under one membership: the roles as bars,
-               the membership dark, and the one large -->
-          <div class="adv-members" aria-hidden="true">
-            <ul class="adv-members__bars">
-              <li class="is--on"><span data-page-field="structure.membersTitle">{t("structure.membersTitle")}</span><span class="adv-members__tick"></span></li>
-              {lines("structure.members").map((member, k) => <li><span data-page-field={`structure.members.${k}`}>{member}</span><span data-page-field="structure.membersIncluded">{t("structure.membersIncluded")}</span></li>)}
-            </ul>
-          </div>
-          </Fragment>
-          )}
         </article>
         ))}
       </div>

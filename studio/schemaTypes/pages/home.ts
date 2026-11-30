@@ -85,7 +85,8 @@ export const homePage = defineType({
       retired(taglineField()),
       buttonField(),
       hrefField(undefined, 'buttonHref', 'Button link'),
-      headingField('On each folder, e.g. “Service” in “Service N°01”.', 'label', 'Word before the number'),
+      // the word before each folder's number, taken out 2026-11-30 (the large number says it)
+      retired(headingField('On each folder, e.g. “Service” in “Service N°01”.', 'label', 'Word before the number')),
       headingField('At the foot of each folder, e.g. “View service”.', 'go', 'Folder link text'),
       itemsField('cards', 'Folders', 'routeCard'),
     ]),
@@ -100,7 +101,9 @@ export const homePage = defineType({
       textField(),
       buttonField(),
       hrefField(undefined, 'buttonHref', 'Button link'),
-      imageField(),
+      imageField('The tall photograph on the left.'),
+      // (2026-11-30) a second photograph, smaller, under the words
+      imageField('A second photograph of Allister, smaller, under the words: ideally a wider view.', 'imageSecond', 'Second picture'),
     ]),
     pageSection('fit', 'Questions and answers', '', [
       headingField(undefined, 'faqHeading', 'Heading'),
@@ -119,8 +122,9 @@ export const homePage = defineType({
       retired(headingField(undefined, 'forTitle', 'Left title')),
       retired(headingField(undefined, 'notTitle', 'Right title')),
     ]),
-    pageSection('research', 'Research & Insights', 'The cards show the six newest reports.', [
+    pageSection('research', 'Reports & Guides', 'The cards show the six newest reports.', [
       textField('Press Enter to start line two.', 'heading', 'Heading', 2),
+      buttonField('Leads to the Reports & Guides page.', 'allButton', 'Button: every report'),
       // the standfirst, no longer shown (2026-11-05), and a signup's words:
       // the signup is the Newsletter signup section's (the footer's)
       retired(leadField()),

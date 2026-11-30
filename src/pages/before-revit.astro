@@ -120,7 +120,7 @@ const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup"
        while the words scroll away and the statement comes up, its frame
        then landing on the platform. "Discuss your workflow" opens the free
        call's calendar; "How it works" glides down to the method. -->
-  <BeforeRevitHero label={t("hero.tagline")} heading={t("hero.heading")} lede={t("hero.lede")} statement={t("hero.statement")}
+  <BeforeRevitHero heading={t("hero.heading")} lede={t("hero.lede")} statement={t("hero.statement")}
     words={{ frame: t("hero.figureFrame"), note: lines("hero.figureNote"), platform: t("hero.figurePlatform"), tags: lines("hero.figureTags") }}
     trustLabel={t("hero.trustLabel")} trustLabelField="hero.trustLabel" practices={practices} practicesField="hero.practices">
     <Fragment slot="actions">
@@ -198,7 +198,7 @@ const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup"
 
   <!-- 04 The method: the numbered rows on the site's dotted rule (.steps),
        on the light grey, the standfirst beside the heading -->
-  <section class="section section--light" id="how-it-works">
+  <section class="section section--light br-method" id="how-it-works">
     <div class="container">
       <div class="section-title">
         <p class="text-md" data-page-field="method.lede">{t("method.lede")}</p>

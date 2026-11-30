@@ -134,6 +134,12 @@
     margin-top: 5rem;
   }
 }
+/* (2026-11-30, the audit) a narrow desktop: from Grid Column 5, so each
+   reason keeps a reading measure; on Grid Columns 7–11 they were about
+   thirty characters a line at 1100px */
+@media screen and (min-width: 992px) and (max-width: 1279px) {
+  .ab-reason__text { grid-column: 5 / 12; }
+}
 
 /* --- What ADDD does ------------------------------------------
    Its heading, then the three paths, one per audience, each on the
@@ -234,9 +240,24 @@
   .ab-founder__portrait { max-width: 26rem; }
   .ab-photo__frame { aspect-ratio: 16 / 9; }
 }
+/* a tablet (2026-11-30, the audit): the portrait beside the story, as on a
+   desktop, rather than alone over it with half the width empty beside
+   it; and the two reasons side by side, each at a reading measure, not
+   one line of a hundred characters across the band */
+@media screen and (min-width: 768px) and (max-width: 991px) {
+  .ab-founder > .container { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 2.5rem; }
+  .ab-founder__portrait { max-width: none; align-self: start; position: sticky; top: calc(var(--nav-h) + 1.5rem); }
+  .ab-reason__text { grid-template-columns: 1fr 1fr; gap: 1.25rem 2.5rem; margin-top: 3rem; }
+}
 @media screen and (max-width: 767px) {
   .ab-photo__frame { aspect-ratio: 4 / 3; }
   .ab-facts__row { grid-template-columns: 1fr; gap: 0.25rem; }
-  .ab-reason__statement { font-size: calc(var(--t-h1) * 1.05); }
+  /* a step under the page's title, which it stood over (2026-11-30) */
+  .ab-reason__statement { font-size: var(--t-h2); line-height: 1.08; }
+  /* the services one to a row on the dotted rule, each a fingertip's
+     height, not two ragged columns */
+  .ab-services__list { flex-direction: column; gap: 0; }
+  .ab-services__list li { background: var(--dotted-rule); background-position: top; background-repeat: round no-repeat; }
+  .ab-services__list a { display: block; padding: 0.75rem 0; }
   .ab-principles { padding: 1.75rem 1.5rem 2rem; }
 }

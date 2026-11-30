@@ -10,7 +10,10 @@
       .scrollbar             — the page's own scrollbar (the native one hidden)
       div[data-barba="container"][data-page-name]
         main                 — the page body (the slot)
-        footer               — swapped with the page so it animates with it
+        .footer-dock         — the page's last stretch of scroll, over which
+                               the bar unfolds into the footer
+      footer.site-footer     — persistent, after the container: the bar's
+                               unfolded form (footer-dock.js)
 
   The nav sits outside the container so it survives navigation: its GSAP
   timelines and the Contact button's width measurement are wired up once per
@@ -30,6 +33,8 @@ import Nav from "../components/Nav.astro";
 import ColumnGrid from "../components/ColumnGrid.astro";
 import ScrollBar from "../components/ScrollBar.astro";
 import Footer from "../components/Footer.astro";
+import FooterDock from "../components/FooterDock.astro";
+import SubscribeDialog from "../components/SubscribeDialog.astro";
 import DraftModeLabel from "../components/DraftModeLabel.astro";
 import HoldingPage from "../components/HoldingPage.astro";
 import { BUILD_STAMP } from "../build-stamp.js";
@@ -48,6 +53,7 @@ import "../styles/styles.css";
 import "../styles/pages.css";
 import "../styles/nav.css";
 import "../styles/nav-link.css";
+import "../styles/footer.css";
 import "../styles/media.css";
 import "../styles/contact-button.css";
 import "../styles/action-button.css";
@@ -71,6 +77,9 @@ import "../styles/advisory.css";
 import "../styles/report.css";
 import "../styles/about.css";
 import "../styles/licensing-audit.css";
+import "../styles/legal.css";
+import "../styles/subscribe.css";
+import "../styles/publication.css";
 
 interface Props {
   /** The document <title>. */
@@ -92,7 +101,7 @@ interface Props {
       for a collection item, its type. Named on the Barba container for the
       Studio's Visual editor (src/sanity/live-preview.ts). */
   doc?: { id: string; type?: string };
-  /** The footer under the page (default); false for a page that is one
+  /** The footer at the page's end, the bar unfolding into it (default); false for a page that is one
       screen and does not scroll (the Stack Diagnostic's stack). */
   footer?: boolean;
   /** For sharing (2026-11-16, the newsletter's issues): the picture a link
@@ -278,8 +287,10 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
 <ColumnGrid />
 <ScrollBar />
 <div data-barba="container" data-page-name={pageName} {...docAttrs}>
-{holding ? <HoldingPage /> : <><slot />{footer && <Footer />}</>}
+{holding ? <HoldingPage /> : <><slot />{footer && <FooterDock />}</>}
 </div>
+{!holding && <Footer />}
+{!holding && <SubscribeDialog />}
 {draftMode && <DraftModeLabel />}
 {/* Every library at an exact version, never a range: on 2026-11-04 the
     range gsap@3.15 picked up GSAP 3.15.1 the day it was published, which

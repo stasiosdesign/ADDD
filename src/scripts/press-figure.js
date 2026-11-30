@@ -4,25 +4,13 @@
    beforerevit/press.js by gen-site.mjs there. Edit that file, then run it
    again.
    ------------------------------------------------------------
-  Press: the early stages of a project as a broad, low platform on a wider
-  ground, with the model held over it, exploded: a thin square frame
-  floating above the platform, dashed lines dropping from its corners to
-  the dashed square it will land on. The pointer over the drawing lifts the
-  frame a little further and lights it; leaving lets it settle back. The
-  slider is how high the frame floats. (After the reference of 2026-11-04
-  for the Before Revit hero, whose page lands the frame on the platform as
-  it scrolls: lift() and pulse are the page's, not the bench's.)
-  
-  The pattern: one moving part, a spring on its height (where), a pick on
-  the ground plane (which never moves), and the platform's own construction
-  (its ground, its guides, its footprint) as the composed rest.
-  
-  Second pass (2026-11-04): the drawing stands on the page's lattice (the
-  Technology Blueprint's dash-dot ground, in the hero's red), a cell CELL
-  on a side: the ground square six cells, the platform four, the ground's
-  lines running on along the lattice's own lines a whole number of cells.
-  mount returns where the lattice is set out from (origin), its cell, and
-  the screen's step for one unit along the ground (axis), for the page.
+  Press: a project's early stages as a broad, low platform on a wider ground,
+  and over it, exploded, a thin frame that will land on the dashed square
+  marked for it. The pointer lifts the frame a little and lights it; the
+  slider is how high it floats. On the page the scroll lands it (lift), and
+  what the platform and the frame carry is the page's own (kind, below).
+  The drawing stands on the page's lattice, a cell CELL on a side: mount
+  returns where it is set out from (origin), its cell and its axis.
 
    A Hairline figure (the hairline-create skill, .claude/skills/) on the
    vendored kernel. On the page it carries the reference's words in its
@@ -41,7 +29,7 @@ const {
 const B = 100, T = 13, BR = 1.6, G = 150, F = 78, FT = 1.6, HOVER = 9, CELL = 25;
 const half = (s) => s / 2;
 
-function mount({ stage, svg, read, labels }, value) {
+function mount({ stage, svg, read, labels, kind = "model" }, value) {
   const bag = disposer();
   let float = value;
   const C = Cam(45, 0.56, 1.32);
@@ -66,12 +54,35 @@ function mount({ stage, svg, read, labels }, value) {
   put(base, prism(P, front, ring, inner, 0, T));
   mk("path", { d: poly(ringAt(P, ring, T)), class: "nf top" }, g);
   mk("path", { d: poly(sq(F, T).map((p) => P(...p))), class: "nf dash" }, g);
-  const sketch = [];
-  for (let i = 0; i <= 24; i++) {
-    const t = i / 24, x = -half(F) + 8 + t * (F - 16);
-    sketch.push(P(x, 10 * Math.sin(t * Math.PI * 1.6) - 4 + 14 * t, T));
+  // What lies on the platform and what the frame carries onto it, the
+  // page's own (kind; 2026-11-30): the model's massing landing on an early
+  // sketch (Before Revit), a practice's five steps joined straight over the
+  // way work wanders through them now (the Workshop), and the ledger of what
+  // is paid for over the seats in use, three empty (the Audit). Each lights
+  // as the frame lands (lights: an element, its class at rest and lit).
+  const on = (pts, z) => pts.map(([x, y]) => P(x, y, z));
+  const lights = [], lit = (el, rest, bright) => (lights.push([el, rest, bright]), el);
+  const STEPS = [[-27, 12], [-13, -9], [3, 7], [17, -13], [25, 13]];
+  if (kind === "map") {
+    const wander = STEPS.slice(1).flatMap(([x1, y1], k) => Array.from({ length: 11 }, (_, i) => {
+      const [x0, y0] = STEPS[k], t = i / 10, w = Math.sin(t * Math.PI) * (k === 1 ? 9 : 3.5 * (k % 2 ? -1 : 1));
+      return P(x0 + (x1 - x0) * t + w * 0.6, y0 + (y1 - y0) * t + w, T);
+    }));
+    mk("path", { d: open(wander), class: "nf lo" }, g);
+    STEPS.forEach(([x, y]) => place(lit(flatDot(g, C, 1.15, "dot"), "dot", "dot m"), P(x, y, T)));
+  } else if (kind === "ledger") {
+    for (let n = 0; n < 12; n++) {
+      const x = -25.5 + (n % 4) * 14, y = -20.5 + Math.floor(n / 4) * 14, empty = [1, 7, 8].includes(n);
+      const p = mk("path", { d: poly(on([[x, y], [x + 9, y], [x + 9, y + 9], [x, y + 9]], T)), class: empty ? "nf dash" : "nf lo" }, g);
+      if (empty) lit(p, "nf dash", "nf hi");
+    }
+  } else {
+    const sketch = Array.from({ length: 25 }, (_, i) => {
+      const t = i / 24;
+      return P(-half(F) + 8 + t * (F - 16), 10 * Math.sin(t * Math.PI * 1.6) - 4 + 14 * t, T);
+    });
+    mk("path", { d: open(sketch), class: "nf lo" }, g);
   }
-  mk("path", { d: open(sketch), class: "nf lo" }, g);
   const corners = sq(F, T).map((p) => {
     const d = flatDot(g, C, 1.3, "dot off");
     place(d, P(...p));
@@ -86,6 +97,16 @@ function mount({ stage, svg, read, labels }, value) {
   frame.sil.classList.add("nf");
   frame.cr.classList.add("nf");
   const ftop = mk("path", { class: "nf lo" }, g);
+  // what the frame carries, on its top, riding with it
+  const fmarks = lit(mk("path", { class: "nf lo" }, g), "nf lo", "nf hi");
+  const fdots = kind === "map" ? STEPS.map(() => flatDot(g, C, 1.5, "dot off")) : [];
+  const MASS = [[-17, -13], [15, -13], [15, 3], [3, 3], [3, 15], [-17, 15]], ROWS = [-14, -6, 2, 10];
+  const carry = (z) => {
+    fdots.forEach((d, i) => place(d, P(STEPS[i][0], STEPS[i][1], z)));
+    fmarks.setAttribute("d", kind === "map" ? open(on(STEPS, z))
+      : kind === "ledger" ? ROWS.map((y) => open(on([[-24, y], [24, y]], z))).join("") + open(on([[10, -18], [10, 10]], z))
+      : poly(on(MASS, z)) + open(on([[3, 3], [-17, 3]], z)));
+  };
   // the page's words and marks, where it gives them (the bench has none):
   // it may hand back what follows the frame, given the frame's height
   const follow = labels?.(g, P, { B, T, G, F, FT }) || null;
@@ -99,11 +120,19 @@ function mount({ stage, svg, read, labels }, value) {
     drawn = z;
     put(frame, prism(P, front, fring, finner, z, z + FT));
     ftop.setAttribute("d", poly(ringAt(P, finner, z + FT)));
+    carry(z + FT);
     follow?.(z);
     const far = z - T > 1.5;
     drops.setAttribute("d", far ? sq(F, 0).map(([x, y]) => open([P(x, y, T), P(x, y, z)])).join("") : "");
     paintCorners();
+    // lit as it lands, back as it lifts (only when that changes)
+    const landed = !far;
+    if (landed !== litNow) {
+      litNow = landed;
+      lights.forEach(([el, rest, on]) => el.setAttribute("class", landed ? on : rest));
+    }
   }
+  let litNow = null;
   // at rest the footprint's corners are the bright mark, where the frame
   // will land; the pointer hands the bright to the frame; landed, they dim
   function paintCorners() {

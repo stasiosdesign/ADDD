@@ -17,7 +17,7 @@
        window and moved against the scroll, which reads exactly as
        the full-length line seen through it, without a clip-path on
        a full-height SVG;
-     - the mark on the rail, the site's arrow, points the way the
+     - the mark on the rail, the logo's triangle, points the way the
        page is scrolling, down or up;
      - a solid trail grows out of the cube with the scroll's speed,
        behind it either way, and fades over the end of the rail.
@@ -707,7 +707,7 @@ export function mountApproachStack(root, { lenis } = {}) {
     // scroll: one tween each, retargeted, rather than a new tween a frame
     const easeTop = gsap.quickTo(trail, "top", { duration: 0.3, ease: "power2.out", onUpdate: apply });
     const easeBottom = gsap.quickTo(trail, "bottom", { duration: 0.3, ease: "power2.out", onUpdate: apply });
-    // The mark on the rail is the site's arrow. It comes up pointing up,
+    // The mark on the rail is the logo's triangle. It comes up pointing up,
     // and from then on points the way the page is going: down the moment
     // the scroll goes down, up the moment it turns up, and back. Only a
     // scroll fast enough to draw a trail turns it, so a trackpad's jitter

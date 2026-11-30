@@ -93,6 +93,8 @@ interface Props {
   practicesField?: string;
   /** the drawing: Before Revit's press, or the Ongoing Advisory's cycle (cycle-figure.js) */
   figure?: "press" | "cycle";
+  /** what the press carries, the page's own (2026-11-30, press-figure.js, kind): the model landing on a sketch (Before Revit, the default), the map of a practice's steps (the Workflow Workshop), or the ledger landing on the seats in use (the Software & Licensing Audit) */
+  press?: "model" | "map" | "ledger";
 }
 const {
   heading = "",
@@ -111,6 +113,7 @@ const {
   practices: givenPractices,
   practicesField,
   figure = "press",
+  press = "model",
 } = Astro.props;
 
 // The heading on two lines, both the heading's one size (2026-11-04, third
@@ -206,7 +209,7 @@ const marks = !showMarks ? [] : await Promise.all(
   }),
 );
 ---
-<section class:list={["br-hero", { "is--white": tone === "white", "has--marks": showMarks }]} data-br-hero data-tone={tone} data-figure={figure} data-ground="dark">
+<section class:list={["br-hero", { "is--white": tone === "white", "has--marks": showMarks }]} data-br-hero data-tone={tone} data-figure={figure} data-press={press} data-ground="dark">
   <!-- the hold: the light, and the drawing, held while the words go by -->
   <div class="br-hero__hold">
     <div class="br-hero__light" aria-hidden="true"></div>

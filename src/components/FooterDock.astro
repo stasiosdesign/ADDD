@@ -1,0 +1,11 @@
+---
+/*
+  The end of a page: the stretch of scroll over which the nav bar unfolds
+  into the footer (Footer.astro, outside the container, and
+  src/scripts/footer-dock.js). It holds nothing; it is the room the
+  transformation is scrubbed over, and the room to read a footer taller
+  than the screen in. Its height is the script's (footer.css says how it
+  is reckoned), and without the script it is not drawn at all.
+*/
+---
+<div class="footer-dock" data-footer-dock aria-hidden="true"></div>

@@ -75,14 +75,9 @@ const PROBLEM_FIGURES = [
 type Doc = { _key: string; kicker?: string; lede?: string; body?: string[]; points?: string[] };
 const documents = list<Doc>("method.documents");
 // (since 2026-11-16 each folder's format, sheet and pill are its tile's in
-// Sanity, and the label's word and the way on the section's)
-const pad = (n: number) => String(n).padStart(2, "0");
-const folderLabel = t("method.folderLabel");
+// Sanity, and the way on the section's)
 const folders: Folder[] = items("method.tiles").map((tile, i) => ({
   n: i + 1,
-  label: `${folderLabel} N°${pad(i + 1)}`,
-  labelWord: folderLabel,
-  labelField: "method.folderLabel",
   meta: tile.t("format"),
   metaField: `method.tiles.${i}.format`,
   covers: tile.lines("covers"),
@@ -124,6 +119,7 @@ const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup"
        through (the Workshop Process's first three). No red block under it
        any more, and no row of practices. -->
   <BeforeRevitHero
+    press="map"
     heading={t("hero.heading")}
     lede={t("hero.lede")}
     statement={t("hero.statement")}

@@ -93,7 +93,13 @@ export function mountDotLift(el) {
       return;
     }
     const r = el.getBoundingClientRect();
-    const y = wrap ? heldTopInField(el, field, r) - grid.held : r.top - box.top;
+    // held only while its frame is sticky: a statement held from 992px
+    // alone (flowNarrow, sticky-title.js) is in the page's flow narrower,
+    // its button moving with the dots (read here on a refresh, never on
+    // the scroll)
+    const frame = wrap?.querySelector(".sticky-title__container");
+    const held = !!wrap && (!frame || getComputedStyle(frame).position === "sticky");
+    const y = held ? heldTopInField(el, field, r) - grid.held : r.top - box.top;
     glow = grid.glow(key, { x: r.left - box.left, y, w: r.width, h: r.height }, reach * pitch, amount);
     follow();
   }

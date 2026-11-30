@@ -26,7 +26,9 @@ export interface LaidOutStage {
 
 // the grid's resolution: half a unit
 const STEPS = 2;
-const NAMES: Record<string, [string, string]> = { day: ['Day', 'Days'], week: ['Week', 'Weeks'] };
+// (steps since 2026-11-30: a stage with no timing words is "Step 2", as a
+// week's is "Week 2", so every stage has its label over its title)
+const NAMES: Record<string, [string, string]> = { day: ['Day', 'Days'], week: ['Week', 'Weeks'], step: ['Step', 'Steps'] };
 const BY = new Set(['addd', 'you', 'optional']);
 const tidy = (n: number) => String(Math.round(n * 2) / 2).replace(/\.5$/, '½');
 
@@ -51,4 +53,15 @@ export function layoutTimeline(value: TimelineValue | null | undefined): { units
   });
   const units = Math.max(1, ...stages.map((s) => s.start + s.span));
   return { units, stages };
+}
+
+/* The timeline's columns (2026-11-30, the segmented bar): one per stage,
+   its segment of the bar as long as its length, --tl-unit to a half unit,
+   but never shorter than --tl-min (its words need the room); where the
+   frame has more room than that, the columns share it out by length.
+   Wider than the frame, the chart runs past it and is dragged
+   (stage-timeline.js). Both set in stage-timeline.css; set on its track
+   by the page and by the live preview, so both draw it the same way. */
+export function timelineColumns(stages: Pick<LaidOutStage, 'span'>[]): string {
+  return stages.map((s) => `minmax(max(var(--tl-min), calc(var(--tl-unit) * ${s.span})), ${s.span}fr)`).join(' ') || 'minmax(0, 1fr)';
 }

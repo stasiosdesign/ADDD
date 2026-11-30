@@ -188,7 +188,7 @@ export const report = defineType({
           name: 'beehiivForm',
           title: 'beehiiv form (older way)',
           type: 'string',
-          description: 'The embedded form’s ID; used only without an automation.',
+          description: 'The form’s ID, its address, or beehiiv’s embed code pasted whole; used only without an automation.',
           // shown again (2026-11-19): reports still use one
           hidden: ({parent}) => parent?.method !== 'beehiiv' && !parent?.beehiivForm,
         }),

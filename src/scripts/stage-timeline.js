@@ -1,140 +1,269 @@
 // -----------------------------------------
-// ADDD — the stage timeline: opening a stage, and keeping its room
+// ADDD — the stage timeline: dragged when it runs past its frame
 // -----------------------------------------
 //
-// Each stage's box (StageTimeline.astro) opens its card under it, over the
-// rows below (stage-timeline.css does the showing: is--open on the row),
-// and the columns it takes are lit down the chart, their names on the
-// scale brightened (is--marking, --tl-at and --tl-span on the timeline,
-// is--lit on the units: 2026-11-04, second pass). One stage is open at a
-// time.
+// StageTimeline.astro lays its stages out on one line, each stage a column
+// of the track and a segment of its bar, as long as its length (--tl-unit)
+// and never shorter than --tl-min (stage-timeline.css). When they need
+// more room than the frame has, the track runs past it, and here it
+// becomes draggable (2026-11-30; the segmented bar the same day):
 //
-// Pressed (its title's button), a stage opens and stays open until it is
-// pressed again, another is opened, Escape is pressed or the pointer
-// presses anywhere else. With a fine pointer, pointing at a box opens it
-// for as long as the pointer is on it or its card (a beat late, so
-// passing over the chart does not flicker), unless one is held open.
+//   - dragged with a mouse or swiped with a finger, sideways only: GSAP's
+//     Draggable on the track, thrown with inertia (InertiaPlugin), coming
+//     to rest on a stage's start, resisting a little past either end and
+//     settling back. A vertical swipe is the page's (Draggable leaves the
+//     browser touch-action: pan-y), as is the wheel; a sideways wheel or
+//     trackpad swipe moves the track. With the frame focused, the arrow
+//     keys step a stage at a time.
+//   - a "Drag" circle follows a mouse over it (a fine pointer only), down
+//     and right of the pointer, which stays as it is; it comes in and goes
+//     with a little scale and fade, and gives a little while pressed.
 //
-// The chart keeps, under its last row, the room the lowest cards need
-// (--tl-room), so opening one never moves anything below it. Measured on
-// mount, as the fonts arrive and as the window changes size, never while
-// scrolling. Below 992px every card stands open in the flow and nothing
-// is kept.
+// When the stages fit, nothing of that runs: no Draggable, no circle, no
+// handlers that do anything. Whether they fit is measured on mount, as
+// the fonts arrive, as the track or its frame change size and as the
+// Visual editor redraws the timeline (live-preview.ts), never while
+// dragging or scrolling: a drag or a throw writes the track's transform
+// and reads nothing.
 
-import { registerPageCleanup } from "./page.js";
+import { motion, registerPageCleanup } from "./page.js";
 
-const WIDE = "(min-width: 992px)";
 const FINE = "(hover: hover) and (pointer: fine)";
-// how long the pointer rests before a box opens, and leaves before it shuts (ms)
-const ENTER = 90;
-const LEAVE = 140;
+
+// the one "Drag" circle for the page, shared by its timelines
+let cursor = null;
+
+function makeCursor() {
+  const el = document.createElement("div");
+  el.className = "stage-timeline-cursor";
+  el.setAttribute("aria-hidden", "true");
+  el.innerHTML =
+    '<div class="stage-timeline-cursor__disc"><span class="stage-timeline-cursor__dot"></span>Drag<span class="stage-timeline-cursor__dot"></span></div>';
+  document.body.append(el);
+  const disc = el.firstElementChild;
+  gsap.set(disc, { autoAlpha: 0, scale: 0.5 });
+  const follow = motion.reduced ? 0 : 0.4;
+  const toX = gsap.quickTo(el, "x", { duration: follow, ease: "power3" });
+  const toY = gsap.quickTo(el, "y", { duration: follow, ease: "power3" });
+  let shown = false;
+  let owner = null;
+  const scaleTo = (scale, alpha, duration) =>
+    gsap.to(disc, { scale, autoAlpha: alpha, duration: motion.reduced ? 0 : duration, ease: "power3.out", overwrite: "auto" });
+  return {
+    el,
+    get owner() {
+      return owner;
+    },
+    move(x, y, jump = false) {
+      toX(x, jump ? x : undefined);
+      toY(y, jump ? y : undefined);
+    },
+    show(root, x, y) {
+      owner = root;
+      el.classList.toggle("is--dark", root.classList.contains("is--dark"));
+      if (!shown) this.move(x, y, true);
+      shown = true;
+      scaleTo(1, 1, 0.35);
+    },
+    hide(root) {
+      if (root && owner !== root) return;
+      owner = null;
+      if (!shown) return;
+      shown = false;
+      scaleTo(0.5, 0, 0.25);
+    },
+    press(on) {
+      if (shown) scaleTo(on ? 0.84 : 1, 1, 0.25);
+    },
+    kill() {
+      gsap.killTweensOf([el, disc]);
+      el.remove();
+    },
+  };
+}
 
 export function initStageTimelines(container) {
+  const fine = matchMedia(FINE);
+
   container.querySelectorAll("[data-stage-timeline]").forEach((root) => {
     if (root.stageTimeline) return;
-    const chart = root.querySelector(".stage-timeline__chart");
-    const stages = [...root.querySelectorAll("[data-stage]")];
-    const blocks = stages.map((s) => s.querySelector("[data-stage-block]"));
-    const toggles = stages.map((s) => s.querySelector("[data-stage-toggle]"));
-    const cards = stages.map((s) => s.querySelector("[data-stage-card]"));
-    const units = [...root.querySelectorAll("[data-stage-unit]")];
-    const wide = matchMedia(WIDE);
-    const fine = matchMedia(FINE);
-    let current = -1; // the open stage
-    let held = false; // opened by a press, not by pointing
-    let timer = 0;
+    const viewport = root.querySelector("[data-tl-viewport]");
+    const track = root.querySelector("[data-tl-track]");
+    if (!viewport || !track) return;
 
-    function show(i, hold) {
-      clearTimeout(timer);
-      held = hold;
-      if (i === current) return;
-      stages.forEach((s, j) => {
-        const on = j === i;
-        s.classList.toggle("is--open", on);
-        toggles[j]?.setAttribute("aria-expanded", String(on));
-      });
-      current = i;
-      if (i >= 0) {
-        const at = Number(stages[i].style.getPropertyValue("--at")) || 0;
-        const span = Number(stages[i].style.getPropertyValue("--span")) || 1;
-        root.style.setProperty("--tl-at", String(at));
-        root.style.setProperty("--tl-span", String(span));
-        units.forEach((u, k) => u.classList.toggle("is--lit", k >= at && k < at + span));
-      } else units.forEach((u) => u.classList.remove("is--lit"));
-      root.classList.toggle("is--marking", i >= 0);
+    let drag = null; // the Draggable, only while the track runs past its frame
+    let max = 0; // how far the track can move left (px)
+    let stops = [0]; // where it comes to rest: each stage's start
+    let pressed = false;
+    let pointerIn = false;
+    let frame = 0;
+
+    const clamp = (x) => Math.min(0, Math.max(-max, x));
+    const nearest = (x) => -stops.reduce((best, s) => (Math.abs(s + x) < Math.abs(best + x) ? s : best), stops[0]);
+
+    // ---- measuring: does it fit, and where are its stages ----
+    function measure() {
+      frame = 0;
+      const width = track.clientWidth;
+      max = Math.max(0, Math.round(track.scrollWidth - width));
+      const rows = [...track.querySelectorAll(":scope > [data-tl-row]")];
+      stops = [...new Set([...rows.map((r) => Math.min(r.offsetLeft, max)), max])].sort((a, b) => a - b);
+      setDraggable(max > 2);
     }
-    const shut = () => show(-1, false);
-
-    // pressed: open and hold, or let go of the one held
-    const onPress = (e) => {
-      const i = toggles.indexOf(e.currentTarget);
-      if (i === current && held) shut();
-      else show(i, true);
+    const remeasure = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
     };
-    // pointed at (a fine pointer, from 992px): open while the pointer is on it
+
+    function setDraggable(on) {
+      root.classList.toggle("is--draggable", on);
+      if (on) {
+        viewport.tabIndex = 0;
+        viewport.setAttribute("role", "group");
+        viewport.setAttribute("aria-label", "Timeline");
+      } else {
+        viewport.removeAttribute("tabindex");
+        viewport.removeAttribute("role");
+        viewport.removeAttribute("aria-label");
+      }
+      if (on && !drag) create();
+      else if (!on && drag) {
+        drag.kill();
+        drag = null;
+        gsap.killTweensOf(track);
+        gsap.set(track, { clearProps: "transform,touchAction,cursor,userSelect" });
+        root.classList.remove("is--dragging");
+        cursor?.hide(root);
+      } else if (on) {
+        drag.applyBounds({ minX: -max, maxX: 0 });
+        const x = gsap.getProperty(track, "x");
+        if (x !== clamp(x)) {
+          gsap.set(track, { x: clamp(x) });
+          drag.update();
+        }
+      }
+    }
+
+    function create() {
+      drag = Draggable.create(track, {
+        type: "x",
+        bounds: { minX: -max, maxX: 0 },
+        inertia: true,
+        // a little give past either end, while dragging and when thrown
+        edgeResistance: 0.82,
+        overshootTolerance: 0.5,
+        // the throw comes to rest on a stage's start
+        snap: { x: (x) => nearest(clamp(x)) },
+        minDuration: 0.25,
+        maxDuration: motion.reduced ? 0.3 : 1.2,
+        throwResistance: 1400,
+        zIndexBoost: false,
+        allowContextMenu: true,
+        cursor: "grab",
+        activeCursor: "grabbing",
+        onPress() {
+          pressed = true;
+          gsap.killTweensOf(track);
+          cursor?.press(true);
+        },
+        onDragStart() {
+          root.classList.add("is--dragging");
+        },
+        onRelease() {
+          pressed = false;
+          root.classList.remove("is--dragging");
+          if (!cursor) return;
+          if (pointerIn) cursor.press(false);
+          else {
+            cursor.hide(root);
+            window.removeEventListener("pointermove", onMove);
+          }
+        },
+      })[0];
+    }
+
+    // ---- a sideways wheel or trackpad swipe moves it ----
+    const onWheel = (e) => {
+      if (!drag) return;
+      const scale = e.deltaMode === 1 ? 16 : 1;
+      const dx = e.deltaX * scale;
+      if (Math.abs(dx) <= Math.abs(e.deltaY * scale)) return;
+      const from = gsap.getProperty(track, "x");
+      const to = clamp(from - dx);
+      if (to === from) return;
+      e.preventDefault();
+      gsap.killTweensOf(track);
+      gsap.set(track, { x: to });
+      drag.update();
+    };
+
+    // ---- the arrow keys step a stage at a time, the frame focused ----
+    const onKey = (e) => {
+      if (!drag || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+      e.preventDefault();
+      const at = -gsap.getProperty(track, "x");
+      const next =
+        e.key === "ArrowRight" ? stops.find((s) => s > at + 1) ?? max : [...stops].reverse().find((s) => s < at - 1) ?? 0;
+      gsap.to(track, { x: -next, duration: motion.reduced ? 0 : 0.6, ease: "power3.out", overwrite: true, onUpdate: () => drag?.update() });
+    };
+
+    // ---- the "Drag" circle, a mouse over a draggable timeline ----
+    const onMove = (e) => cursor?.move(e.clientX, e.clientY);
     const onEnter = (e) => {
-      if (!fine.matches || !wide.matches || held) return;
-      const i = blocks.indexOf(e.currentTarget);
-      clearTimeout(timer);
-      timer = setTimeout(() => show(i, false), current >= 0 ? 0 : ENTER);
+      pointerIn = true;
+      if (!drag || !fine.matches || e.pointerType !== "mouse") return;
+      cursor ??= makeCursor();
+      cursor.show(root, e.clientX, e.clientY);
+      window.addEventListener("pointermove", onMove, { passive: true });
     };
     const onLeave = () => {
-      if (held) return;
-      clearTimeout(timer);
-      timer = setTimeout(shut, LEAVE);
-    };
-    // a press anywhere else, or Escape, lets go
-    const onDocPress = (e) => {
-      if (current < 0 || blocks[current]?.contains(e.target)) return;
-      shut();
-    };
-    const onKey = (e) => {
-      if (e.key !== "Escape" || current < 0) return;
-      const t = toggles[current];
-      shut();
-      if (root.contains(document.activeElement)) t?.focus();
+      pointerIn = false;
+      if (pressed) return; // dragged out of it: it goes on release
+      cursor?.hide(root);
+      if (!cursor || cursor.owner === null) window.removeEventListener("pointermove", onMove);
     };
 
-    toggles.forEach((t) => t?.addEventListener("click", onPress));
-    blocks.forEach((b) => {
-      b.addEventListener("pointerenter", onEnter);
-      b.addEventListener("pointerleave", onLeave);
+    viewport.addEventListener("wheel", onWheel, { passive: false });
+    viewport.addEventListener("keydown", onKey);
+    viewport.addEventListener("pointerenter", onEnter);
+    viewport.addEventListener("pointerleave", onLeave);
+
+    // the track's frame changing size, or the Visual editor redrawing it
+    // (its rows, and --tl-cols set on it)
+    const ro = new ResizeObserver(remeasure);
+    ro.observe(viewport);
+    // (the track's own style changes with every frame of a drag: only a
+    // change of its columns counts)
+    let cols = track.style.getPropertyValue("--tl-cols");
+    const mo = new MutationObserver((records) => {
+      const now = track.style.getPropertyValue("--tl-cols");
+      if (now !== cols || records.some((r) => r.target !== track || r.type === "childList")) remeasure();
+      cols = now;
     });
-    document.addEventListener("pointerdown", onDocPress);
-    document.addEventListener("keydown", onKey);
+    mo.observe(track, { childList: true, attributes: true, attributeFilter: ["style"] });
+    mo.observe(root, { attributes: true, attributeFilter: ["style"] });
 
-    // the room the lowest cards need under the chart
-    function reserve() {
-      chart.style.setProperty("--tl-room", "0px");
-      if (!wide.matches) return;
-      const foot = chart.getBoundingClientRect().bottom;
-      const lowest = Math.max(foot, ...cards.map((c) => (c ? c.getBoundingClientRect().bottom : foot)));
-      chart.style.setProperty("--tl-room", `${Math.ceil(lowest - foot + 8)}px`);
-    }
-    let frame = 0;
-    const onResize = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(reserve);
-    };
-    reserve();
-    document.fonts?.ready.then(reserve);
-    window.addEventListener("resize", onResize);
-    wide.addEventListener("change", reserve);
-    root.stageTimeline = { reserve, show, shut };
+    measure();
+    document.fonts?.ready.then(remeasure);
+    root.stageTimeline = { measure, get draggable() { return drag; } };
 
     registerPageCleanup(() => {
-      clearTimeout(timer);
       cancelAnimationFrame(frame);
-      toggles.forEach((t) => t?.removeEventListener("click", onPress));
-      blocks.forEach((b) => {
-        b.removeEventListener("pointerenter", onEnter);
-        b.removeEventListener("pointerleave", onLeave);
-      });
-      document.removeEventListener("pointerdown", onDocPress);
-      document.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", onResize);
-      wide.removeEventListener("change", reserve);
+      ro.disconnect();
+      mo.disconnect();
+      viewport.removeEventListener("wheel", onWheel);
+      viewport.removeEventListener("keydown", onKey);
+      viewport.removeEventListener("pointerenter", onEnter);
+      viewport.removeEventListener("pointerleave", onLeave);
+      window.removeEventListener("pointermove", onMove);
+      drag?.kill();
+      drag = null;
+      gsap.killTweensOf(track);
       root.stageTimeline = null;
     });
+  });
+
+  registerPageCleanup(() => {
+    cursor?.kill();
+    cursor = null;
   });
 }

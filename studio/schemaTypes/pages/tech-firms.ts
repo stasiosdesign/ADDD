@@ -67,7 +67,8 @@ export const techFirmsPage = defineType({
       taglineField(),
       headingField(),
       placed(itemsField('cards', 'Partnerships', 'priceCard'), 'The first three folders; each opens its paper in Partnership papers, which also shows the card’s “Best suited to”, note and conditions.'),
-      headingField('The word before each folder’s number, e.g. “Partnership” for “Partnership N°01”.', 'folderLabel', 'Folder label'),
+      // taken out 2026-11-30: the folder's large number says it
+      retired(headingField('The word before each folder’s number, e.g. “Partnership” for “Partnership N°01”.', 'folderLabel', 'Folder label')),
       headingField('At the foot of each folder, e.g. “Open folder”.', 'folderGo', 'Folder link text'),
       headingField('The line at the top of each paper, e.g. “ADDD :: AEC Tech Partners”.', 'series', 'Papers: top line'),
       headingField('Over each summary, e.g. “In short”.', 'summaryLabel', 'Papers: summary label'),

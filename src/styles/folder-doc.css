@@ -138,11 +138,11 @@
   margin: 0;
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--doc-rule);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-family: var(--font-meta);
+  font-size: var(--t-meta);
   font-weight: var(--fw-label);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
+  letter-spacing: var(--meta-tracking);
+  text-transform: var(--meta-case);
   line-height: 1;
   color: color-mix(in srgb, var(--c-text) 66%, transparent);
 }
@@ -172,11 +172,11 @@
 }
 .folder-doc__label {
   margin: 0 0 0.625rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-family: var(--font-meta);
+  font-size: var(--t-meta);
   font-weight: var(--fw-label);
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
+  letter-spacing: var(--meta-tracking);
+  text-transform: var(--meta-case);
   line-height: 1;
   color: color-mix(in srgb, var(--c-text) 66%, transparent);
 }

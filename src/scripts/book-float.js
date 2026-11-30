@@ -28,7 +28,7 @@ export function initBookFloat(container) {
     if (root.bookFloat) return;
     const button = root.querySelector("[data-booking-open]");
     const hero = root.parentElement?.querySelector(":scope > section");
-    const end = container.querySelector(root.dataset.bookFloatUntil || ".faq-call, .book-call, .cta");
+    const end = container.querySelector(root.dataset.bookFloatUntil || ".faq-call, .book-call, .cta, .footer-dock");
     if (!button || !hero || !document.getElementById(button.dataset.bookingOpen)) return;
 
     // ---- the ground under it ------------------------------------------

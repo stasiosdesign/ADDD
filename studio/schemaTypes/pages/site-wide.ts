@@ -90,9 +90,19 @@ export const signupSection = pageSection(
   [
     headingField('Shown in the empty email box, e.g. “Your email”.', 'placeholder', 'Email box: prompt'),
     buttonField(),
-    headingField('In the footer, under the email box.', 'audienceQuestion', 'Question'),
-    headingField('Marks the subscriber as working in a practice.', 'practiceOption', 'First choice'),
-    headingField('Marks the subscriber as selling to practices.', 'vendorOption', 'Second choice'),
+    // (2026-11-30, at the user's word) the question of which describes the
+    // subscriber is gone from every form: kept, hidden, with its words
+    retired(headingField('In the footer, under the email box.', 'audienceQuestion', 'Question')),
+    retired(headingField('Marks the subscriber as working in a practice.', 'practiceOption', 'First choice')),
+    retired(headingField('Marks the subscriber as selling to practices.', 'vendorOption', 'Second choice')),
+    // (2026-11-30) what a visitor signs up to, under every newsletter form,
+    // with the link to the privacy notice; and the newsletter's own dialog
+    textField('Under every newsletter form: who sends it, how often, and that they can leave. The privacy link follows it.', 'note', 'Line under the form', 2),
+    buttonField(undefined, 'privacyLink', 'Privacy link text'),
+    hrefField(undefined, 'privacyHref', 'Privacy link'),
+    buttonField('Opens the newsletter’s sign-up dialog, e.g. on a newsletter issue’s page.', 'joinButton', 'Join button'),
+    headingField(undefined, 'dialogHeading', 'Dialog: heading'),
+    textField(undefined, 'dialogText', 'Dialog: text', 2),
   ],
 )
 

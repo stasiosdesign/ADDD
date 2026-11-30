@@ -50,6 +50,8 @@ interface Props {
   wide?: boolean;
   /** Hold the statements on the screen while the section scrolls under them (the default); false sets them in the page's flow, revealed as they come up the screen. */
   hold?: boolean;
+  /** Held from 992px only: narrower, the statements are set in the page's flow, as with hold={false} (sticky-title.js switches as the width crosses 992px; 2026-11-30, the homepage's statement on phones and tablets). */
+  flowNarrow?: boolean;
   /** Small pictures set in the statement's own line, each after a phrase
       of it (.sticky-title__pic, sticky-title.css), as a word among the
       words. A picture whose phrase the statement no longer has is left
@@ -68,7 +70,7 @@ interface Props {
   cells?: string;
 }
 
-const { headings, id, class: className, "aria-label": label, navHold = false, navHoldUntil, field, rule = false, mark, dots = false, still = false, wide = false, hold = true, pictures = [], breaks = [], cells } = Astro.props;
+const { headings, id, class: className, "aria-label": label, navHold = false, navHoldUntil, field, rule = false, mark, dots = false, still = false, wide = false, hold = true, pictures = [], breaks = [], cells, flowNarrow = false } = Astro.props;
 
 // A statement around its marked phrase, where it has it.
 const parts = (text: string) => {
@@ -99,7 +101,7 @@ const pieces = (text: string): Piece[] => {
   return out;
 };
 ---
-<section data-sticky-title="wrap" class:list={["sticky-title", className, { "is--static": !hold, "has--around": Astro.slots.has("around") }]} id={id} aria-label={label} data-nav-hold={navHold ? "" : undefined} data-nav-hold-until={navHold ? navHoldUntil : undefined} data-sticky-title-still={dots && still ? "" : undefined} data-cell-grid={dots && cells ? cells : undefined} style={`--headings:${headings.length}`}>
+<section data-sticky-title="wrap" class:list={["sticky-title", className, { "is--static": !hold, "has--around": Astro.slots.has("around") }]} id={id} aria-label={label} data-nav-hold={navHold ? "" : undefined} data-nav-hold-until={navHold ? navHoldUntil : undefined} data-sticky-title-still={dots && still ? "" : undefined} data-sticky-title-flow-narrow={hold && flowNarrow ? "" : undefined} data-cell-grid={dots && cells ? cells : undefined} style={`--headings:${headings.length}`}>
   {dots && <span class="sticky-title__dots dot-grid band-field" aria-hidden="true"></span>}
   <slot name="before" />
   <div data-sticky-title="track" class="sticky-title__track">

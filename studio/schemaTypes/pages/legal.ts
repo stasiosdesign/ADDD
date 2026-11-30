@@ -1,7 +1,7 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {BlockItem} from '@stasiosdesign/sanity-cms'
-import {headingField, itemsField, leadField, pageSection, seoSection, taglineField} from '../shared/fields'
+import {headingField, itemsField, leadField, pageSection, retired, seoSection, taglineField} from '../shared/fields'
 
 /* The legal pages (2026-11-25): the Privacy Policy (/privacy-policy) and
    the Terms and Conditions (/terms), both drawn by one template
@@ -78,7 +78,8 @@ const legalPage = (name: string, title: string, what: string) =>
     fields: [
       seoSection(),
       pageSection('hero', 'Opening', '', [
-        taglineField(),
+        // the label over the title, not shown since the second design (2026-11-30): hidden
+        retired(taglineField()),
         headingField(),
         leadField(),
         headingField(undefined, 'updatedLabel', 'Before the date'),
@@ -94,3 +95,5 @@ const legalPage = (name: string, title: string, what: string) =>
 
 export const privacyPage = legalPage('privacyPage', 'Privacy Policy', 'policy')
 export const termsPage = legalPage('termsPage', 'Terms and Conditions', 'terms')
+// (2026-11-30) the Independence Statement, at /independence-statement: the same fields, its words ADDD’s to write
+export const independencePage = legalPage('independencePage', 'Independence Statement', 'statement')

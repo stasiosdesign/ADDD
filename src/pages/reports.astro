@@ -1,16 +1,18 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ClosingCta from "../components/ClosingCta.astro";
-import InsightCard from "../components/InsightCard.astro";
+import PublicationCard from "../components/PublicationCard.astro";
 import { collection, pageDocument, reader } from "../sanity/content";
-import { cardOf, indexMeta, type Insight } from "../sanity/insights";
+import { cardOf, type Insight } from "../sanity/insights";
 import { REPORTS_QUERY } from "../sanity/queries";
 import { reportsPage as D } from "../sanity/defaults/reports";
 
-// The heading row's words come from the Reports page document in Sanity
-// (studio/schemaTypes/pages/reports.ts), each falling back to the page's
-// own (src/sanity/defaults/reports.ts): see src/sanity/content.ts. The
-// cards are the reports, newest first, and the filter buttons their
+// Reports & Guides (at /reports; called Research and insight until
+// 2026-11-30). The heading row's words come from the Reports page document
+// in Sanity (studio/schemaTypes/pages/reports.ts), each falling back to the
+// page's own (src/sanity/defaults/reports.ts): see src/sanity/content.ts.
+// The cards are the reports, newest first, as publications
+// (PublicationCard.astro, the homepage's too), and the filter buttons their
 // categories in order of first appearance. While there are no reports the
 // page is empty but for a line saying so (2026-11-16, at the user's word:
 // the template's sample cards and the ADDDitive's archive, shown here for a
@@ -19,9 +21,11 @@ const { sanity } = Astro.locals;
 const [doc, items] = await Promise.all([pageDocument(sanity, "reportsPage"), collection<Insight>(sanity, REPORTS_QUERY)]);
 const { t } = reader(doc, D);
 
-const articles = (items ?? []).map((item) => cardOf(item, (one) => indexMeta(one, t("reportPage.freeLabel"))));
+// (a card shows what each report is, its "What it is", and no longer its
+// price or Free: 2026-11-30)
+const articles = (items ?? []).map((item) => cardOf(item));
 // One button per category, shown as written, matched in lowercase (the
-// card's chip is its filter token: InsightCard.astro)
+// card's category is its filter token: PublicationCard.astro)
 const filters = [...new Map((items ?? []).filter((item) => item.category).map((item) => [item.category!.toLowerCase(), item.category!])).entries()].map(([target, label]) => ({ target, label }));
 ---
 <BaseLayout
@@ -32,14 +36,17 @@ const filters = [...new Map((items ?? []).filter((item) => item.category).map((i
 >
 <main class="page--grid">
 
-  <section class="pg-hero">
+  <section class="pg-hero pub-page">
     <div class="container">
-      <div class="section-title">
-        <p class="text-md" data-page-field="hero.lede">{t("hero.lede")}</p>
-        <div class="section-title__body">
+      <!-- (2026-11-30) The heading on the left, the introduction on the
+           right, on the heading's foot (publication.css, "The page's
+           heading") -->
+      <div class="pub-head">
+        <div class="pub-head__title">
           <p class="tagline" data-page-field="hero.tagline">{t("hero.tagline")}</p>
-          <h1 class="h2" data-split="heading" data-page-field="hero.heading">{t("hero.heading")}</h1>
+          <h1 class="pub-head__h" data-split="heading" data-page-field="hero.heading">{t("hero.heading")}</h1>
         </div>
+        <p class="text-md pub-head__lede" data-page-field="hero.lede">{t("hero.lede")}</p>
       </div>
 
       <!-- The filters and the grid share one group: the buttons and the
@@ -47,11 +54,11 @@ const filters = [...new Map((items ?? []).filter((item) => item.category).map((i
            Several categories can be held at once, and a card shows if it
            matches any of them. -->
       {!articles.length ? (
-      <div class="insight-archive">
+      <div class="pub-archive">
         <p class="text-md" data-page-field="archive.empty">{t("archive.empty")}</p>
       </div>
       ) : (
-      <div class="insight-archive" data-filter-group data-filter-target-match="multi" data-filter-name-match="multi">
+      <div class="pub-archive" data-filter-group data-filter-target-match="multi" data-filter-name-match="multi">
         <div class="filters">
           <button type="button" data-filter-target="all" data-page-field="archive.allLabel">{t("archive.allLabel")}</button>
           {filters.map((filter, i) => (
@@ -60,8 +67,8 @@ const filters = [...new Map((items ?? []).filter((item) => item.category).map((i
           <button type="button" class="filters__reset" data-filter-target="reset" data-page-field="archive.resetLabel">{t("archive.resetLabel")}</button>
         </div>
 
-        <div class="insight-grid">
-          {articles.map((article) => <InsightCard {...article} filter level={2} />)}
+        <div class="pub-grid">
+          {articles.map((article) => <PublicationCard {...article} filter level={2} />)}
         </div>
       </div>
       )}

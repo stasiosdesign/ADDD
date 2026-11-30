@@ -1,0 +1,30 @@
+---
+/*
+  The newsletter's sign-up dialog (2026-11-30): ADDDitive's heading and
+  line, and the site's one sign-up form (NewsletterSignup.astro), in a
+  small white card over the site's soft scrim. Any button marked
+  data-subscribe-open opens it, on any page (a newsletter issue's "Join
+  the newsletter"): subscribe-dialog.js. A native modal dialog, so the
+  browser keeps the keyboard inside it and Escape closes it; it opens
+  with the email field focused and gives the focus back to the button
+  after. In the layout once, outside Barba's container, as the nav is.
+  Its words are the Home page document's (signup.*). Styles:
+  subscribe.css.
+*/
+import NewsletterSignup from "./NewsletterSignup.astro";
+import { reader, siteDocument, SITE_SCOPE } from "../sanity/content";
+import { homePage as HOME } from "../sanity/defaults/home";
+
+const { t } = reader(await siteDocument(Astro.locals), HOME);
+---
+<dialog class="subscribe" id="subscribe-dialog" aria-labelledby="subscribe-title" aria-describedby="subscribe-text" data-subscribe-dialog data-lenis-prevent {...SITE_SCOPE}>
+  <div class="subscribe__scrim" data-subscribe-close aria-hidden="true"></div>
+  <div class="subscribe__card">
+    <button class="subscribe__close" type="button" aria-label="Close" data-subscribe-close>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg>
+    </button>
+    <h2 class="subscribe__title" id="subscribe-title" data-page-field="signup.dialogHeading">{t("signup.dialogHeading")}</h2>
+    <p class="subscribe__text" id="subscribe-text" data-page-field="signup.dialogText">{t("signup.dialogText")}</p>
+    <NewsletterSignup source="dialog" class="subscribe__form" />
+  </div>
+</dialog>

@@ -5,18 +5,14 @@
    again.
    ------------------------------------------------------------
   Cycle: ongoing advisory as a practice's technology seen as one system,
-  and the regular session that goes round it. In the middle the practice,
-  a low platform; round it four smaller platforms, the parts it keeps
-  deciding about (the page names them), each linked to the middle and all
-  on one loop on the ground: the cycle. Over the loop floats a thin frame,
-  the session, a dashed plumb line dropping from it. The pointer sends the
-  frame to the nearest part, which steps up under it. The slider is how
-  high the frame floats. The page drives it instead (progress): the frame
-  goes once round the loop as the page scrolls, each part stepping up as it
-  is reached and staying up, the loop lit behind, and as it comes home the
-  middle steps up too: sessions that compound. Made for the Ongoing
-  Advisory hero (2026-11-04), in the Before Revit figure's family: its
-  camera, platforms, frame, drops and lattice (origin, module, axis).
+  and the regular session that goes round it: the practice a low platform
+  in the middle, four smaller ones round it (the parts it keeps deciding
+  about), all on one loop, and over the loop a thin frame, the session. The
+  pointer sends the frame to the nearest part, which steps up under it; the
+  page drives it instead (progress): once round as the page scrolls, each
+  part stepping up as it is reached, the loop and its monthly beads lit
+  behind, and the middle stepping up as it comes home: sessions that
+  compound. Ongoing Advisory's hero (2026-11-04), in the press's family.
 
    A Hairline figure (the hairline-create skill, .claude/skills/) on the
    vendored kernel. On the page it carries the page's words in its planes
@@ -30,9 +26,8 @@ const {
   spring, stepS, disposer, mk, solid, put, flatDot, place, pointer, register, unproj,
 } = HL;
 
-// the lattice's module; the ground; the middle and a part (side, height);
-// the loop (half side: the parts sit mid-side; corner); the frame; a
-// part's step once reached; the pointer's lift
+// module; ground; middle and part (side, height); loop (half side, corner);
+// frame; a part's step once reached; the pointer's lift
 const MOD = 20, G = 12 * MOD, HB = 3 * MOD, HT = 12, SB = 2 * MOD, ST = 8;
 const L = 4 * MOD, LR = 0.8 * MOD, F = 1.4 * MOD, FT = 1.4, RISE = 6, HOVER = 5;
 // the parts round the loop in its order: the back one, then clockwise
@@ -41,8 +36,7 @@ const half = (s) => s / 2;
 const clamp01 = (t) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const ease = (t) => { t = clamp01(t); return t * t * (3 - 2 * t); };
 
-// the loop from the back part round, its corners rounded, with the length
-// to each point
+// the loop from the back part round, corners rounded, with each point's length
 const LOOP = (() => {
   const arc = (cx, cy, a0) => Array.from({ length: 9 }, (_, k) => [cx + LR * Math.cos(a0 + (k / 8) * (Math.PI / 2)), cy + LR * Math.sin(a0 + (k / 8) * (Math.PI / 2))]);
   const pts = [[0, -L], ...arc(L - LR, -L + LR, -Math.PI / 2), [L, 0], ...arc(L - LR, L - LR, 0), [0, L], ...arc(-L + LR, L - LR, Math.PI / 2), [-L, 0], ...arc(-L + LR, -L + LR, Math.PI), [0, -L]];
@@ -76,9 +70,8 @@ function mount({ stage, svg, read, labels }, value) {
   const P = proj(C), front = facing(C);
   const sq = (s, z) => [[-half(s), -half(s), z], [half(s), -half(s), z], [half(s), half(s), z], [-half(s), half(s), z]];
 
-  // the ground: its square, lines running on from two corners and two dots;
-  // the links from the middle to the parts; the loop; the stretch of it the
-  // session has been round (the one bright stroke); the frame's plumb line
+  // the ground, its lines and dots; the links to the parts; the loop; the
+  // stretch the session has been round (the bright stroke); the plumb line
   const ground = mk("g", {}, svg);
   mk("path", { d: poly(sq(G, 0).map((p) => P(...p))), class: "nf lo" }, ground);
   mk("path", { d: open([P(-half(G), half(G), 0), P(-half(G) - 2 * MOD, half(G), 0)]), class: "nf lo" }, ground);
@@ -90,6 +83,11 @@ function mount({ stage, svg, read, labels }, value) {
   });
   mk("path", { d: poly(LOOP.pts.map(([x, y]) => P(x, y, 0))), class: "nf mid" }, ground);
   const trail = mk("path", { class: "nf hi" }, ground);
+  // a year of sessions on the loop (2026-11-30): twelve beads, one a month,
+  // lit as the session passes; the four at the parts lie under them
+  const MONTHS = 12, months = Array.from({ length: MONTHS }, (_, k) => flatDot(ground, C, 1.45, "dot off"));
+  months.forEach((d, k) => place(d, P(...along(k / MONTHS), 0)));
+  let litMonths = -1;
   const drop = mk("path", { class: "nf dash" }, ground);
 
   // the middle and the parts, back to front (the larger x + y, the nearer),
@@ -110,8 +108,7 @@ function mount({ stage, svg, read, labels }, value) {
     const frame = solid(svg);
   [frame.sil, frame.cr].forEach((el) => el.classList.add("nf"));
   const ftop = mk("path", { class: "nf lo" }, svg);
-  // the page's words, where it gives them: it may hand back what follows
-  // the frame and the middle
+  // the page's words, where it gives them (what follows the frame and middle)
   const follow = labels?.(ground, P, { PARTS, SB, ST, HB, HT, F, FT, G, MOD, RISE }) || null;
 
   function drawBlock(b, z) {
@@ -140,6 +137,8 @@ function mount({ stage, svg, read, labels }, value) {
     drawBlock(hub, Math.round(hubStep * 100) / 100);
     const pts = stretch(lit);
     trail.setAttribute("d", pts.length ? open(pts.map(([px, py]) => P(px, py, 0))) : "");
+    const n = Math.min(MONTHS, Math.floor(lit * MONTHS + 1e-6) + (lit > 0 ? 1 : 0));
+    if (n !== litMonths) months.forEach((d, k) => d.setAttribute("class", k < (litMonths = n) ? "dot" : "dot off"));
   }
 
   // the bench's (and the page's at rest): the frame on a spring along the

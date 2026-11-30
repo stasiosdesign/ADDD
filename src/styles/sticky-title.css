@@ -600,3 +600,22 @@
   .sticky-title__inner { gap: 2rem; }
   .sticky-title__el.is--stacked { position: static; visibility: visible; }
 }
+
+/* Held from 992px only (StickyTitle's flowNarrow, 2026-11-30, at the
+   user's word: the homepage's statement on phones and tablets): narrower,
+   set out in the page's flow from the first paint, as one not held
+   (sticky-title.js adds .is--static as it sets it up), a half section's
+   step under the wall and the approach's own room under it. The software
+   marks round it are a desktop composition: below 992px they are left out
+   rather than squeezed into the screen's corners. */
+@media screen and (max-width: 991px) {
+  .sticky-title.logos[data-sticky-title-flow-narrow] .sticky-title__track { height: auto; margin-top: calc(var(--sec-md) / 2); }
+  .sticky-title.logos[data-sticky-title-flow-narrow] .sticky-title__track::after { content: none; }
+  .sticky-title.logos[data-sticky-title-flow-narrow] .sticky-title__container { position: static; height: auto; }
+  .sticky-title.logos[data-sticky-title-flow-narrow] .sticky-title__stage { position: relative; padding-top: 0; padding-bottom: 0; z-index: 1; }
+  .sticky-title.logos[data-sticky-title-flow-narrow] .sticky-title__photos { display: none; }
+  /* (2026-11-30, audit) centred and evened out, as on a desktop and as the
+     button under it is: ranged left over a centred button, the block read
+     as pushed off the screen's middle */
+  .sticky-title.logos[data-sticky-title-flow-narrow] .sticky-title__el { text-align: center; text-wrap: balance; }
+}

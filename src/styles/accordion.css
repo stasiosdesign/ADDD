@@ -199,12 +199,13 @@
 .is--boxed .accordion__content { padding: 0 1.75rem 1.75rem; }
 
 /* an answer that is a list of points: each a row with a small square
-   before it, filled in the red on the side the practice belongs to,
-   drawn open on the other (the comparison's marks) */
+   before it, in the answer's own ink (2026-11-30: no red any more, at the
+   user's word), filled (mark "fill") or drawn open ("open"), the
+   comparison's marks in a quieter voice */
 .accordion__points {
   display: flex;
   flex-direction: column;
-  gap: 0.875rem;
+  gap: 0.625rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -213,20 +214,20 @@
 }
 .accordion__points li {
   position: relative;
-  padding-left: 1.75rem;
+  padding-left: 1.25rem;
 }
 .accordion__points li::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.45em;
-  width: 0.625rem;
-  height: 0.625rem;
-  background: var(--c-red);
+  top: calc(0.5lh - 0.1875rem);
+  width: 0.375rem;
+  height: 0.375rem;
+  background: currentColor;
 }
 .accordion__points.is--open li::before {
   background: transparent;
-  box-shadow: inset 0 0 0 1px rgba(10, 10, 10, 0.45);
+  box-shadow: inset 0 0 0 1px currentColor;
 }
 
 @media screen and (max-width: 767px) {
@@ -240,44 +241,49 @@
    at once. */
 @media (prefers-reduced-motion: reduce) {
   .accordion__panel,
-  .accordion__icon { transition: none; }
+  .accordion__icon,
+  .accordion__content { transition: none !important; }
 }
 
 /* ============================================================
    The FAQ panel (FaqPanel.astro; Accordion.astro, variant "panel"):
-   every FAQ on the site, after the Workflow Workshop's Common Questions
-   (2026-11-04)
+   every FAQ on the site
    ------------------------------------------------------------
-   Set out on a measure of small squares (--cell) and every fourth of
-   them (--major), from the panel's middle: the heading's band two majors
-   tall; the questions a measure of whole majors either side of the
-   middle, each a major tall when shut and a cell apart; in each, the
-   icon a two-cell square a cell in, the question a cell after it, the
-   plus a two-cell square a cell in from the end, the answer from the
-   question's own start. Since 2026-11-04 the panel has no ground of its
-   own (it was a rounded grey panel on a fine square grid, inside the
-   container): it stands on its section's field of dots, run to the
-   window's edges (FaqSection.astro, "The FAQ section" below), fitted to
-   this measure.
+   Since 2026-11-30 (at the user's word, after a reference he sent for
+   its composition only) a two-column composition on the 12-Column Grid:
+   the heading, and the tagline over it where a page has one, on the
+   left from Grid Column 2, as the approach stack opens; the questions on
+   the right, Grid Columns 7–11, their top on the heading's. Below 992px
+   the two stack, the heading over the questions, both from the grid's
+   start.
 
-   The questions are quiet boxes a step under the white, without an
-   edge; pointed at, the plus turns a quarter round and lightens, and
-   the box steps a shade deeper; open, the box is white with a soft
-   shadow, the plus a cross on white, and the answer opens on the site's
-   curve. On a dark page (Ongoing Advisory) the same in the ink: white
-   dots, charcoal boxes.
+   The questions are quiet boxes a step under the white they stand on,
+   without an edge, on the site's radius; pointed at, and open, the box
+   steps a shade darker (never lighter: it was lifted to white until
+   2026-11-30), so the open one reads as pressed into the list rather
+   than raised out of it. A plain chevron after each question, in the
+   question's ink held back, turns over as its answer opens. The answer
+   opens on the site's curve (grid rows, above) and its words fade in a
+   beat behind, so the box grows first and the text settles into it;
+   closing, the words go at once and the box follows. On a dark ground
+   (a .section--dark or .page--dark round it) the same in the ink: the
+   boxes a step under the charcoal, deeper when pointed at or open.
+
+   Still set on the section's field of dots (FaqSection.astro, --faq-dot,
+   0.8rem): a shut question one major tall (five dots) and a dot from the
+   next, the questions' left edge on a line midway between two columns of
+   dots, their top midway between two rows.
    ============================================================ */
 /* The FAQ section (FaqSection.astro), since 2026-11-04 the panel's ground:
    the light ApproachStack's (the Technology Blueprint's "When Technology
    Has Direction"), white under its field of fine ink dots (.dot-grid
    band-field: 1.5px, rgba(10, 10, 10, 0.14)), run to the window's edges
-   and over the section's whole height. The field's pitch is fitted to
-   the panel, as the approach's is to its cards: four to a cell (0.8rem,
-   the approach's 13px or so at 1440), so the questions' measure, whole
-   majors either side of the middle, is a whole number of steps, and its
-   columns stand either side of the page's middle so the boxes' sides run
-   midway between two; its rows are counted from the panel's top. On a
-   dark page the same field in white, as the homepage's ink band. */
+   and over the section's whole height, its rows counted from the panel's
+   top. Its columns stand either side of the page's middle where the
+   questions run the whole width (below 992px), and either side of the
+   questions' left edge, the start of Grid Column 7, where they stand on
+   the right. On a dark page the same field in white, as the homepage's
+   ink band. */
 .faq-section {
   --faq-dot: var(--field-dot, 0.8rem);
   position: relative;
@@ -293,99 +299,102 @@
   inset: 0;
   z-index: -1;
 }
+@media screen and (min-width: 992px) {
+  .faq-section .faq-section__dots.dot-grid {
+    --dot-x: calc(50% + var(--grid-gutter) / 2 + var(--faq-dot) / 2);
+  }
+}
 .faq-section.section--dark { background: var(--c-dark-bg); }
 .faq-section.section--dark .faq-section__dots.dot-grid { --dot-grid-ink: rgba(255, 255, 255, 0.09); }
 
 .faq-panel {
   --cell: 1rem;
   --major: calc(4 * var(--cell));
-  /* the questions' boxes, a step under the white they stand on (the
-     light approach cards' tones), lifting a shade when pointed at, white
-     when open */
+  /* the questions' boxes: a step under the white they stand on (the
+     light approach cards' tone), a shade deeper when pointed at, deeper
+     again when open */
   --faq-box: #f2f2f0;
-  --faq-box-hover: #ebebe8;
-  --faq-box-open: var(--c-white);
+  --faq-box-hover: #eaeae7;
+  --faq-box-open: #e7e7e3;
   --faq-ink: var(--c-text);
-  /* the ground's colour (the plus's mark on its ink square) and the
-     hairline round the icons' tiles */
-  --faq-ground: var(--c-white);
-  --faq-major: rgba(10, 10, 10, 0.075);
+  /* the answers' words and the chevrons, held back from the questions' */
+  --faq-quiet: color-mix(in srgb, var(--faq-ink) 64%, transparent);
+  --faq-mark: color-mix(in srgb, var(--faq-ink) 50%, transparent);
+  /* the questions' room inside a box: the same at both ends of a row, so
+     the question and its answer share a left edge, and the chevron's
+     right edge stands as far in as the question's start */
+  --faq-pad-x: 1.5rem;
+  --faq-pad-y: 1.25rem;
   grid-column: 1 / -1;
-  /* (2026-11-16, at the user's word: no room of its own over and under
-     it, the section's padding is enough; it was a major each way) */
-  padding: 0 var(--cell);
   color: var(--faq-ink);
-  text-align: center;
 }
 :is(.section--dark, .page--dark) .faq-panel {
-  --faq-ground: var(--c-dark-bg);
-  --faq-major: rgba(255, 255, 255, 0.065);
-  --faq-box: rgba(255, 255, 255, 0.045);
-  --faq-box-hover: rgba(255, 255, 255, 0.07);
-  --faq-box-open: #1d1d1d;
+  --faq-box: #151515;
+  --faq-box-hover: #101010;
+  --faq-box-open: #0d0d0d;
   --faq-ink: var(--c-white);
+  --faq-quiet: rgba(255, 255, 255, 0.66);
+  --faq-mark: rgba(255, 255, 255, 0.5);
 }
-/* the heading, in a band two majors tall */
-.faq-panel__heading {
+@media screen and (min-width: 992px) {
+  .faq-panel {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    align-items: start;
+  }
+  .faq-panel__head { grid-column: 2 / 6; }
+  .faq-panel__list { grid-column: 7 / 12; }
+}
+/* Between 992 and 1199px Grid Columns 7–11 hold too short a line for the
+   questions: the composition opens out to the grid's edges, the heading
+   on Grid Columns 1–4 and the questions on 6–12. */
+@media screen and (min-width: 992px) and (max-width: 1199px) {
+  .faq-panel__head { grid-column: 1 / 5; }
+  .faq-panel__list { grid-column: 6 / 13; }
+  .faq-section .faq-section__dots.dot-grid {
+    --dot-x: calc(var(--grid-margin) + 5 * (100% - 2 * var(--grid-margin) - 11 * var(--grid-gutter)) / 12 + 5 * var(--grid-gutter) + var(--faq-dot) / 2);
+  }
+}
+
+/* the left column: the tagline (Before Revit's "Common questions") over
+   the heading, both from the column's start */
+.faq-panel__head {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: calc(2 * var(--major));
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.faq-panel__heading {
   margin: 0;
   text-wrap: balance;
 }
 /* a heading of three words or more (FaqPanel.astro, is--pair) on two
    balanced lines: held to a measure (in its own ems, so the same at every
    size) wider than any of the headings' halves ("& Answers", 4.3em) and
-   narrower than any of them whole ("Before You Book", 6.6em), centred */
-.faq-panel__heading.is--pair { max-width: 5.4em; margin-inline: auto; }
-/* with a tagline over it (FaqPanel.astro, tagline): the two together in
-   the heading's band, centred in it */
-.faq-panel__head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  min-height: calc(2 * var(--major));
-  text-align: center;
-}
-.faq-panel__head .faq-panel__heading { min-height: 0; }
-/* the questions: whole majors wide (an even number, so they sit square on
-   the middle), at most twelve, a major in from the panel's edges */
-.faq-panel__list {
-  width: calc(12 * var(--major));
-  max-width: 100%;
-  margin: var(--major) auto 0;
-  text-align: left;
-}
-@supports (width: round(down, 10px, 4px)) {
-  .faq-panel__list {
-    width: round(down, min(12 * var(--major), 100% - 2 * var(--major)), 2 * var(--major));
-    max-width: none;
-  }
-}
+   narrower than any of them whole ("Before You Book", 6.6em) */
+.faq-panel__heading.is--pair { max-width: 5.4em; }
+.faq-panel__list { min-width: 0; }
+
 /* Book a Free Call as the list's last item (FaqPanel.astro, call): a solid
-   black box exactly a shut question's size (the list's width, a major
-   tall) and a dot after the last one, as the questions are apart; inside,
-   set out as a question is: Allister's portrait in the icon's room (two
-   dots square, its middle on a dot), the words where a question's start
-   in the white, and an arrow in a white square where the plus stands.
-   Pointed at, the box lifts a shade and the arrow steps on; it opens the
-   booking calendar (booking.js). On a dark page it turns over: white, the
-   words and the square in the ink. */
+   ink box set out as a shut question is, a dot after the last one:
+   Allister's portrait where a question starts, the words after it, and a
+   plain arrow where the chevrons stand, which steps on when the box is
+   pointed at; the box itself steps a shade deeper, as the questions do.
+   It opens the booking calendar (booking.js). On a dark ground it turns
+   over: white, the words and the arrow in the ink. */
 .faq-call {
   --call-ground: var(--c-text);
   --call-ink: var(--c-white);
   display: flex;
   align-items: center;
-  gap: var(--faq-dot, var(--cell));
+  gap: 1rem;
   width: 100%;
   min-height: var(--major);
-  margin: var(--faq-dot, var(--cell)) 0 0;
-  padding: 0 var(--cell) 0 calc(1.5 * var(--faq-dot, 0.8rem));
+  margin: var(--faq-dot, 0.8rem) 0 0;
+  padding: 0.75rem var(--faq-pad-x) 0.75rem calc(var(--faq-pad-x) - 0.25rem);
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: var(--call-ground);
   color: var(--call-ink);
   font: inherit;
@@ -396,52 +405,42 @@
 :is(.section--dark, .page--dark) .faq-call { --call-ground: var(--c-white); --call-ink: var(--c-text); }
 .faq-call__photo {
   flex: none;
-  width: calc(2 * var(--faq-dot, 0.8rem));
-  height: calc(2 * var(--faq-dot, 0.8rem));
+  width: 2.25rem;
+  height: 2.25rem;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--call-ink) 14%, var(--call-ground));
 }
 .faq-call__photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: grayscale(1); }
 .faq-call__label {
   flex: 1;
   min-width: 0;
-  padding: 0.75rem 0;
   font-family: var(--font-body);
   font-size: 1.0625rem;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 .faq-call__go {
   flex: none;
   display: grid;
   place-items: center;
-  width: calc(2 * var(--cell));
-  height: calc(2 * var(--cell));
-  border-radius: 2px;
-  background: var(--call-ink);
-  color: var(--call-ground);
+  width: 1.25rem;
+  height: 1.25rem;
+  color: color-mix(in srgb, var(--call-ink) 80%, transparent);
 }
 .faq-call__go svg { width: 0.875rem; height: 0.875rem; stroke-width: 1.25; transition: translate 0.45s var(--ease-osmo); }
 .faq-call:focus-visible { outline: 1px solid var(--call-ground); outline-offset: 2px; }
 @media (hover: hover) {
-  .faq-call:hover { background: color-mix(in srgb, var(--call-ground) 86%, var(--call-ink)); }
+  .faq-call:hover { background: color-mix(in srgb, var(--call-ground) 92%, #000); }
   .faq-call:hover .faq-call__go svg { translate: 0.1875rem 0; }
 }
 
 /* --- the questions (Accordion.astro, variant "panel") ----------------- */
 .accordion.is--panel { max-width: none; margin-top: 0; }
-/* Set on the section's field of dots (FaqSection.astro, --faq-dot: a
-   dot's pitch, 0.8rem): each question, shut, five dots tall (a major) and
-   one dot from the next, so with the panel's own measure (whole majors
-   down to the first, whole pairs of majors across) every card's edges run
-   midway between two rows and two columns of dots; its icon stands on a
-   dot, a dot and a half in from its edge, and its plus on a column. Open,
-   a card grows with its answer. */
-.is--panel .accordion__list { gap: var(--faq-dot, var(--cell)); }
+.is--panel .accordion__list { gap: var(--faq-dot, 0.8rem); }
 .is--panel .accordion__item {
   background: var(--faq-box);
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--radius);
   color: var(--faq-ink);
   transition: background-color 0.35s ease;
 }
@@ -452,104 +451,100 @@
     border-color: transparent;
   }
 }
-.is--panel .accordion__item[data-accordion-status="active"] {
-  /* no shadow under it (2026-11-16, at the user's word) */
+.is--panel .accordion__item[data-accordion-status="active"],
+.section--dark .is--panel .accordion__item[data-accordion-status="active"] {
   background: var(--faq-box-open);
 }
+.is--panel .accordion__heading {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
 .is--panel .accordion__toggle {
-  justify-content: flex-start;
-  gap: var(--faq-dot, var(--cell));
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
   min-height: var(--major);
-  padding: 0 var(--cell) 0 calc(1.5 * var(--faq-dot, 0.8rem));
+  padding: 0 var(--faq-pad-x);
 }
 .is--panel .accordion__toggle:focus-visible { outline: 1px solid currentColor; outline-offset: -1px; }
-.is--panel .accordion__q { flex: 1; min-width: 0; padding: 0.75rem 0; }
-.is--panel .accordion__heading { font-size: 1.0625rem; line-height: 1.35; }
-/* the icon: its line drawing alone, in the text's ink, in a room two dots
-   wide (no tile round it since 2026-11-04), its middle on a dot (a mask of
-   faq-<name>.svg, so each drawing is fetched once and takes the colour of
-   wherever it is); the number where an item has no icon */
-.accordion__glyph {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: calc(2 * var(--faq-dot, 0.8rem));
-  height: calc(2 * var(--faq-dot, 0.8rem));
-  color: color-mix(in srgb, var(--faq-ink) 82%, transparent);
-}
-.accordion__glyph > span {
+.is--panel .accordion__q { flex: 1; min-width: 0; padding: calc(var(--faq-pad-y) - 0.25rem) 0; }
+
+/* The chevron: a plain line drawing, no square round it, a mask of one
+   small path in the question's ink held back; it darkens to the
+   question's own ink when its box is pointed at or open, and turns over,
+   on the answer's curve, as the answer opens. (Its element is still the
+   plus's, .is--plus, from Accordion.astro.) */
+.is--panel .accordion__icon {
+  position: relative;
   width: 1.25rem;
   height: 1.25rem;
-  background: currentColor;
-  -webkit-mask: var(--glyph) center / contain no-repeat;
-  mask: var(--glyph) center / contain no-repeat;
-}
-.accordion__glyph.is--n {
-  font-family: var(--font-mono);
-  font-size: max(11px, 0.6875rem);
-  line-height: 1;
-}
-/* the plus in an ink square; pointed at, it turns a quarter round and the
-   square lightens; open, a cross on white */
-.is--panel .accordion__icon.is--plus {
-  position: relative;
-  width: calc(2 * var(--cell));
-  height: calc(2 * var(--cell));
-  border-radius: 2px;
-  background-color: var(--faq-ink);
-  color: var(--faq-ground);
+  border-radius: 0;
+  background: none;
   box-shadow: none;
+  color: var(--faq-mark);
   transform: none;
-  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+  rotate: 0deg;
+  transition: rotate 0.5s var(--ease-osmo), color 0.3s ease;
 }
-.accordion__icon.is--plus::before,
-.accordion__icon.is--plus::after {
+.is--panel .accordion__icon::before {
   content: "";
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0.75rem;
-  height: 1px;
+  inset: 0;
   background: currentColor;
-  translate: -50% -50%;
-  transition: rotate 0.5s var(--ease-osmo);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.75l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 7.75l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.accordion__icon.is--plus::after { rotate: 90deg; }
+/* (doubled with .section--dark so it outranks the tiles' chip fills,
+   above, on either ground) */
 @media (hover: hover) {
-  .is--panel .accordion__item:not([data-accordion-status="active"]):hover .accordion__icon.is--plus,
-  .section--dark .is--panel .accordion__item:not([data-accordion-status="active"]):hover .accordion__icon.is--plus {
-    background-color: color-mix(in srgb, var(--faq-ink) 82%, var(--faq-ground));
+  .is--panel .accordion__item:hover .accordion__icon,
+  .section--dark .is--panel .accordion__item:not([data-accordion-status="active"]):hover .accordion__icon {
+    background: none;
+    color: var(--faq-ink);
   }
-  .is--panel .accordion__item:not([data-accordion-status="active"]):hover .accordion__icon.is--plus::before { rotate: 90deg; }
-  .is--panel .accordion__item:not([data-accordion-status="active"]):hover .accordion__icon.is--plus::after { rotate: 180deg; }
 }
-.is--panel .accordion__item[data-accordion-status="active"] .accordion__icon.is--plus {
-  background-color: var(--faq-box-open);
+.is--panel .accordion__item[data-accordion-status="active"] .accordion__icon {
+  background: none;
   color: var(--faq-ink);
-  box-shadow: inset 0 0 0 1px var(--faq-major);
   transform: none;
+  rotate: 180deg;
 }
-.is--panel .accordion__item[data-accordion-status="active"] .accordion__icon.is--plus::before { rotate: 45deg; }
-.is--panel .accordion__item[data-accordion-status="active"] .accordion__icon.is--plus::after { rotate: 135deg; }
-/* the answer, from the question's own start */
-/* the answer from the question's own start: the icon's room and the
-   gaps either side of it */
+
+/* the answer, from the question's own start, its words fading in a beat
+   behind the box's opening and out at once as it closes */
 .is--panel .accordion__content {
-  max-width: 42rem;
-  padding: 0 var(--cell) calc(1.5 * var(--cell)) calc(4.5 * var(--faq-dot, 0.8rem));
+  max-width: 38rem;
+  padding: 0 calc(var(--faq-pad-x) + 2.75rem) var(--faq-pad-y) var(--faq-pad-x);
+  opacity: 0;
+  translate: 0 -0.375rem;
+  transition: opacity 0.2s ease, translate 0.3s var(--ease-osmo);
+}
+.is--panel .accordion__item[data-accordion-status="active"] .accordion__content {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 0.45s ease 0.12s, translate 0.6s var(--ease-osmo) 0.06s;
 }
 .is--panel .accordion__text,
 .is--panel .accordion__points {
   margin: 0;
   font-size: 0.9375rem;
   line-height: 1.6;
-  color: color-mix(in srgb, var(--faq-ink) 64%, transparent);
+  color: var(--faq-quiet);
+}
+
+@media screen and (max-width: 991px) {
+  .faq-panel__head { margin-bottom: 2.5rem; }
 }
 @media screen and (max-width: 767px) {
-  .faq-panel { padding: 0 calc(0.5 * var(--cell)); }
-  .faq-panel__list { width: auto; }
-  .is--panel .accordion__toggle,
-  .faq-call { gap: calc(0.75 * var(--cell)); padding: 0 calc(0.75 * var(--cell)); }
-  .is--panel .accordion__content { padding-left: calc(0.75 * var(--cell)); }
+  .faq-panel {
+    --faq-pad-x: 1.125rem;
+    --faq-pad-y: 1rem;
+  }
+  .faq-panel__head { margin-bottom: 2rem; }
+  .is--panel .accordion__heading { font-size: 1rem; }
+  .is--panel .accordion__toggle { gap: 1rem; }
+  .is--panel .accordion__content { padding-right: var(--faq-pad-x); }
+  .faq-call { gap: 0.75rem; padding-inline: calc(var(--faq-pad-x) - 0.25rem) var(--faq-pad-x); }
+  .faq-call__label { font-size: 1rem; }
 }

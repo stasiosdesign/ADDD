@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import NewsletterSignup from "../components/NewsletterSignup.astro";
 import ActionButton from "../components/ActionButton.astro";
 import ClosingCta from "../components/ClosingCta.astro";
 import Testimonials from "../components/Testimonials.astro";
@@ -78,7 +79,7 @@ const hrefOf = (href: string) => ({ href, ...linkTarget(href) });
       <div class="ab-photo__frame">
         <Img image={sized(heroImage.src, "aboutPhoto")} width={heroImage.width} height={heroImage.height} alt={heroImage.alt} data-page-field="hero.image" data-page-width={needOf(SLOTS.aboutPhoto)} decoding="async" fetchpriority="high" />
       </div>
-      <figcaption class="tagline tagline--sm ab-photo__caption" data-page-field="hero.caption">{t("hero.caption")}</figcaption>
+      <figcaption class="meta ab-photo__caption" data-page-field="hero.caption">{t("hero.caption")}</figcaption>
     </figure>
   )}
 
@@ -101,7 +102,7 @@ const hrefOf = (href: string) => ({ href, ...linkTarget(href) });
           <dl class="ab-facts" data-page-block="founder.facts">
             {facts.map((fact) => (
               <div class="ab-facts__row">
-                <dt class="tagline tagline--sm">{fact.label}</dt>
+                <dt class="meta">{fact.label}</dt>
                 <dd>{fact.value}</dd>
               </div>
             ))}
@@ -138,7 +139,7 @@ const hrefOf = (href: string) => ({ href, ...linkTarget(href) });
       <div class="ab-paths" data-page-list="work.paths">
         {paths.map((path) => (
           <article class="ab-path" data-page-item={path.key}>
-            <p class="tagline tagline--sm ab-path__for" data-page-item-field="tagline">{path.t("tagline")}</p>
+            <p class="meta ab-path__for" data-page-item-field="tagline">{path.t("tagline")}</p>
             <h3 class="h4 ab-path__title" data-page-item-field="title">{path.t("title")}</h3>
             <p class="ab-path__text" data-page-item-field="text">{path.t("text")}</p>
             {path.t("linkLabel") && (
@@ -150,7 +151,7 @@ const hrefOf = (href: string) => ({ href, ...linkTarget(href) });
       {/* the services by name, under the paths (the footer's list, the Home page's) */}
       {services.length > 0 && (
         <div class="ab-services" data-page-doc="homePage" data-page-type="homePage">
-          <p class="tagline tagline--sm ab-services__label" data-page-field="footer.servicesTitle">{site.t("footer.servicesTitle")}</p>
+          <p class="meta ab-services__label" data-page-field="footer.servicesTitle">{site.t("footer.servicesTitle")}</p>
           <ul class="ab-services__list" role="list" data-page-block="footer.servicesLinks">
             {services.map((service) => (
               <li><a class="nav-link" {...hrefOf(service.href!)}><NavLinkLabel>{service.label!.replace(/\s*↗$/, "")}</NavLinkLabel></a></li>
@@ -187,19 +188,7 @@ const hrefOf = (href: string) => ({ href, ...linkTarget(href) });
         <p class="text-md ab-stay__text" data-page-field="stay.text">{t("stay.text")}</p>
       </div>
       <div class="ab-stay__form" data-page-doc="homePage" data-page-type="homePage">
-        <form class="newsletter-signup" onsubmit="return false" data-signup="newsletter" data-source="about">
-          <div class="newsletter-form">
-            <input type="email" name="email" placeholder={site.t("signup.placeholder")} aria-label={site.t("signup.placeholder")} autocomplete="email" required>
-            <button class="newsletter-form__submit" type="submit" data-page-field="signup.button">{site.t("signup.button")}</button>
-          </div>
-          <input class="signup-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <p class="signup-status" data-signup-status role="status" hidden></p>
-          <fieldset class="newsletter-audience">
-            <legend class="newsletter-audience__legend" data-page-field="signup.audienceQuestion">{site.t("signup.audienceQuestion")}</legend>
-            <label><input type="radio" name="audience" value="practice" required> <span data-page-field="signup.practiceOption">{site.t("signup.practiceOption")}</span></label>
-            <label><input type="radio" name="audience" value="vendor"> <span data-page-field="signup.vendorOption">{site.t("signup.vendorOption")}</span></label>
-          </fieldset>
-        </form>
+        <NewsletterSignup source="about" />
       </div>
     </div>
   </section>

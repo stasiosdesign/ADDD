@@ -1,40 +1,49 @@
 ---
 /*
-  The legal pages' template (2026-11-25): the Privacy Policy
-  (/privacy-policy) and the Terms and Conditions (/terms). Each page is
-  this template given its document.
+  The legal pages' template: the Privacy Policy (/privacy-policy), the
+  Terms and Conditions (/terms) and the Independence Statement
+  (/independence-statement, 2026-11-30). Each page is this template given
+  its document.
 
-  The heading row the Reports and Newsletter pages open with (a standfirst
-  on the left, the tagline and heading on the right); then, on the
-  12-Column Grid, the contents on Grid Columns 1–3, held in view while the
-  text scrolls past (sticky), and the text on Grid Columns 5–10: the date
-  it last changed, then its sections, numbered (CSS counters, so a section
-  added in the Studio is numbered at once), each its title and its text.
-  Below 992px the contents come first, over the text. A contents link
-  glides to its section (scroll.js, anchorY). Then the closing call to
-  action every page ends on.
+  The second design (2026-11-30, at the user's word: the same words,
+  presented better). Two lines run down the page on the 12-Column Grid
+  from 992px: Grid Column 1, where the page finds its way (the date it
+  last changed, then the contents, held in view while the text scrolls),
+  and Grid Column 5, where it is read (the opening line and the text, to
+  Grid Column 10, a reading measure). The title spans both, from Grid
+  Column 1. Each section's number hangs in the gutter left of its title,
+  as the text refers to sections by number.
+
+  The contents follow the reading (legal-contents.js): the section being
+  read is in ink and marked on the contents' rail, the others quieter; a
+  link glides to its section, clear of the nav (scroll.js, anchorY). Below
+  992px the contents fold into a bar held under the nav, naming the
+  section being read, which opens the list over the text.
 
   Every word comes from the page's document in Sanity
   (studio/schemaTypes/pages/legal.ts), falling back to
-  src/sanity/defaults/legal.ts while a field is empty. A section's text is
-  Portable Text, drawn here by astro-portabletext and live in the Page
-  editor by src/sanity/live-preview.ts (data-page-rich).
+  src/sanity/defaults/legal.ts while a field is empty, and none is
+  changed here. A section's text is Portable Text, drawn here by
+  astro-portabletext and live in the Page editor by
+  src/sanity/live-preview.ts (data-page-rich). A page with no sections yet
+  (the Independence Statement until it is written in the Studio) shows its
+  title and opening alone, and asks not to be indexed.
 */
 import { PortableText } from "astro-portabletext";
 import type { TypedObject } from "astro-portabletext/types";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ClosingCta from "./ClosingCta.astro";
 import { longDate, pageDocument, reader } from "../sanity/content";
-import { privacyPage, termsPage } from "../sanity/defaults/legal";
+import { independencePage, privacyPage, termsPage } from "../sanity/defaults/legal";
 
 interface Props {
   /** The page's document: its _id and type */
-  type: "privacyPage" | "termsPage";
+  type: "privacyPage" | "termsPage" | "independencePage";
   /** The page's name (BaseLayout's pageName) */
   pageName: string;
 }
 
-const DEFAULTS = { privacyPage, termsPage };
+const DEFAULTS = { privacyPage, termsPage, independencePage };
 
 const { type, pageName } = Astro.props;
 const doc = await pageDocument(Astro.locals.sanity, type);
@@ -44,57 +53,71 @@ const { t, items } = reader(doc, DEFAULTS[type]);
 // words, numbered on where two titles read the same
 const slug = (text: string) => text.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_-]+/g, "-") || "section";
 const taken = new Set<string>();
-const sections = items("content.sections").map((section) => {
+const pad = (n: number) => String(n).padStart(2, "0");
+const sections = items("content.sections").map((section, i) => {
   const heading = section.t("heading");
   let id = slug(heading);
   for (let n = 2; taken.has(id); n++) id = `${slug(heading)}-${n}`;
   taken.add(id);
-  return { key: section.key, id, heading, text: section.list("text") as unknown as TypedObject[] };
+  return { key: section.key, id, n: pad(i + 1), heading, text: section.list("text") as unknown as TypedObject[] };
 });
 
 // the date it last changed: the document's, if it is a date, else the page's own
 const updated = longDate(t("hero.updated")) ? t("hero.updated") : DEFAULTS[type].hero.updated;
+const lede = t("hero.lede");
+const contentsLabel = t("content.contentsLabel") || "Contents";
+const listId = `${type}-contents`;
 ---
 <BaseLayout
   title={t("seo.title")}
   description={t("seo.description")}
   pageName={pageName}
   doc={{ id: type }}
+  noindex={sections.length === 0}
 >
-<main class="page--grid">
+<main class="page--grid page--legal">
 
-  <section class="pg-hero">
+  <header class="section legal-hero">
     <div class="container">
-      <div class="section-title">
-        <p class="text-md" data-page-field="hero.lede">{t("hero.lede")}</p>
-        <div class="section-title__body">
-          <p class="tagline" data-page-field="hero.tagline">{t("hero.tagline")}</p>
-          <h1 class="h2" data-split="heading" data-page-field="hero.heading">{t("hero.heading")}</h1>
-        </div>
-      </div>
+      <h1 class="h1 legal-hero__title" data-split="heading" data-page-field="hero.heading">{t("hero.heading")}</h1>
+      {lede && <p class="legal-hero__lede" data-page-field="hero.lede">{lede}</p>}
+      {updated && sections.length > 0 && (
+      <p class="legal-hero__updated"><span data-page-field="hero.updatedLabel">{t("hero.updatedLabel")}</span> <time datetime={updated} data-page-field="hero.updated" data-page-date>{longDate(updated)}</time></p>
+      )}
     </div>
-  </section>
+  </header>
 
-  <section class="section legal">
+  {sections.length > 0 && (
+  <section class="section legal" data-legal>
     <div class="container">
 
-      <nav class="legal__contents" aria-labelledby={`${type}-contents`}>
-        <p class="tagline" id={`${type}-contents`} data-page-field="content.contentsLabel">{t("content.contentsLabel")}</p>
-        <ol class="legal__toc" data-page-list="content.sections">
-          {sections.map((section) => (
-          <li class="legal__toc-item" data-page-item={section.key}><a class="legal__toc-link" href={`#${section.id}`} data-page-item-field="heading">{section.heading}</a></li>
-          ))}
-        </ol>
+      <nav class="legal__contents" aria-label={contentsLabel} data-legal-contents>
+        <button class="legal__toggle" type="button" aria-expanded="false" aria-controls={listId} data-legal-toggle>
+          <span class="visually-hidden"><span data-page-field="content.contentsLabel">{contentsLabel}</span>: </span>
+          <span class="legal__toggle-n" data-legal-current-n>{sections[0].n}</span>
+          <span class="legal__toggle-text" data-legal-current>{sections[0].heading}</span>
+          <svg class="legal__toggle-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" /></svg>
+        </button>
+        <div class="legal__toc-wrap" data-legal-panel>
+          <span class="legal__toc-rail" aria-hidden="true"><span class="legal__toc-marker" data-legal-marker></span></span>
+          <ol class="legal__toc" id={listId} data-page-list="content.sections">
+            {sections.map((section) => (
+            <li class="legal__toc-item" data-page-item={section.key}>
+              <a class="legal__toc-link" href={`#${section.id}`} data-legal-link>
+                <span class="legal__toc-n" aria-hidden="true">{section.n}</span>
+                <span class="legal__toc-text" data-page-item-field="heading">{section.heading}</span>
+              </a>
+            </li>
+            ))}
+          </ol>
+        </div>
       </nav>
 
       <div class="legal__main">
-        {updated && (
-        <p class="legal__updated"><span data-page-field="hero.updatedLabel">{t("hero.updatedLabel")}</span> <time datetime={updated} data-page-field="hero.updated" data-page-date>{longDate(updated)}</time></p>
-        )}
         <div class="legal__sections" data-page-list="content.sections">
           {sections.map((section) => (
-          <article class="legal__section" id={section.id} data-page-item={section.key}>
-            <h2 class="legal__heading" data-page-item-field="heading">{section.heading}</h2>
+          <article class="legal__section" id={section.id} data-page-item={section.key} data-legal-section>
+            <h2 class="legal__heading"><span class="legal__n" aria-hidden="true">{section.n}</span><span data-page-item-field="heading">{section.heading}</span></h2>
             <div class="legal__text" data-page-item-field="text" data-page-rich><PortableText value={section.text} /></div>
           </article>
           ))}
@@ -103,6 +126,7 @@ const updated = longDate(t("hero.updated")) ? t("hero.updated") : DEFAULTS[type]
 
     </div>
   </section>
+  )}
 
   <ClosingCta />
 

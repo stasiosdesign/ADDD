@@ -70,7 +70,6 @@ function setUp(form) {
       email,
       source: form.dataset.source || form.dataset.signup,
       report: form.dataset.report,
-      audience: form.elements.audience?.value || undefined,
       consent: form.elements.consent ? form.elements.consent.checked : undefined,
       website: form.elements.website?.value || undefined,
     };

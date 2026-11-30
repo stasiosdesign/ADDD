@@ -67,7 +67,16 @@ export function mountStickyTitle(wrap) {
   const headings = [...wrap.querySelectorAll('[data-sticky-title="heading"]')];
   const mm = gsap.matchMedia();
 
-  mm.add("(prefers-reduced-motion: no-preference)", () => {
+  // Held from 992px only (StickyTitle's flowNarrow, 2026-11-30: the
+  // homepage's statement on phones and tablets, where a screen held round
+  // a few lines read as an empty band): narrower, the section is set out
+  // as one not held (.is--static, sticky-title.css), and matchMedia sets it
+  // all up again as the width crosses 992px.
+  const flowNarrow = wrap.hasAttribute("data-sticky-title-flow-narrow");
+  mm.add({ motion: "(prefers-reduced-motion: no-preference)", wide: "(min-width: 992px)" }, (context) => {
+    if (!context.conditions.motion) return;
+    const flowing = flowNarrow && !context.conditions.wide;
+    if (flowing) wrap.classList.add("is--static");
     const styles = getComputedStyle(wrap);
     const red = styles.getPropertyValue("--c-red").trim() || "#c40000";
 
@@ -301,7 +310,7 @@ export function mountStickyTitle(wrap) {
     // where it ends as well, dotsHeldTo).
     let holdDots = null;
     const field = wrap.querySelector(".sticky-title__dots");
-    if (wrap.hasAttribute("data-sticky-title-still") && field) {
+    if (wrap.hasAttribute("data-sticky-title-still") && field && !staticRun) {
       const band = wrap.closest(".ink-band") || wrap;
       const fields = () => [...band.querySelectorAll(".dot-grid.band-field:not(.band-steps__dots)")].map((el) => el.dotGrid).filter(Boolean);
       const above = wrap.querySelector("[data-statement-above]");
@@ -380,6 +389,7 @@ export function mountStickyTitle(wrap) {
         heading.removeAttribute("aria-label");
         gsap.set(heading, { clearProps: "visibility" });
       });
+      if (flowing) wrap.classList.remove("is--static");
     };
   });
 

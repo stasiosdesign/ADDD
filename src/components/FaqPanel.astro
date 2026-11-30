@@ -1,13 +1,14 @@
 ---
 /*
-  Every FAQ on the site, in one design (after the Workflow Workshop's
-  Common Questions, 2026-11-04): a panel on a fine square grid (the
-  Services dropdown's Workflow Workshop grid), the heading centred in it,
-  the questions on a narrower measure set out on the grid's lines, each
-  with a plus after it (2026-11-16: no icon before it any more, at the
-  user's word; icons is still accepted and not shown), opening to its answer one
-  at a time (Accordion.astro, variant "panel"; styles: accordion.css,
-  "The FAQ panel").
+  Every FAQ on the site, in one design (2026-11-30, at the user's word):
+  two columns on the 12-Column Grid, the heading (and the tagline over
+  it, where a page has one) on the left from Grid Column 2, the questions
+  on the right, Grid Columns 7–11, stacked one over the other below
+  992px. Each question is a quiet box with a plain chevron after it
+  (2026-11-16: no icon before it any more, at the user's word; icons is
+  still accepted and not shown), opening to its answer one at a time and
+  stepping a shade darker when pointed at or open (Accordion.astro,
+  variant "panel"; styles: accordion.css, "The FAQ panel").
 
   The heading (2026-11-04, third pass) is set on two lines where it has
   three words or more ("About the / Blueprint"), balanced; a heading of
@@ -76,12 +77,12 @@ const callId = typeof call === "string" ? call : "book-call";
 const paired = (heading ?? "").trim().split(/\s+/).length >= 3;
 ---
 <div class="faq-panel">
-  {tagline ? (
+  {(tagline || heading) && (
   <div class="faq-panel__head">
-    <p class="tagline faq-panel__tagline" data-page-field={taglineField}>{tagline}</p>
+    {tagline && <p class="tagline faq-panel__tagline" data-page-field={taglineField}>{tagline}</p>}
     {heading && <h2 class:list={["h2", "faq-panel__heading", { "is--pair": paired }]} data-split="heading" data-page-field={headingField}>{heading}</h2>}
   </div>
-  ) : heading && <h2 class:list={["h2", "faq-panel__heading", { "is--pair": paired }]} data-split="heading" data-page-field={headingField}>{heading}</h2>}
+  )}
   <div class="faq-panel__list">
     <Accordion id={id} items={questions} field={field} variant="panel" />
     {call && (

@@ -121,7 +121,7 @@ export const project: CmsProjectConfig = {
 
   // The Page editor's list: its order, its names, and each page's card on the overview
   pageEditor: [
-    {type: 'homePage', title: 'Home', description: 'Opening, logo strip, approach, what costs you time, services, testimonials, credentials, questions and answers, and research & insights. Also what every page shares: the closing section, navigation, newsletter signup, footer and free call booking.'},
+    {type: 'homePage', title: 'Home', description: 'Opening, logo strip, approach, what costs you time, services, testimonials, credentials, questions and answers, and reports & guides. Also what every page shares: the closing section, navigation, newsletter signup, footer and free call booking.'},
     {type: 'workshopPage', title: 'Workflow Workshop', description: 'Opening, problems, inside the Workshop, the Workshop process, pricing, common questions and the closing section.'},
     {type: 'beforeRevitPage', title: 'Early Stage Design', description: 'Opening, the challenge, scope, method, output, why ADDD, investment, common questions and the closing section.'},
     {type: 'blueprintPage', title: 'Technology Blueprint', description: 'Opening, benefits, what we look at, delivery, the enquiry and common questions.'},
@@ -135,6 +135,7 @@ export const project: CmsProjectConfig = {
     {type: 'contactPage', title: 'Contact', description: 'Contact details, Allister’s pass, and the enquiry form’s words and messages.'},
     {type: 'privacyPage', title: 'Privacy Policy', description: 'Heading, last updated date, and the policy itself, written as in a word processor.'},
     {type: 'termsPage', title: 'Terms & Conditions', description: 'Heading, last updated date, and the terms themselves, written as in a word processor.'},
+    {type: 'independencePage', title: 'Independence Statement', description: 'Heading, last updated date, and the statement itself, written as in a word processor.'},
   ],
 
   // The CMS collections: Reports alone (2026-11-16, at the user's word).
@@ -218,7 +219,7 @@ export const project: CmsProjectConfig = {
         resolve: (doc) => ({
           locations: [
             {title: doc?.title || 'Untitled', href: `/reports/${doc?.slug}`},
-            {title: 'Reports', href: '/reports'},
+            {title: 'Reports & Guides', href: '/reports'},
           ],
         }),
       }),

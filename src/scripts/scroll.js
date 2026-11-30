@@ -97,7 +97,12 @@ export function anchorY(root, hash) {
   if (!id) return null;
   const target = root.querySelector(`[id="${CSS.escape(id)}"]`);
   if (!target) return null;
-  return Math.max(0, target.getBoundingClientRect().top + window.scrollY - navRoom());
+  // and any room the place asks for on top of the nav's (--anchor-room: a
+  // bar of its own held under the nav, as the legal pages' contents on a
+  // phone, 2026-11-30)
+  const own = parseFloat(getComputedStyle(target).getPropertyValue("--anchor-room")) || 0;
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return Math.max(0, target.getBoundingClientRect().top + window.scrollY - navRoom() - own * rem);
 }
 
 // Every link to a place on the page it is on glides there: one listener,

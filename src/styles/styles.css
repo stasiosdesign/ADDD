@@ -77,6 +77,20 @@
      so the mono never reads as harsh as pure black or white beside the
      primary face. */
   --label-ink: color-mix(in srgb, currentColor 76%, transparent);
+  /* The secondary voice (2026-11-30): field labels, captions, meta, table
+     heads, chips, card and footer labels are set in the primary face, in
+     sentence case, a step back in colour (--label-ink). The accent face
+     (Geist Mono) is kept, uppercase, where it carries the site's identity:
+     section taglines (.tagline), the action buttons, numerals that count a
+     sequence (01, 02…), and the words inside drawings and drawn objects
+     (the Slash Field, the figures, the contact pass). Every secondary
+     label takes these three, so the choice is made here, once. */
+  --font-meta: var(--font-body);
+  --meta-case: none;
+  --meta-tracking: var(--primary-tracking);
+  /* its size: a touch over the mono labels' 12px, as the primary face's
+     lower case sets smaller than the mono's capitals */
+  --t-meta: max(12.5px, 0.8125rem);
   /* The primary face's tracking (Parabolica, --font-display and --font-body):
      body text takes it as it is, and every heading or display size that
      closes up further takes it plus its own step, so this one value moves
@@ -163,6 +177,11 @@ img, svg { display: block; max-width: 100%; }
 /* A picture with AVIF copies (components/Img.astro): the <picture> around
    its img draws no box of its own, so the img lays out as if it stood alone */
 picture.pic { display: contents; }
+/* its sources draw nothing, but under display: contents a <source> (no
+   display: none of its own) became an empty item of a flex or grid
+   parent, which took a gap before the picture (2026-11-30, the post
+   page's byline) */
+picture.pic > source { display: none; }
 a { color: inherit; text-decoration: none; }
 /* Every paragraph's lines broken with its last line in mind (text-wrap:
    pretty): never a word or two left alone on the last line, which read
@@ -194,26 +213,34 @@ button, input { font: inherit; color: inherit; letter-spacing: inherit; }
 .text-md { font-size: var(--t-md); line-height: 1.3; }
 .text-sm { font-size: var(--t-sm); line-height: 1.4; }
 
-/* Label face — Geist Mono, always uppercase. Every eyebrow, tag,
-   badge, step number and small utility label on the site routes
-   through .label (or one of the component selectors grouped onto
-   it below), so the label voice stays in one place. The tracking
-   is positive rather than the display face's negative: uppercase
-   mono needs air between the caps to stay readable. */
-.label,
+/* The accent voice — Geist Mono, always uppercase: the section taglines
+   and the numerals that count a sequence (the tokens above say where else
+   it stays). */
 .tagline,
 .tagline--plain,
-.tag,
-.field > label,
 .tile__num,
-.insight-card__meta,
-.filters button {
+.insight-card__meta {
   font-family: var(--font-mono);
   color: var(--label-ink);
   font-weight: var(--fw-label);
   letter-spacing: var(--label-tracking);
   text-transform: uppercase;
 }
+/* The secondary voice — the primary face, sentence case: every other
+   label, tag, field label and filter, and .meta for a caption or a line
+   of meta wherever it is set. */
+.label,
+.tag,
+.field > label,
+.filters button,
+.meta {
+  font-family: var(--font-meta);
+  color: var(--label-ink);
+  font-weight: var(--fw-label);
+  letter-spacing: var(--meta-tracking);
+  text-transform: var(--meta-case);
+}
+.meta { margin: 0; font-size: var(--t-meta); line-height: 1.35; }
 
 .tagline {
   font-size: max(12.5px, 0.875rem);
@@ -367,7 +394,9 @@ button, input { font: inherit; color: inherit; letter-spacing: inherit; }
   background: var(--c-red);
   border: 0;
   border-radius: 0;
-  color: var(--c-text);
+  /* (2026-11-30) white on the red: the ink on it read at 3.2:1, under the
+     4.5:1 a label needs; white is 5.9:1 */
+  color: var(--c-white);
   font-size: var(--t-rg);
   line-height: 1;
   white-space: nowrap;
@@ -375,13 +404,11 @@ button, input { font: inherit; color: inherit; letter-spacing: inherit; }
   transition: box-shadow .15s ease;
 }
 .newsletter-form__submit:hover { box-shadow: inset 0 0 0 100px rgba(0, 0, 0, 0.16); }
-.newsletter-form__submit:focus-visible { outline: 1px solid var(--c-text); outline-offset: -5px; }
+.newsletter-form__submit:focus-visible { outline: 1px solid var(--c-white); outline-offset: -5px; }
 
-/* The signup as a whole: the control above, and under it the one
-   question that sorts the list into its two audiences, practices and
-   the firms that sell to them. The question sits outside the bordered
-   control, in the context's own text colour, so the control stays a
-   single field-and-button. */
+/* The signup as a whole: the control, the answer under it, and the line
+   about what it is (2026-11-30: the question of which describes the
+   subscriber is gone, at the user's word) */
 /* the sign-up's answer, and the field only bots fill in (signup-forms.js) */
 .signup-status { margin: 0; font-size: var(--t-sm, 0.875rem); line-height: 1.45; }
 .signup-status[data-tone="error"] { color: var(--c-red); }
@@ -394,31 +421,25 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   width: 100%;
   max-width: 28.75rem;
 }
-.newsletter-audience {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
+/* what the visitor signs up to, and the privacy notice (2026-11-30,
+   NewsletterSignup.astro): the smallest step, in the context's own ink
+   held back, the link underlined */
+.signup-note {
   margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-  font-size: var(--t-sm);
+  font-size: var(--t-xs);
+  line-height: 1.5;
+  color: color-mix(in srgb, currentColor 64%, transparent);
+  text-wrap: pretty;
 }
-.newsletter-audience label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
+.signup-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: color 0.2s ease;
 }
-.newsletter-audience input { margin: 0; accent-color: var(--c-red); }
-.newsletter-audience__legend {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
+.signup-note a:hover { color: currentColor; }
+.signup-status[data-tone="success"] { font-weight: 500; }
 
 /* Icons are exported at their exact Figma dimensions. Each is held to
    that width in rem, so it is its Figma size at the ideal width and
@@ -1194,7 +1215,17 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   justify-content: center;
 }
 @media screen and (max-width: 767px) {
-  .logo-wall__card { --logo-size: 2.75rem; }
+  /* (2026-11-30, at the user's word) a phone's two columns as a wall of
+     even tiles, a shade off the band so the grid reads, each a little
+     taller than wide-set, the marks given more of the tile across, so the
+     long wordmarks no longer shrink to a line beside the squarer ones */
+  .logo-wall { --wall-gap: 3px; }
+  .logo-wall__card {
+    --logo-size: 3.25rem;
+    aspect-ratio: 8 / 5;
+    background: color-mix(in srgb, var(--c-white) 4%, var(--c-dark-fg));
+  }
+  .logo-wall__card img { max-width: 80%; max-height: 52%; }
 }
 /* The wall on a white ground (PracticesWall.astro, 2026-11-04: the
    Technology Blueprint's, after its opening): the homepage's wall in white.
@@ -1541,6 +1572,16 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   --pc-fig-mid: #5e5e5e;
   --pc-fig-lo: #363636;
 }
+/* (2026-11-30, audit) the homepage's middle card, the datum stairs: drawn
+   mostly in the middle and low inks, which at #5e5e5e and #363636 on the
+   #1e1e1e frame all but vanished; each ink a step up, so the treads read
+   while the silhouettes still lead (the Workflow Workshop's cards keep
+   theirs) */
+.cost .problem-card:nth-child(3n + 2) .problem-card__frame.is--figure {
+  --pc-fig-edge: #c8c8c8;
+  --pc-fig-mid: #8c8c8c;
+  --pc-fig-lo: #555555;
+}
 .problem-card:nth-child(3n + 3) .problem-card__frame.is--figure {
   --pc-frame: #5c5c5c;
   --pc-fig-hi: #f6f6f6;
@@ -1575,6 +1616,16 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
    a little over the frame's width for its 5:3), the socket and the plug
    left of the middle */
 .problem-card__figure[data-problem-figure="plug"] { --fig-k: 0.382cqh; --fig-cx: 178; --fig-cy: 161.7; }
+/* the homepage's own three (cost-figures.js, 2026-11-30): one scale for
+   all three, so their plates, treads and sheets match card to card, each
+   centred on its drawing at rest and small enough that what moves when it
+   answers (overlap's plates sliding out, islands' sheets lifting) stays
+   inside the frame; drawn extents at rest (x, y, width, height): overlap
+   59 96.4 232 135.3, datum 115.9 86.2 190.6 149.2, islands 81.3 102.7
+   234.8 147.4 (measured 2026-11-30) */
+.problem-card__figure[data-problem-figure="overlap"] { --fig-k: 0.5cqh; --fig-cx: 176; --fig-cy: 165; }
+.problem-card__figure[data-problem-figure="datum"] { --fig-k: 0.5cqh; --fig-cx: 211; --fig-cy: 161; }
+.problem-card__figure[data-problem-figure="islands"] { --fig-k: 0.5cqh; --fig-cx: 199; --fig-cy: 167; }
 
 /* The band of words under the field. It takes the row's slack, so
    three cards of different words still end level. */
@@ -1650,6 +1701,12 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 @media screen and (max-width: 767px) {
   .problem-head { --head-size: 2.75rem; }
   .problem-card__h { font-size: 1.5rem; }
+  /* (2026-11-30, the mobile pass) a phone's card a third shorter: the
+     field 7 by 4 steps, its drawing as before, and the words under it on
+     the page's left edge, as every other paragraph on a phone, not
+     centred in a tall band (a card was 450px for a sentence) */
+  .problem-card__media { aspect-ratio: 7 / 4; }
+  .problem-card__body { justify-content: flex-start; align-items: flex-start; text-align: left; gap: 0.375rem; padding: 1.375rem 1.25rem 1.625rem; }
 }
 
 /* ============================================================
@@ -2026,7 +2083,9 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
    chapter: room inside the section (--slider-above), not a margin
    outside it, so the rule can run up through it to the band. */
 .testimonials {
-  --slider-above: calc(var(--sec-lg) + var(--sec-md));
+  /* (2026-11-30, at the user's word) a little less room over and round the
+     quote: half a step less above, a fifth less inside */
+  --slider-above: calc(var(--sec-lg) + var(--sec-md) * 0.5);
   /* the section's ground, and its buttons' block a step off it: one
      place, so the ground behind the logo and the controls (opening the
      rule round them) is always the section's own, whatever a page sets it
@@ -2042,7 +2101,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 }
 /* the section after it, a step under the page's off-white (its patches
    that open its own lines follow it: --section-ground) */
-.testimonials + .section:not(.faq-section) {
+.testimonials + .section:not(.faq-section, .allister) {
   --section-ground: var(--c-light-bg-step);
   --plan-ground: var(--c-light-bg-step);
   background: var(--section-ground);
@@ -2058,7 +2117,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   /* the room the rule runs through above the quote and under the
      attribution; the controls' size; how far the ground opens the rule
      round the logo and the controls */
-  --slider-pad: var(--sec-lg);
+  --slider-pad: calc(var(--sec-lg) * 0.8);
   --slider-control: 3.5rem;
   --slider-clear: 1.25rem;
   /* its rule well darker than the site's dotted rule (30% of the ink),
@@ -2617,156 +2676,9 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   object-fit: cover;
 }
 
-/* ------------------------------------------------------------
-   Research & Insights, editorial (the homepage; second pass,
-   2026-11-05, after the user's reference)
-   ------------------------------------------------------------
-   Each card a panel in the section's own ground, opaque, so the cards the
-   deck stacks at its left edge (insight-slider.js: each scaled and tipped
-   as it parks) lie under the one in front instead of showing through it.
-   Across its top the site's dotted rule; under it a row of the card's
-   number in a hairline square, the title and a square arrow; the line of
-   description; then the picture, whole and in colour, in a frame of the
-   light grey, 4:3. Four across from 1200px (page-grid.css). Pointed at
-   (or, on a touch screen, the deck's front card, is--current), the rule
-   turns a solid red from the left and the arrow's square fills with the
-   red. */
-/* (2026-11-30) The cards stood in the section's own grey and ran edge to
-   edge, so a row read as one strip of type: each is now a white panel with
-   a hairline and a margin inside, its rule drawn across the top of that
-   margin, so the cards part clearly while still standing on their Grid
-   Columns. */
-.insight-slider.is--editorial { --insight-gutter: 1.25rem; --card-ground: var(--c-white); --card-pad: 1.5rem; }
-.insight-slider.is--editorial .insight-card.is--editorial {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  height: 100%;
-  padding: calc(var(--card-pad) + 1.75rem) var(--card-pad) var(--card-pad);
-  border: 1px solid rgba(10, 10, 10, 0.08);
-  border-radius: var(--radius);
-  background: var(--card-ground);
-  overflow: visible;
-  transform: none;
-  transition: border-color 0.35s var(--ease-osmo);
-}
-/* the rule: the site's dotted rule, and over it a solid red one drawn in
-   from the left (a transform: nothing is laid out again) */
-.insight-card.is--editorial .insight-card__rule {
-  position: absolute;
-  top: var(--card-pad, 0);
-  left: var(--card-pad, 0);
-  right: var(--card-pad, 0);
-  height: 2px;
-  background: var(--dotted-rule);
-  color: var(--c-text);
-}
-.insight-card.is--editorial .insight-card__rule::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--c-red);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.5s var(--ease-osmo);
-}
-.insight-card__top {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 0.875rem;
-}
-.insight-card__mark {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid rgba(10, 10, 10, 0.55);
-  border-radius: var(--radius-sm);
-  font-family: var(--font-mono);
-  font-size: max(11px, 0.6875rem);
-  letter-spacing: var(--label-tracking);
-  color: var(--c-text);
-}
-/* placed by hand: an older rule (the archive cards') pins the title to the
-   first column */
-.insight-card.is--editorial .insight-card__mark { grid-column: 1; grid-row: 1; }
-.insight-card.is--editorial .insight-card__go { grid-column: 3; grid-row: 1; }
-.insight-slider.is--editorial .insight-card.is--editorial .insight-card__h {
-  grid-column: 2;
-  grid-row: 1;
-  align-self: center;
-  margin: 0;
-  padding: 0;
-  font-size: 1.25rem;
-  line-height: 1.2;
-  letter-spacing: calc(var(--primary-tracking) - 0.02em);
-  text-wrap: balance;
-}
-.insight-card.is--editorial .insight-card__go {
-  display: grid;
-  place-items: center;
-  width: 2.375rem;
-  height: 2.375rem;
-  border-radius: var(--radius-sm);
-  background: rgba(10, 10, 10, 0.08);
-  color: var(--c-text);
-  transition: background-color 0.35s var(--ease-osmo), color 0.35s var(--ease-osmo);
-}
-.insight-card.is--editorial .insight-card__go svg {
-  width: 1rem;
-  height: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: square;
-}
-.insight-slider.is--editorial .insight-card.is--editorial .insight-card__p {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  overflow: hidden;
-  margin: 1.125rem 0 0;
-  padding: 0;
-  font-size: 1rem;
-  line-height: 1.45;
-  color: color-mix(in srgb, var(--c-text) 58%, transparent);
-}
-.insight-slider.is--editorial .insight-card.is--editorial .insight-card__media {
-  display: block;
-  position: relative;
-  margin-top: auto;
-  padding-top: 1.75rem;
-  aspect-ratio: auto;
-  overflow: visible;
-  background: none;
-  border-radius: 0;
-}
-.insight-slider.is--editorial .insight-card.is--editorial .insight-card__img {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 0;
-  aspect-ratio: 4 / 3;
-  border-radius: var(--radius-sm);
-  /* its frame and fit: "Every card's picture", below */
-}
-/* active: pointed at, focused, pressed, or the deck's front card on a
-   touch screen */
-.insight-card.is--editorial:is(:focus-visible, :active) .insight-card__rule::after { transform: scaleX(1); }
-.insight-card.is--editorial:is(:focus-visible, :active) .insight-card__go { background: var(--c-red); color: var(--c-white); }
-@media (hover: hover) {
-  .insight-slider.is--editorial .insight-card.is--editorial:hover { transform: none; background: var(--card-ground); border-color: rgba(10, 10, 10, 0.18); }
-  .insight-card.is--editorial:hover .insight-card__rule::after { transform: scaleX(1); }
-  .insight-card.is--editorial:hover .insight-card__go { background: var(--c-red); color: var(--c-white); }
-}
-@media (hover: none) {
-  .insight-slider__item.is--current .insight-card.is--editorial .insight-card__rule::after { transform: scaleX(1); }
-  .insight-slider__item.is--current .insight-card.is--editorial .insight-card__go { background: var(--c-red); color: var(--c-white); }
-}
-.insight-card.is--editorial:focus-visible { outline: 2px solid var(--c-text); outline-offset: 6px; }
+/* (2026-11-30) The homepage's numbered "editorial" research cards of
+   2026-11-05 were replaced by the publication cards: PublicationCard.astro,
+   src/styles/publication.css. */
 
 /* Every card's picture (2026-11-30): one frame, 4:3, the light grey, on
    every card (the homepage's deck, the Reports and Newsletter archives,
@@ -2937,6 +2849,13 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   box-shadow: 0 0.5rem 1.5rem rgba(10, 10, 10, 0.12), 0 0.125rem 0.375rem rgba(10, 10, 10, 0.08);
   transition: background-color 0.3s var(--action-button-ease-hover), color 0.3s var(--action-button-ease-hover);
 }
+/* a phone: the call a bar across the screen's foot, the grid's width and a
+   fingertip's height, rather than a small box over the words beside it
+   (2026-11-30, the mobile pass) */
+@media screen and (max-width: 767px) {
+  .book-float { left: var(--grid-margin); }
+  .book-float .action-button.is--frame { flex: 1; --action-button-height: 3rem; font-size: max(12px, 0.78rem); }
+}
 @media (prefers-reduced-motion: reduce) {
   .book-float,
   .book-float.is--shown { translate: none; transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
@@ -2958,10 +2877,13 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   overflow: clip;
   display: flex;
   align-items: center;
-  min-height: clamp(34rem, 80vh, 52rem);
-  padding: 9rem var(--page-pad);
-  background: var(--c-white);
-  color: var(--c-text);
+  /* (2026-11-30, at the user's word) on the ink, as the homepage's
+     statement stands, on every page, a little taller and roomier than it
+     was on the white */
+  min-height: clamp(38rem, 88vh, 58rem);
+  padding: 10rem var(--page-pad);
+  background: var(--c-dark-fg);
+  color: var(--c-white);
 }
 /* The ground: a field of dots (.dot-grid band-field, the FAQs' pitch and
    ink), its columns either side of the page's middle, drawn as a grid of
@@ -2972,7 +2894,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
      so the call's cells and marks are the statement's size (cta-tiles.js) */
   --dot-pitch: 0.822rem;
   --dot-x: calc(50% + var(--dot-pitch) / 2);
-  --dot-grid-ink: rgba(10, 10, 10, 0.14);
+  --dot-grid-ink: rgba(255, 255, 255, 0.1);
   position: absolute;
   inset: 0;
 }
@@ -2992,7 +2914,10 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   visibility: hidden;
 }
 .cta__tile.is--placed { visibility: visible; }
-.cta__tile::before { content: ""; position: absolute; inset: -2px; background: #f3f3f1; }
+/* on the ink (2026-11-30) each mark on a pale tile, in its own colours, as
+   app icons stand: a mark drawn on a ground of its own (a square logo)
+   stays whole, which one white over every mark did not */
+.cta__tile::before { content: ""; position: absolute; inset: -2px; background: #e6e6e3; }
 .cta__tile-win { position: absolute; inset: var(--cell-inset); }
 .cta__tile-mark {
   position: absolute;
@@ -3036,13 +2961,13 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   gap: 2.5rem;
 }
 .cta__heading {
-  max-width: 11em;
-  font-size: 4.25rem;
+  max-width: 12em;
+  font-size: 4.75rem;
   line-height: 1.02;
   letter-spacing: calc(var(--primary-tracking) - 0.035em);
   text-wrap: balance;
 }
-.cta__lede { max-width: 32em; margin-top: -1rem; color: color-mix(in srgb, var(--c-text) 62%, transparent); }
+.cta__lede { max-width: 32em; margin-top: -1rem; color: rgba(255, 255, 255, 0.68); }
 .cta .btn,
 .cta .action-button { position: relative; z-index: 2; }
 .cta .actions { justify-content: center; }
@@ -3051,13 +2976,30 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 @media (max-width: 991px) {
   /* tall enough for a row of tiles over the words and one under them,
      clear of the grid's outer ring */
-  .cta { min-height: 46rem; padding-block: 9rem; }
+  /* (2026-11-30, audit) and the words never nearer the top or foot than
+     a row of the tablet's large cells and the margin needs (18rem), so a
+     call with a line under its heading keeps its tiles (AEC Tech
+     Partners' had none) */
+  .cta { min-height: 46rem; padding-block: 18rem; }
 }
 @media (min-width: 768px) and (max-width: 991px) {
   .cta__tile.is--no-tablet { display: none; }
 }
 @media (max-width: 767px) {
-  .cta { min-height: 40rem; }
+  /* (2026-11-30) a phone's call as tall as its four tiles and the words
+     between them need, the heading larger, the button a full fingertip's
+     height and wide enough to read as the one thing to press */
+  /* (2026-11-30, audit) 44rem: at 36rem the grid had seven rows, every
+     inner row touched the words and cta-tiles.js set all four tiles aside
+     (is--crowded), so a phone showed none; nine rows leave a free row
+     over and under the words, even for a heading on four lines; and the
+     words never nearer the top or foot than 13rem (two cells and a half
+     and the margin), so a call with a line under its heading (AEC Tech
+     Partners) keeps its tiles too */
+  .cta { min-height: 44rem; padding-block: 13rem; }
+  .cta__heading { font-size: 2.75rem; line-height: 1; }
+  .cta__body { gap: 2rem; }
+  .cta .actions .action-button { min-height: 3.25rem; min-width: min(100%, 15rem); }
 }
 @media (max-width: 991px) {
   .cta .cta__dots.dot-grid { --dot-pitch: 0.868rem; }
@@ -3070,18 +3012,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 /* ============================================================
    11 — footer
    ============================================================ */
-/* The footer is revealed from under the page (data-depth="under",
-   initDepthTransitions, parallax.js): in a clipping wrap, edge to edge,
-   the panel's contents settle out of a quarter of its height higher, the
-   mark across its foot from higher still, and the shadow over it all
-   clears. The wrap is the panel's red, so the strip the panel leaves
-   mid-reveal is the footer's too. */
-.footer-wrap {
-  position: relative;
-  overflow: hidden;
-  background: var(--c-red);
-}
-
 /* The shadow in a depth transition (initDepthTransitions, parallax.js): a
    plain black box over what it darkens, a layer of its own only while its
    meeting is near (the script's will-change), never at rest. */
@@ -3108,24 +3038,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   will-change: opacity;
 }
 
-/* ------------------------------------------------------------
-   A full-screen footer on the site's red, in white, laid out on the
-   12-Column Grid: inside the grid's margin, on its columns and
-   gutters (column-grid.css), so every name, link and control starts
-   on the line of a Grid Column the overlay draws.
-
-   Top: one row across the whole grid, each part under a quiet name,
-   the names on one line: the four link groups two Grid Columns each,
-   on 1–2, 3–4, 5–6 and 7–8, the social marks closing Contact, and the
-   newsletter signup on the last third, Grid Columns 9–12. Across the
-   foot of the panel, edge to edge, the logo drawn in the hero's Slash
-   Field — the pattern itself builds the four forms — its lower half
-   running off the panel's foot. That logo is the footer's mark, so
-   there is no second, small one.
-
-   The panel stands a full viewport tall, so the space between the
-   parts is part of the composition rather than something to fill.
-   ------------------------------------------------------------ */
 /* The AEC Tech Partners page: its one accent is the blue. Set on the page's
    own container, so it goes with the page; and on the nav (outside the
    container) for as long as that page is the one marked on <html>
@@ -3133,7 +3045,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
    not an accent. */
 [data-barba="container"][data-page-name="AEC Tech Partners"],
 :root[data-page="aec-tech-partners"] .mega-nav { --c-red: var(--c-blue); }
-[data-page-name="AEC Tech Partners"] .footer-wrap { --c-red: var(--c-red-brand); }
 /* its buttons in black or white only (2026-11-05): no blue ground, and no
    blue in their hover either (the primary's scrambling letters, the
    arrow block), each in its own ink; the bar's Contact block on a phone
@@ -3142,219 +3053,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 [data-page-name="AEC Tech Partners"] :is(.hero--centred, .section--dark, [data-ground="dark"], .tf-process) .action-button:not(.is--secondary) { --action-button-accent: #e6e6e3; --action-button-accent-color: var(--c-text); }
 [data-page-name="AEC Tech Partners"] .action-button.is--frame { --frame-scramble: var(--frame-ink); }
 :root[data-page="aec-tech-partners"] .mega-nav__bar-end-cta { background-color: var(--c-white); color: var(--c-text); }
-
-.site-footer {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  /* exactly one screen tall, never more: what does not fit gives way in
-     the logo's row, which takes the room left (.site-footer__grid) */
-  height: 100vh;
-  height: 100svh;
-  /* never so short that the logo shrinks to a sliver (a laptop's
-     650px-tall window, 2026-11-29): there the panel runs on past the
-     screen, as it does below 992px */
-  min-height: 42rem;
-  background: var(--c-red);
-  color: var(--c-white);
-  /* the content starts the bar's height down, as under the bar
-     everywhere else (out of view here, from the closing CTA on:
-     initNavReveal), so the panel keeps the page's top line; the logo
-     runs down to the panel's foot */
-  padding: calc(var(--nav-h) + 1rem) var(--grid-margin) 0;
-}
-/* An upright tablet in the desktop's range (an iPad at 1024 by 1366): one
-   screen tall is far taller than the panel is wide, and its groups stood
-   stranded; there it is a landscape screen's proportion (2026-11-29) */
-@media screen and (min-width: 992px) and (orientation: portrait) {
-  .site-footer { height: min(100svh, 80vw); }
-}
-/* The grid, the overlay's tracks a gutter apart, filling the panel
-   (2026-11-29, the footer's refinement): two bands. At the top
-   everything that is read, on one line of names: the four link groups,
-   two Grid Columns each on 1–8, and the signup on 9–12. At the foot the
-   logo across Grid Columns 1–8, standing on the panel's foot, and the
-   social marks under the signup, level with the logo's base. The room
-   between the bands is the logo's row, so a taller screen gives the
-   logo the room and nothing is stranded in it. Each part in its own
-   area, so the composition is set here and again below 1200px and
-   992px, not left to the order of the markup. */
-.site-footer__grid {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
-  grid-template-rows: auto minmax(0, 1fr);
-  grid-template-areas:
-    "svc svc res res com com con con sig sig sig sig"
-    "logo logo logo logo logo logo logo logo soc soc soc soc";
-  column-gap: var(--grid-gutter);
-  row-gap: 4rem;
-  align-items: start;
-  width: 100%;
-  min-height: 0;
-  padding-bottom: 2.25rem;
-}
-.site-footer__group.is--services { grid-area: svc; }
-.site-footer__group.is--resources { grid-area: res; }
-.site-footer__group.is--company { grid-area: com; }
-.site-footer__group.is--contact { grid-area: con; }
-.site-footer__signup { grid-area: sig; }
-.site-footer__social { grid-area: soc; align-self: end; }
-/* A laptop's narrower desktop (992–1199px), where two Grid Columns are too
-   narrow for the longer links: the groups in pairs on 1–6, the signup on
-   7–12 beside both pairs */
-@media screen and (min-width: 992px) and (max-width: 1199px) {
-  .site-footer__grid {
-    grid-template-rows: auto auto minmax(0, 1fr);
-    grid-template-areas:
-      "svc svc svc res res res sig sig sig sig sig sig"
-      "com com com con con con sig sig sig sig sig sig"
-      "logo logo logo logo logo logo soc soc soc soc soc soc";
-    row-gap: 2.5rem;
-  }
-  .site-footer__logo { margin-top: 1rem; }
-}
-
-/* The logo, the anchor: its four forms (assets/logo.svg, Footer.astro),
-   solid white, the width of Grid Columns 1–8, standing on the foot of
-   the room under the top band, its base level with the social marks'.
-   A link home; pointed at, it holds still and only a reader's focus
-   rings it. */
-.site-footer__logo {
-  grid-area: logo;
-  align-self: stretch;
-  display: flex;
-  align-items: flex-end;
-  width: 100%;
-  min-height: 0;
-  color: var(--c-white);
-}
-/* as wide as its columns, or as tall as its row lets it be on a short
-   screen, on its left edge either way */
-.site-footer__logo svg { display: block; width: 100%; height: auto; max-height: 100%; }
-.site-footer__logo:focus-visible { outline: 1px solid var(--c-white); outline-offset: 0.75rem; }
-
-/* Every group's name in the site's label voice (2026-11-30): the mono,
-   in capitals, spaced, as the taglines and the cards' labels are, the
-   white held back. */
-.site-footer__eyebrow {
-  font-family: var(--font-mono);
-  font-weight: var(--fw-label);
-  font-size: max(11.5px, 0.75rem);
-  line-height: 1.3;
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.62);
-}
-
-/* Each group, its name and its links on its area's left edge, under the
-   site's dotted rule (2026-11-30), as each research card stands under
-   one: a rule over every part of the top band, the gutters between them,
-   so the band reads as a row of set columns. */
-.site-footer__group,
-.site-footer__signup {
-  padding-top: 1.25rem;
-  background: var(--dotted-rule);
-  background-position: top;
-  background-repeat: round no-repeat;
-}
-.site-footer__group {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-}
-.site-footer__links {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0;
-}
-.site-footer__links a {
-  display: inline-block;
-  font-size: 1rem;
-  line-height: 1.45;
-  white-space: nowrap;
-}
-
-/* The social marks, the platforms' own marks without their names (each
-   link named for a screen reader): a row of square blocks a step darker
-   than the red, from the group's left edge, each mark white on its
-   block. Each is a square of its own size rather than a share of the
-   group, so the row stops short of the signup beside it. Pointed at or
-   focused, a block turns white and its mark takes the red, as a footer
-   link's box does. */
-.site-footer__social {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.site-footer__social-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: max(2.25rem, 36px);
-  aspect-ratio: 1;
-  border-radius: var(--radius-sm);
-  background: rgba(0, 0, 0, 0.16);
-  color: var(--c-white);
-  transition: background-color .2s ease, color .2s ease;
-}
-.site-footer__social-link svg { display: block; width: 1.25rem; height: 1.25rem; }
-.site-footer__social-link:is(:hover, :focus-visible) { background: var(--c-white); color: var(--c-red); }
-.site-footer__social-link:focus-visible { outline: 1px solid var(--c-white); outline-offset: 2px; }
-
-/* The newsletter signup, the shared one (above), under its name and a
-   line saying what it is, on Grid Columns 9–12, the control their full
-   width. On the red its submit is ink, as the primary button is on a
-   light ground, so it never sinks into the panel. */
-.site-footer__signup {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-}
-.site-footer__title {
-  margin-bottom: 0.375rem;
-  font-family: var(--font-display);
-  font-weight: var(--fw-body);
-  font-size: 1.75rem;
-  line-height: 1.15;
-  letter-spacing: calc(var(--primary-tracking) - 0.02em);
-}
-.site-footer .newsletter-form__submit { background: var(--c-text); color: var(--c-white); }
-.site-footer .newsletter-form__submit:hover { box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.14); }
-.site-footer .newsletter-form__submit:focus-visible { outline-color: var(--c-white); }
-/* the form across its Grid Columns, its right edge on the grid's */
-.site-footer .newsletter-signup { max-width: none; }
-/* a sign-up's error in the panel's white: the red it takes elsewhere
-   would vanish into the red ground */
-.site-footer .signup-status[data-tone="error"] { color: var(--c-white); }
-/* The audience choice drawn in the panel's white, not the browser's grey
-   buttons: a ring, filled with a red-ringed white dot when chosen */
-.site-footer .newsletter-audience input {
-  flex: none;
-  appearance: none;
-  -webkit-appearance: none;
-  width: 1rem;
-  height: 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
-  transition: background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-}
-.site-footer .newsletter-audience input:hover { border-color: var(--c-white); }
-.site-footer .newsletter-audience input:checked {
-  border-color: var(--c-white);
-  background: var(--c-white);
-  box-shadow: inset 0 0 0 0.25rem var(--c-red);
-}
-.site-footer .newsletter-audience input:focus-visible { outline: 1px solid var(--c-white); outline-offset: 2px; }
-
 
 /* ============================================================
    touch targets
@@ -3391,12 +3089,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   /* a text link: taller only, never wider than its label */
   .btn--link::after { width: 100%; }
 
-  /* The footer's link lists are the site map on a phone. Set as close as
-     they are for a pointer, a fingertip covers two links at once, so on
-     touch each row opens to a comfortable target instead. */
-  .site-footer__links { gap: 0; }
-  .site-footer__links a { padding-block: 0.5rem; }
-
   /* The responsive pass (2026-11-29). The bar's Contact button keeps its
      drawn size inside the bar and takes the bar's full height as its hit
      area; the action buttons, 35 to 40px tall as drawn, are drawn at the
@@ -3414,8 +3106,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   html:root .action-button:not(.is--pill) { --action-button-height: max(2.5rem, 44px); }
   .dots { gap: 1.25rem; }
   .dots button::after { width: 1.75rem; }
-  .newsletter-audience label { min-height: 44px; }
-  .newsletter-audience { row-gap: 0; }
   :root .legal__toc-link { padding-block: 0.8125rem; }
   :root .sd__view { height: 44px; }
   /* every text field at 16px or more: below it iOS zooms the page in when
@@ -3464,7 +3154,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 @media (max-width: 479px) {
   :root .hero:not(.hero--split, .hero--centred) .hero__heading,
   :root .br-hero__heading { font-size: 2.25rem; line-height: 1.06; }
-  :root .cta__heading { font-size: 2.25rem; }
+  :root .cta__heading { font-size: 2.75rem; line-height: 1; }
   /* the AEC Tech Partners' statement in its square: three lines, not four
      with a word alone */
   :root .service-tabs__statement { font-size: 1.625rem; }
@@ -3515,10 +3205,11 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
     min-height: 0;
     display: block;
   }
-  /* The band's 220px floor never claims more than its own 43% of the
-     screen: on a phone turned on its side it would otherwise fill
-     everything under the bar and push all of the copy below the fold. */
-  .hero__media { height: calc(var(--hero-band-scale, 1) * clamp(min(13.75rem, 43vh), 43vh, 26.875rem) + var(--hero-band-above, 0px)); }
+  /* The band a lead-in here, not the screen (2026-11-30, at the user's
+     word: on a phone it took 43% of the screen and pushed the headline
+     down): under a third of a tablet's height, its words still set across
+     it, so the headline, the lede and the buttons have the screen. */
+  .hero__media { height: calc(clamp(11rem, 30svh, 20rem) + var(--hero-band-above, 0px)); }
   .hero__grid { flex-direction: column; align-items: flex-start; gap: 1.5rem; margin-top: 2.5rem; }
   .hero__col--lede { flex: 0 0 auto; width: 100%; }
   /* Back on the left edge with the lede, as the problem and routes
@@ -3549,26 +3240,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   .creds__grid { align-items: stretch; }
   .creds__media { flex: none; width: 100%; }
 
-  /* The logo beside the words is a desktop composition. On the grid's six
-     columns the logo leads, across the grid, and the rest follows under
-     it in pairs, three Grid Columns each: the site map, then Company
-     beside Contact, then the signup across, the social marks at the
-     foot, at a fingertip's size. The panel as tall as its parts. */
-  .site-footer { height: auto; min-height: 0; padding-top: 4rem; }
-  .site-footer__grid {
-    grid-template-rows: none;
-    grid-template-areas:
-      "logo logo logo logo logo logo"
-      "svc svc svc res res res"
-      "com com com con con con"
-      "sig sig sig sig sig sig"
-      "soc soc soc soc soc soc";
-    row-gap: 3rem;
-  }
-  .site-footer__logo { align-self: start; margin-bottom: 1rem; }
-  .site-footer__group.is--contact { align-self: start; }
-  .site-footer__social-link { width: max(2.75rem, 44px); }
-
   .logos { padding: 5rem 0; }
   /* the diagram smaller than the words here: the words start under its
      rings rather than under the mark (ClosingCta.astro) */
@@ -3582,7 +3253,13 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 }
 
 @media (max-width: 767px) {
-  :root { --t-h1: 2.375rem; --t-h2: 2rem; --t-h3: 1.75rem; --t-h4: 1.5rem; --page-pad: 1.25rem; }
+  /* (2026-11-30, the mobile pass) a section's step a fifth less: at 80px
+     over and under every section, two sections stood 160px apart, a fifth
+     of a phone's screen of nothing */
+  :root { --t-h1: 2.375rem; --t-h2: 2rem; --t-h3: 1.75rem; --t-h4: 1.5rem; --page-pad: 1.25rem; --sec-lg: 4rem; --sec-md: 3.25rem; }
+  /* a phone's band a quarter of its height at most (a small phone's a
+     little more of it, by the floor), so the first screen is the headline's */
+  .hero__media { height: calc(clamp(9rem, 25svh, 13.5rem) + var(--hero-band-above, 0px)); }
   .hero__heading { font-size: 2.14rem; }
   .hero:not(.hero--split, .hero--centred) .hero__heading { font-size: 2.625rem; }
   .cta__heading { font-size: 2.5rem; }
@@ -3592,19 +3269,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   .tagline { font-size: max(12px, 0.8125rem); }
   .card__body--lg { padding: 1.75rem; }
   .cta__body { gap: 2rem; }
-  /* one group across, on all four Grid Columns */
-  /* on a phone's four columns, the pairs two Grid Columns each, their
-     longer links free to wrap */
-  .site-footer__grid {
-    grid-template-areas:
-      "logo logo logo logo"
-      "svc svc res res"
-      "com com con con"
-      "sig sig sig sig"
-      "soc soc soc soc";
-    row-gap: 2.5rem;
-  }
-  .site-footer__links a { white-space: normal; }
 }
 
 @media (max-width: 479px) {
@@ -3993,8 +3657,11 @@ html[data-line-reveal]:not([data-draft]) [data-split="heading"][data-scramble-pe
      panel = (under the nav - 2 margin) high, held between shortest and
              tallest × its width; the grid's width less a Grid Column
 
-   The stretch it sticks for, a step of scroll for each route after it. */
-@media screen and (min-width: 768px) and (min-height: 540px) {
+   The stretch it sticks for, a step of scroll for each route after it.
+   From 992px only (2026-11-30, the mobile pass): on a tablet the stacked
+   panel stuck for three and a half screens round a drawing a quarter of
+   its height; there it is in the flow, as on a phone, its numbers pressed. */
+@media screen and (min-width: 992px) and (min-height: 540px) {
   .service-tabs {
     --st-tallest: 0.75;
     --st-shortest: 0.36;
@@ -4037,14 +3704,6 @@ html[data-line-reveal]:not([data-draft]) [data-split="heading"][data-scramble-pe
     aspect-ratio: 9 / 6;
     border-radius: 0 0 var(--radius) var(--radius);
   }
-}
-@media screen and (min-width: 768px) and (max-width: 991px) and (min-height: 540px) {
-  /* the halves stacked, so the panel is meant to be taller than wide: the
-     room is the margin on every side, whatever the screen's shape */
-  .service-tabs { --st-panel-h: calc(var(--st-under) - 2 * var(--st-gap)); }
-  .service-tabs__panel { grid-template-rows: auto minmax(0, 1fr); }
-  .service-tabs__copy { flex: none; }
-  .service-tabs__media { aspect-ratio: auto; }
 }
 @media screen and (max-width: 767px) {
   .service-tabs__statement { font-size: 1.875rem; }
@@ -4202,3 +3861,61 @@ html[data-line-reveal]:not([data-draft]) [data-split="heading"][data-scramble-pe
    foot, the Services cards (nav.css, --sc-bleed), the ink band's two
    sections on one ground (.ink-band). A new flush pair takes the same.
    ============================================================ */
+
+/* ============================================================
+   Allister (index.astro; 2026-11-30, second pass, at the user's word):
+   an editorial pair on the band's ink and the folders' field of dots.
+   From 992px the tall photograph on Grid Columns 2–6, as tall as the
+   column beside it; the column on Grid Columns 8–11: the heading, the
+   words a size up with the button under them, and at its foot the wide
+   stage photograph, two thirds of the column, on its right edge. Below
+   992px one column: the heading, the photograph, the words and the
+   button, the far photograph inset under them on the right.
+   ============================================================ */
+.allister { position: relative; isolation: isolate; background: var(--c-dark-fg); color: var(--c-white); }
+.allister__dots { position: absolute; inset: 0; z-index: -1; --dot-x: 50%; --dot-grid-ink: rgba(255, 255, 255, 0.09); }
+.allister__lead,
+.allister__far { margin: 0; overflow: hidden; border-radius: var(--radius); background: #1a1a1a; }
+.allister__lead :is(img, .ph),
+.allister__far :is(img, .ph) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.allister__lead { aspect-ratio: 4 / 5; }
+.allister__lead img { object-position: 40% 35%; }
+.allister__far { aspect-ratio: 3 / 2; }
+.allister__far img { object-position: 70% 45%; }
+.allister__side { display: flex; flex-direction: column; min-width: 0; }
+.allister__title { display: flex; flex-direction: column; gap: 1rem; }
+.allister__title .tagline { color: rgba(255, 255, 255, 0.55); }
+.allister__title .h2 { max-width: 12em; text-wrap: balance; }
+.allister__body { display: flex; flex-direction: column; align-items: flex-start; gap: 2rem; margin-top: 2.5rem; }
+.allister__intro {
+  margin: 0;
+  max-width: 26em;
+  font-size: 1.3125rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.78);
+  text-wrap: pretty;
+}
+@media screen and (min-width: 992px) {
+  .page--grid .allister > .container { align-items: stretch; }
+  .page--grid .allister > .container > .allister__lead { grid-column: 2 / 7; aspect-ratio: auto; min-height: 36rem; }
+  .page--grid .allister > .container > .allister__side { grid-column: 8 / 12; }
+  .allister__far { width: 66%; align-self: flex-end; margin-top: auto; }
+  .allister__body { margin-bottom: 4rem; }
+}
+@media screen and (max-width: 991px) {
+  .allister > .container { display: flex; flex-direction: column; }
+  .allister__side { display: contents; }
+  .allister__title { order: 1; margin-bottom: 2.5rem; }
+  .allister__lead { order: 2; aspect-ratio: 4 / 3; }
+  .allister__body { order: 3; }
+  /* (2026-11-30, audit) 46%, not 62%: under a lead photograph the full
+     width, the far view near its size read as a second lead, not an inset */
+  .allister__far { order: 4; width: 46%; align-self: flex-end; margin-top: 3rem; }
+  .allister__intro { font-size: var(--t-md); max-width: 34em; }
+}
+@media screen and (max-width: 767px) {
+  .allister__title { margin-bottom: 2rem; }
+  .allister__lead { aspect-ratio: 4 / 5; }
+  .allister__body { margin-top: 2rem; gap: 1.75rem; }
+  .allister__far { width: 72%; margin-top: 2.5rem; }
+}

@@ -54,7 +54,8 @@ export const workshopPage = defineType({
     pageSection('method', 'Inside the Workshop', '', [
       taglineField('Beside the folders on wide screens, e.g. “Outcomes”.', 'tagline', 'Side label'),
       headingField(),
-      headingField('The word before each folder’s number, e.g. “Outcome” for “Outcome N°01”.', 'folderLabel', 'Folder label'),
+      // taken out 2026-11-30: the folder's large number says it
+      retired(headingField('The word before each folder’s number, e.g. “Outcome” for “Outcome N°01”.', 'folderLabel', 'Folder label')),
       headingField('At the foot of each folder, e.g. “Open folder”.', 'folderGo', 'Folder link text'),
       placed(itemsField('tiles', 'Folders', 'folderCard'), 'Each folder opens the document in the same place in Folder documents.'),
       headingField('The line at the top of each document, e.g. “ADDD :: Workflow Workshop”.', 'series', 'Documents: top line'),

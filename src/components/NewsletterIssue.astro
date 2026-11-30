@@ -27,7 +27,8 @@ import ClosingCta from "./ClosingCta.astro";
 import InsightSlider from "./InsightSlider.astro";
 import { newsletterDate, newsletterPosts, type NewsletterPost } from "../newsletter/beehiiv";
 import { postSections } from "../newsletter/sections";
-import { contactPage } from "../sanity/defaults/contact";
+import { reader, siteDocument, SITE_SCOPE } from "../sanity/content";
+import { homePage as HOME } from "../sanity/defaults/home";
 import Img from "./Img.astro";
 import { beehiivOriginal, sized } from "../images/responsive";
 
@@ -46,15 +47,17 @@ const readTime = post.readTime ? `${post.readTime.replace(/ minutes?$/, " min")}
 const sections = post.html ? await postSections(post.html) : [];
 // the people who write the posts, as their card shows them; anyone else is
 // named alone
-const AUTHORS: Record<string, { photo: string; position: string; line: string; email: string }> = {
+const AUTHORS: Record<string, { photo: string; position: string; line: string }> = {
   "Allister Lewis": {
     photo: "/assets/images/allister-headshot-bw-crop.webp",
     position: "50% 22%",
     line: "Founder, ADDD",
-    email: contactPage.hero.email,
   },
 };
 const authors = post.authors.map((name) => ({ name, ...AUTHORS[name] }));
+// the card's button: the newsletter's dialog, in the Home page's words
+const { t: site } = reader(await siteDocument(Astro.locals), HOME);
+const joinLabel = site("signup.joinButton");
 // the other issues, newest first, as cards
 const related = given ?? ((await newsletterPosts()) ?? [])
   .filter((other) => other.id !== post.id)
@@ -86,17 +89,12 @@ const related = given ?? ((await newsletterPosts()) ?? [])
 
   <article class="post">
     <header class="post-hero">
-      <div class="post-hero__title">
-        <h1 class="h2" data-split="heading">{post.title}</h1>
-        {post.description && <p class="post-hero__lede">{post.description}</p>}
-      </div>
-      <ul class="post-hero__meta" role="list">
-        <li class="post-chip">
-          <svg class="icon-x" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" /><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" /></svg>
-          <time datetime={post.date}>{date}</time>
-        </li>
-        {readTime && <li class="post-chip">{readTime}</li>}
-      </ul>
+      <h1 class:list={["post-hero__title", post.title.length > 64 ? "h2" : "h1"]} data-split="heading">{post.title}</h1>
+      <p class="post-hero__meta">
+        <time datetime={post.date}>{date}</time>
+        {readTime && <span>{readTime}</span>}
+      </p>
+      {post.description && <p class="post-hero__lede">{post.description}</p>}
     </header>
 
     {post.imageIsOwn && (
@@ -120,8 +118,7 @@ const related = given ?? ((await newsletterPosts()) ?? [])
         )}
       </div>
 
-      {authors.length > 0 && (
-      <aside class="post-body__side" aria-label="Written by">
+      <aside class="post-body__side" aria-label={authors.length ? "Written by" : "The newsletter"}>
         {authors.map((author) => (
         <div class="post-author">
           {author.photo && <Img image={sized(author.photo, "authorPhoto")} class="post-author__photo" alt={author.name} width="320" height="360" loading="lazy" decoding="async" style={`object-position:${author.position}`} />}
@@ -129,16 +126,15 @@ const related = given ?? ((await newsletterPosts()) ?? [])
             <p class="post-author__name">{author.name}</p>
             {author.line && <p class="post-author__line">{author.line}</p>}
           </div>
-          {author.email && <ActionButton href={`mailto:${author.email}`}>Email {author.name.split(" ")[0]}</ActionButton>}
         </div>
         ))}
+        <!-- the newsletter's sign-up dialog (SubscribeDialog.astro), in
+             place of the author's email (2026-11-30, at the user's word) -->
+        <ActionButton type="button" data-subscribe-open aria-haspopup="dialog" aria-controls="subscribe-dialog"><span data-page-field="signup.joinButton" {...SITE_SCOPE}>{joinLabel}</span></ActionButton>
         {post.tags.length > 0 && (
-        <ul class="post-author__tags" role="list" aria-label="Tags">
-          {post.tags.map((tag) => <li class="post-chip">{tag}</li>)}
-        </ul>
+        <p class="post-author__tags"><span class="visually-hidden">Tags: </span>{post.tags.join(" · ")}</p>
         )}
       </aside>
-      )}
     </div>
   </article>
 
@@ -146,11 +142,7 @@ const related = given ?? ((await newsletterPosts()) ?? [])
   <section class="section post-related">
     <div class="container">
       <div class="research__controls" style="margin-top:0">
-        <div class="stack stack--16">
-          <p class="tagline">Reading</p>
-          <h2 class="h2" data-split="heading">More from the ADDDitive</h2>
-          <p>Continue exploring architecture technology and practice strategy</p>
-        </div>
+        <h2 class="h2" data-split="heading">More from the ADDDitive</h2>
         <ActionButton href={section} variant="secondary">View all</ActionButton>
       </div>
       <InsightSlider items={related} />

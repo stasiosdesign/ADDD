@@ -42,7 +42,8 @@ export const stackDiagnosticPage = defineType({
       headingField('Beside the count when no stage is locked, e.g. “All open”.', 'allOpen', 'Open stack: none locked'),
       headingField('On each locked stage, e.g. “Locked”.', 'locked', 'Open stack: locked'),
       headingField('Beside “Locked”; leads to the ADDD app.', 'lockedLink', 'Open stack: locked link text'),
-      headingField('Before a tool’s alternatives, e.g. “Alternatives:”.', 'alternatives', 'Open stack: alternatives label'),
+      // (2026-11-30) no longer shown: the alternatives stand without a label
+      retired(headingField('Before a tool’s alternatives, e.g. “Alternatives:”.', 'alternatives', 'Open stack: alternatives label')),
       headingField('Over the stack’s note.', 'noteLabel', 'Open stack: note label'),
       headingField('On the last card, when stages are locked.', 'unlockTitle', 'Last card: title'),
       textField('When stages are locked.', 'unlockText', 'Last card: text', 3),

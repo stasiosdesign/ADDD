@@ -23,6 +23,7 @@ import "./gsap-setup.js";
 import { motion, coverPage, showPage, pageShown, registerPageCleanup, runPageCleanups, isSamePage } from "./page.js";
 import { lenis, resetScroll, glideTo, anchorY } from "./scroll.js";
 import { initNav } from "./nav.js";
+import { initFooterDock } from "./footer-dock.js";
 import { initTextScramble } from "./text-scramble.js";
 import { initHeroParallax, initDepthTransitions, initGlobalParallax, initProblemParallax, initBandSteps } from "./parallax.js";
 import { initLineReveal, LINE_REVEAL } from "./reveals.js";
@@ -56,12 +57,15 @@ import { initBooking } from "./booking.js";
 import { initStageTimelines } from "./stage-timeline.js";
 import { initTabs } from "./tabs.js";
 import { initThemeList } from "./theme-list.js";
+import { initAdvisoryBento } from "./advisory-bento.js";
 import { initPartnerHero } from "./partner-hero.js";
 import { initBlueprintHero } from "./blueprint-hero.js";
 import { initBeforeRevitHero } from "./before-revit-hero.js";
 import { initCtaTiles } from "./cta-tiles.js";
 import { initProductForms } from "./product-forms.js";
 import { initSignupForms } from "./signup-forms.js";
+import { initLegalContents } from "./legal-contents.js";
+import { initSubscribeDialog } from "./subscribe-dialog.js";
 import { initStackSpace } from "./stack-space.js";
 import { initBookFloat } from "./book-float.js";
 import { initLanyard } from "./lanyard.js";
@@ -511,6 +515,7 @@ const PAGE_COMPONENTS = [
   ["[data-stage-timeline]", initStageTimelines],
   ["[data-tabs]", initTabs],
   ["[data-theme-list]", initThemeList],
+  ["[data-adv-bento]", initAdvisoryBento],
   ["[data-partner-hero]", initPartnerHero],
   ["[data-blueprint-hero]", initBlueprintHero],
   ["[data-br-hero]", initBeforeRevitHero],
@@ -521,6 +526,7 @@ const PAGE_COMPONENTS = [
   ["[data-scramble-word]", initScrambleWords],
   ["[data-product-form]", initProductForms],
   ["form[data-signup]", initSignupForms],
+  ["[data-legal]", initLegalContents],
 ];
 
 function initPage(container) {
@@ -790,8 +796,13 @@ barba.hooks.afterOnce(replayHeldHistoryStep);
 // outside the Barba container, so they survive every navigation and are
 // wired up once per document load.
 initNav();
-// the menu's newsletter sign-up, outside the container (signup-forms.js)
+// the footer, the bar unfolded at each page's end (footer-dock.js): after
+// the nav, so its page binding follows the nav's
+initFooterDock();
+// the menu's newsletter sign-up and the newsletter's dialog, outside the
+// container (signup-forms.js, subscribe-dialog.js)
 initSignupForms(document);
+initSubscribeDialog();
 initColumnGrid();
 initScrollbar();
 

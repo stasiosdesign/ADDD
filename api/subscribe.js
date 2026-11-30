@@ -120,7 +120,7 @@ export async function handle(input, env, fetchImpl = fetch) {
       send_welcome_email: kind === "newsletter",
       utm_source: "addd-website",
       utm_medium: source,
-      utm_campaign: kind === "report" ? input.report : typeof input.audience === "string" ? input.audience.slice(0, 40) : "newsletter",
+      utm_campaign: kind === "report" ? input.report : "newsletter",
       referring_site: "https://addd.io",
     });
   } catch {

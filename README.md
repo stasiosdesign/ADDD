@@ -400,8 +400,9 @@ Each page renders as:
   <div data-column-grid>…</div>         <!-- the 12-Column Grid (Shift + G) -->
   <div data-barba="container" data-page-name="Home">
     <main>…</main>
-    <footer>…</footer>                  <!-- inside, so it animates with the page -->
+    <div class="footer-dock">           <!-- the run the bar unfolds into the footer over -->
   </div>
+  <footer class="site-footer">…</footer> <!-- persistent, after the container -->
 </body>
 ```
 
@@ -636,10 +637,10 @@ and the shader disk cache (which the scripts can disable) hides it.
   a red submit block (`.newsletter-form__submit`) inside one ink border, on
   the controls' radius.
   The submit drops under the field, full width, where the row is too narrow.
-  On a block of colour of its own — the footer's red, the Resources
-  dropdown's field — it goes without the border (`.is--plain`): the ground
-  frames it. The dropdown and the footer only set its height and width; on
-  the footer's red the submit is ink. The homepage keeps one signup, the
+  On a block of colour of its own — the footer card's pale field, the
+  Resources dropdown's field — it goes without the border (`.is--plain`):
+  the ground frames it. The dropdown and the footer only set its height and
+  width. The homepage keeps one signup, the
   footer's: the research section no longer closes on one, so the closing
   call to action stands on its own (the Home page's Research fields
   "Signup tagline" and "Signup heading" are no longer shown).
@@ -1040,11 +1041,8 @@ and the shader disk cache (which the scripts can disable) hides it.
   where a section holds it out (`initNavReveal` in `site.js`): on the
   homepage it goes up with the hero, at the hero's own parallax pace, stays
   out while the statement plays out (`data-nav-hold`) and comes back as the
-  approach takes over; on every page it stays until the last quarter
-  screen of scroll before the footer's entrance, goes up with the scroll
-  over that stretch (so it is wholly gone as the footer starts to come up,
-  however fast), and stays out over the footer, and back in on the way up
-  (never out at the top of a page). From 992px it floats once the page's
+  approach takes over; at the end of every page it stays, and
+  unfolds into the footer (below). From 992px it floats once the page's
   hero has gone up under it, or, on a service page, once the hero's head
   row reaches it (`data-nav-float-from`). It
   stays while a menu is open or keyboard focus is inside it. It goes up by its height
@@ -1079,16 +1077,25 @@ and the shader disk cache (which the scripts can disable) hides it.
   negative margin, so no label moves; focus adds a ring. With reduced motion
   the line simply shows. Buttons, cards, the logo and the social marks keep
   their own hovers.
-- **Footer** — `Footer.astro`, on the site's red, revealed with a parallax.
-  One row across the 12-Column Grid: the four link groups on Grid Columns
-  1–2, 3–4, 5–6 and 7–8, each under a quiet name, the social marks (the
-  platforms' own marks, square, named for screen readers) closing Contact,
-  and the newsletter signup on Grid Columns 9–12. No copyright or legal
-  line for now. Across the foot, the logo drawn by the hero's Slash Field
-  in a white held well back into the red, on finer cells than the hero's,
-  each form filling its three Grid Columns where the panel crops it (the
-  upward triangle opened to about 85° to do so). Below 992px the groups
-  run two across, then the signup; on a phone, one across.
+- **Footer** — the nav bar unfolded (2026-11-30): `Footer.astro`, outside
+  the container, after it, so it persists as the nav does;
+  `FooterDock.astro`, the stretch of scroll each page ends in; and
+  `src/scripts/footer-dock.js` (styles: `footer.css`). Over that run the
+  screen goes black round the bar, the bar takes its light state and draws
+  in towards the middle to a compact white card's width, its middle items
+  folding away into it (`--nav-fold`), comes down to where the card
+  stands, and the card unfolds out of its foot with everything the bar's
+  toggles held laid open: the services large, the resources and the
+  studio's pages small beside them, contact and the newsletter under a
+  hairline, and a slim strip under the card with the platforms (text
+  links) and the legal pages. Every step is a function of the run's
+  progress, eased after the scroll, so it runs back exactly; a card taller
+  than the screen (a phone's) is read by the scroll after the run. With
+  reduced motion it fades instead. The card spans eight Grid Columns
+  (ten at 992–1199px, four of six on a tablet, all four on a phone).
+  While it runs the nav is told (`setNavDocked`, nav.js): it stays in view
+  and takes the light state. Without the script it is a plain footer at
+  the end of the document.
 - **12-Column Grid** — the layout reference. Shift + G toggles the overlay
   (`src/components/ColumnGrid.astro`), at once, with no animation; it
   always starts hidden, is faint (a 9% fill a column, half-strength edge

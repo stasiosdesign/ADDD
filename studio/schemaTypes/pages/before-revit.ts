@@ -22,7 +22,8 @@ export const beforeRevitPage = defineType({
   fields: [
     seoSection(),
     pageSection('hero', 'Opening', '', [
-      taglineField(),
+      // (2026-11-30) no longer shown: the label over the hero, at the user's word
+      retired(taglineField()),
       // a text (it was a single line): a line break written in it is where
       // the heading's second line starts (the same value either way)
       textField('Press Enter where line two should start.', 'heading', 'Heading', 2),

@@ -154,6 +154,8 @@ export function initBeforeRevitHero(container) {
       stage,
       svg,
       read: { textContent: "" },
+      // what the press carries, the page's own (BeforeRevitHero.astro, press)
+      kind: hero.dataset.press || "model",
       labels: cycle ? cycleWords : (g, P, { B, T, G, F, FT }) => {
         // the light's middle under the platform, in shares of the stage
         const [gx, gy] = P(0, 0, T / 2);

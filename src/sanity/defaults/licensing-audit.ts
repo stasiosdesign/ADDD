@@ -32,13 +32,15 @@ export const licensingAuditPage = {
   problem: {
     tagline: 'The problem',
     heading: 'How software spend drifts',
-    lede: 'Licences, subscriptions and contracts are added one need at a time and renewed by default. Spread across teams, cards and renewal dates, the total is rarely seen in one place, let alone weighed against what the practice actually uses.',
-    tiles: keyed('problem', [
-      { title: 'Seats no one is using', text: 'Licences stay assigned after people, projects and tools move on, and every renewal carries them forward.' },
-      { title: 'Tools that do the same job', text: 'Products bought to solve one problem end up overlapping others the practice already pays for.' },
-      { title: 'Terms that outlived their reasons', text: 'Licence types, tiers and contracts chosen for the practice as it was, not as it works now.' },
-      { title: 'Costs that rise on their own', text: 'Subscription prices climb year on year, Revit’s among them, without a matching gain in what the practice gets from them.' },
-    ]),
+    // (2026-11-30, at the user's word) three points, shorter: the seats and
+    // the terms they renew on are one point now; their keys are kept, so
+    // the Studio's history follows each
+    lede: 'Licences and subscriptions are added one need at a time and renewed by default, so the total is rarely seen in one place, let alone weighed against what the practice uses.',
+    tiles: [
+      { _key: 'problem-1', title: 'Seats no one uses', text: 'Licences stay assigned after people move on, and renew on terms set for the practice as it was.' },
+      { _key: 'problem-2', title: 'Tools that do the same job', text: 'Products bought for one problem end up overlapping others you already pay for.' },
+      { _key: 'problem-4', title: 'Costs that rise on their own', text: 'Subscription prices, Revit’s among them, climb every year without a matching gain.' },
+    ],
   },
   scope: {
     tagline: 'The audit',

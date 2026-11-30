@@ -1,5 +1,5 @@
-/* The Reports page's own words (src/pages/reports.astro), as the Reports
-   page document is shaped (studio/schemaTypes/pages/reports.ts). The cards
+/* The Reports & Guides page's own words (src/pages/reports.astro, at
+   /reports), as the Reports page document is shaped (studio/schemaTypes/pages/reports.ts). The cards
    come from the reports in Sanity; while there are none the page keeps the
    six it was built with (REPORT_CARD_DEFAULTS, below), filters included. */
 export const reportsPage = {
@@ -29,17 +29,21 @@ export const reportsPage = {
   // filters' first and last buttons (the others are the categories)
   archive: {
     empty: 'The first reports and guides are on their way.',
-    allLabel: 'View all',
+    // (2026-11-30) the filters' first button: every report ("View all" until then)
+    allLabel: 'All',
     resetLabel: 'Clear filters',
   },
   seo: {
     title: 'Reports & Guides — ADDD',
     description: 'Independent ADDD research into how technology actually gets used to make architecture: AI, BIM, software and workflows in architecture practices.',
   },
+  // (2026-11-30) the page's one name, as the menu and the footer call it:
+  // Reports & Guides (it was Research and insight, under the tagline
+  // Reports; the tagline is now the menu the page is in)
   hero: {
     lede: 'Independent research into how technology actually gets used to make architecture: AI, BIM, software and workflows in practice',
-    tagline: 'Reports',
-    heading: 'Research and insight',
+    tagline: 'Resources',
+    heading: 'Reports & Guides',
   },
 };
 

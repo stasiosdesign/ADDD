@@ -9,7 +9,7 @@ import {FolderIcon} from '@sanity/icons/Folder'
 import {TagIcon} from '@sanity/icons/Tag'
 import {ArrowRightIcon} from '@sanity/icons/ArrowRight'
 import {BlockItem} from '@stasiosdesign/sanity-cms'
-import {buttonField, hrefField, imageField, linesField, textField} from '../shared/fields'
+import {buttonField, hrefField, imageField, linesField, retired, textField} from '../shared/fields'
 
 /* The repeatable blocks of the pages: each a framed block in its list, edited
    within the page (BlockItem), never a CMS collection of its own. A page's
@@ -34,7 +34,9 @@ const OMITS: Record<string, string[]> = {
   'beforeRevitPage.output.deliverables': CARD_EXTRAS,
   'beforeRevitPage.why.points': CARD_EXTRAS,
   'blueprintPage.benefits.tiles': CARD_EXTRAS,
-  'homePage.cost.cards': ['number', 'tagline', 'linkLabel'],
+  // the cost cards draw a figure of their own in place of a picture
+  // (2026-11-30: cost-figures.js); their pictures stay in the datasets
+  'homePage.cost.cards': ['number', 'tagline', 'linkLabel', 'image'],
   'licensingAuditPage.problem.tiles': CARD_EXTRAS,
   'licensingAuditPage.scope.areas': CARD_EXTRAS,
   'licensingAuditPage.outcomes.items': CARD_EXTRAS,
@@ -206,12 +208,14 @@ export const routeCard = defineType({
   type: 'object',
   icon: FolderIcon,
   components: {item: BlockItem},
+  // the Home page's services: their tagline was never drawn, and their kind
+  // pill repeated the title (taken out 2026-11-30); both kept, hidden
   fields: [
-    defineField({name: 'tagline', title: 'Tagline', type: 'string'}),
-    ...folderFields(),
+    retired(defineField({name: 'tagline', title: 'Tagline', type: 'string'})),
+    ...folderFields().map((field) => (field.name === 'kind' ? retired(field) : field)),
     hrefField('E.g. /workshops-audits.'),
   ],
-  preview: {select: {title: 'title', subtitle: 'kind'}},
+  preview: {select: {title: 'title', subtitle: 'format'}},
 })
 
 /** A folder that opens a paper on its page (the Workflow Workshop’s outcomes, the AEC Tech Partners’ partnerships): routeCard without a destination */

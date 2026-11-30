@@ -565,6 +565,13 @@
    ground */
 .service-card:focus-visible { box-shadow: inset 0 0 0 2px var(--sc-ring), var(--sc-bleed); }
 
+/* (2026-11-30, at the user's word) every card's pattern held well back,
+   one amount for all five, so it is a texture under the name rather
+   than a drawing beside it: the strokes, the dots, the paper and the line
+   grid alike */
+.service-card { --sc-pattern-ink: 0.42; }
+.service-card :is(.service-card__pattern, .service-card__dots, .service-card__grid) { opacity: var(--sc-pattern-ink); }
+
 /* the strokes, to the card's edges, a pixel's weight, in the card's ink */
 .service-card__pattern {
   position: absolute;
@@ -625,11 +632,20 @@
   z-index: 1;
   font-family: var(--font-display);
   font-weight: var(--fw-heading-bold);
-  font-size: 2.125rem;
+  font-size: calc(2.125rem * var(--sc-title-scale, 1));
   line-height: 1.05;
   letter-spacing: calc(var(--primary-tracking) - 0.03em);
   text-align: center;
   text-wrap: balance;
+}
+/* a laptop's narrower strip (992–1199px): five names a step smaller
+   again, so the longer ones wrap less */
+@media screen and (min-width: 992px) and (max-width: 1199px) {
+  .mega-nav__dropdown-inner.is--services { --sc-title-scale: max(0.8, calc(3.6 / var(--sc-count, 4))); }
+  /* (2026-11-30, audit) here a set line can wrap: evened out, so no word
+     stands alone ("session,"), and every card keeps room for three lines,
+     so the names stay level across the row whatever their lines do */
+  .mega-nav__dropdown-inner.is--services .service-card__text { min-height: calc(3 * 1.4em); text-wrap: balance; }
 }
 /* the line on the service, under the name: the body face, well under the
    name's size, in the card's ink held back, in the two lines it is set
@@ -762,11 +778,11 @@ a.resource-tile::after {
    tall tile, its name at the top and its signup at the foot. */
 .resource-tile__label {
   margin-top: .375rem;
-  font-family: var(--font-mono);
-  font-size: .6875rem;
+  font-family: var(--font-meta);
+  font-size: var(--t-meta);
   line-height: 1.2;
-  letter-spacing: var(--label-tracking);
-  text-transform: uppercase;
+  letter-spacing: var(--meta-tracking);
+  text-transform: var(--meta-case);
   color: color-mix(in srgb, var(--sc-ink) 55%, transparent);
 }
 .resource-tile.is--report {
@@ -1006,6 +1022,10 @@ a.resource-tile::after {
   .mega-nav__dropdown-inner.is--services {
     /* a card's width: its share of the row, less its share of the seams */
     --sc-card-w: calc((100cqw - (var(--sc-count, 4) - 1) * var(--sc-gap, 0px)) / var(--sc-count, 4));
+    /* the names a touch smaller as the row takes more cards (2026-11-30,
+       at the user's word, with the fifth): 0.88 of the four-card size
+       for five, never under that, so the strip keeps its air */
+    --sc-title-scale: max(0.88, calc(4 / var(--sc-count, 4)));
     grid-template-columns: repeat(var(--sc-count, 4), minmax(0, 1fr));
     grid-template-rows: calc(16 * var(--sc-step));
     row-gap: 0;
@@ -1044,8 +1064,12 @@ a.resource-tile::after {
     align-content: stretch;
   }
   .is--resources > .resource-tile.is--newsletter > .resource-tile__link { grid-row: 1; align-self: start; }
-  .is--resources > .resource-tile.is--newsletter > .resource-tile__signup { grid-row: 2; align-self: stretch; display: flex; margin-top: var(--sc-step); }
-  .is--resources > .resource-tile.is--newsletter > .resource-tile__signup .newsletter-form { --signup-h: 100%; flex: 1; height: auto; }
+  /* (2026-11-30) the field a fixed height at the tile's foot and the line
+     about what it is under it: filling the row, the field was squeezed to
+     21px once the form held that line too */
+  .is--resources > .resource-tile.is--newsletter > .resource-tile__signup { grid-row: 2; align-self: end; display: flex; flex-direction: column; gap: 0.75rem; margin-top: var(--sc-step); }
+  .is--resources > .resource-tile.is--newsletter > .resource-tile__signup .newsletter-form { --signup-h: 2.75rem; flex: none; }
+  .resource-tile__signup .signup-note { color: color-mix(in srgb, var(--sc-ink) 62%, transparent); }
 
   /* Floating (past the hero), the Services cards float as the bar does:
      four boxes of their own rather than one strip, set off from the bar
@@ -1083,7 +1107,7 @@ a.resource-tile::after {
   .mega-nav.is--floating .is--services > .service-card {
     --sc-card-bg: color-mix(in oklab, #e8e8e8, #121212 var(--nav-dark));
   }
-  .mega-nav.is--floating .is--services .service-card__title { font-size: 1.875rem; }
+  .mega-nav.is--floating .is--services .service-card__title { font-size: calc(1.875rem * var(--sc-title-scale, 1)); }
 
   /* Floating, the four Resources boxes hang off the bar as the Services
      cards do: set off from it by the same narrow seam, each with the bar's
@@ -1161,7 +1185,12 @@ a.resource-tile::after {
      showing round it: the logo's triangles in white at its start, and
      at its end Contact in the red and the menu's square, each inset
      from the block's top and foot by the same step. */
-  .mega-nav__bar { background-color: transparent; }
+  .mega-nav__bar { background-color: transparent; transition: background-color .2s ease .28s; }
+  /* (2026-11-30, audit) with the menu open the ring round the block takes
+     the drawer's ground, so the screen is the menu alone: the page's
+     words no longer showing over and under the bar; in quickly as the
+     drawer unrolls, out once it has rolled back up */
+  .mega-nav[data-menu-open="true"] .mega-nav__bar { background-color: var(--nav-bg); transition-delay: 0s; }
   .mega-nav__container { padding: .5em; box-sizing: border-box; }
   .mega-nav__bar-start { background-color: #0a0a0a; border-radius: var(--radius); }
   .mega-nav__bar-logo { width: auto; padding: 0 1.25em; background-color: transparent; color: var(--c-white); }
@@ -1252,6 +1281,10 @@ a.resource-tile::after {
   .service-card__title { font-size: 1.5rem; }
   .service-card { row-gap: .5rem; }
   .service-card { --sc-card-bg: var(--nav-bg); --sc-bleed: 0 1px 0 var(--sc-card-bg); }
+  /* (2026-11-30, the mobile pass) the five on one screen together: each
+     card six steps tall rather than nine, its name and line closer */
+  .is--services > .service-card { min-height: calc(6 * var(--sc-step)); padding-block: calc(1.25 * var(--sc-step)); row-gap: .375rem; }
+  .is--services .service-card__title { font-size: 1.375rem; }
 
   /* The drawer, refined (2026-11-29, the responsive pass, at the user's
      word): the links a size up, each row a comfortable 56px or more, on
@@ -1276,4 +1309,11 @@ a.resource-tile::after {
 @media screen and (max-width: 479px) {
   .mega-nav { --nav-text-size: 1.5625em; }
   .mega-nav__bar-link-icon { width: 1.125em; }
+}
+
+/* a tablet's drawer: the five two by two, the last across, rather than
+   five cards the screen's whole width (2026-11-30) */
+@media screen and (min-width: 768px) and (max-width: 991px) {
+  .mega-nav__dropdown-inner.is--services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .is--services > .service-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }

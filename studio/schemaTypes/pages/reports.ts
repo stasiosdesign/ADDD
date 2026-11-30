@@ -43,8 +43,8 @@ export const reportsPage = defineType({
       defineField({name: 'relatedTagline', title: 'Related: tagline', type: 'string'}),
       defineField({name: 'relatedHeading', title: 'Related: heading', type: 'string'}),
       defineField({name: 'relatedText', title: 'Related: text', type: 'text', rows: 2}),
-      defineField({name: 'relatedButton', title: 'Related: button text', type: 'string', description: 'Leads to the Reports page.'}),
+      defineField({name: 'relatedButton', title: 'Related: button text', type: 'string', description: 'Leads to the Reports & Guides page.'}),
     ]),
   ],
-  preview: {prepare: () => ({title: 'Reports page'})},
+  preview: {prepare: () => ({title: 'Reports & Guides page'})},
 })

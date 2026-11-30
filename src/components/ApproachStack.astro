@@ -5,7 +5,9 @@
   Stack Timeline spec (after the stack section on sui.io), adapted to three
   cards and to the site: the steps zig-zag either side of a centre rail, and a
   short window of the rail's dotted line rides at the middle of the viewport
-  with the site's arrow on it (ArrowIcon.astro), pointing the way the page is scrolling,
+  with the logo's triangle on it (ArrowIcon.astro, kind="caret"; the site's
+  arrow for part of 2026-11-30, the triangle again at the user's word),
+  pointing the way the page is scrolling,
   passing each card in turn. Every card is open, with its
   step drawn as a small live figure that comes alive as the card comes into
   view.
@@ -134,7 +136,7 @@ const PARALLAX: [number, number][] = [[7, -7], [0, 0], [9.5, -9.5]];
       <div class="approach-stack__window" data-approach-stack-window>
         <span class="approach-stack__dots" data-approach-stack-dots></span>
         <span class="approach-stack__trail is--top" data-approach-stack-trail="top"></span>
-        <span class="approach-stack__cube"><ArrowIcon aria-hidden="true" class="approach-stack__mark" data-approach-stack-mark /></span>
+        <span class="approach-stack__cube"><ArrowIcon kind="caret" aria-hidden="true" class="approach-stack__mark" data-approach-stack-mark /></span>
         <span class="approach-stack__trail is--bottom" data-approach-stack-trail="bottom"></span>
       </div>
     </div>

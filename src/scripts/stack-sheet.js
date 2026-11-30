@@ -178,7 +178,6 @@ export function mountStackSheet(dialog, data) {
     allOpen: "All open",
     locked: "Locked",
     lockedLink: "Access the Free Tech Stack",
-    alternatives: "Alternatives:",
     noteLabel: "Note",
     unlockTitle: "Unlock the full stack",
     unlockText: "The {n} locked {stage} of {stack}, with each tool, what it does and its alternatives, are in the ADDD app. Sign up, or sign in, to see the whole stack.",
@@ -237,6 +236,28 @@ export function mountStackSheet(dialog, data) {
       top.append(mark, names, n);
       card.append(top);
       column.append(card);
+      // (2026-11-30, at the user's word) the stage's name at the card's
+      // foot, on the right, quiet; the tool's alternatives, if any, on the
+      // left of the same line, with no label before them; and behind it
+      // all a faint tint: the tool's own logo, blown up and blurred to a
+      // haze of its colours (as the report cards' grounds are their
+      // covers, far fainter), or, on a locked stage, a grey one
+      const foot = () => {
+        const row = el("div", "sd-sheet__foot");
+        if (!s.locked && s.alternatives?.length) row.append(el("p", "sd-sheet__alt", s.alternatives.join(", ")));
+        row.append(el("p", "sd-sheet__role", s.stage));
+        card.append(row);
+      };
+      const tint = el("span", `sd-sheet__tint${s.locked || !s.logo ? " is--mono" : ""}`);
+      tint.setAttribute("aria-hidden", "true");
+      if (!s.locked && s.logo) {
+        const haze = document.createElement("img");
+        haze.src = s.logo;
+        haze.alt = "";
+        haze.decoding = "async";
+        tint.append(haze);
+      }
+      card.prepend(tint);
       if (s.locked) {
         // a stage held back: its name, a lock, and nothing of its tool;
         // "Locked", and the way in as a link (the same place the Free
@@ -249,7 +270,8 @@ export function mountStackSheet(dialog, data) {
         link.target = "_blank";
         link.rel = "noopener";
         line.append(el("span", "sd-sheet__locked-word", say("locked")), link);
-        names.append(el("p", "sd-sheet__role", s.stage), line);
+        names.append(line);
+        foot();
         return;
       }
       if (s.logo) {
@@ -259,10 +281,9 @@ export function mountStackSheet(dialog, data) {
         mark.append(img);
         mark.classList.add("is--logo");
       } else mark.textContent = initialsOf(s.tool);
-      names.append(el("p", "sd-sheet__role", s.stage), el("h3", "sd-sheet__name", s.tool));
+      names.append(el("h3", "sd-sheet__name", s.tool));
       card.append(el("p", "sd-sheet__desc", s.does));
-      // its alternatives in one quiet line under what it does
-      if (s.alternatives?.length) card.append(el("p", "sd-sheet__alt", `${say("alternatives")} ${s.alternatives.join(", ")}`));
+      foot();
     });
 
     if (g.note) {

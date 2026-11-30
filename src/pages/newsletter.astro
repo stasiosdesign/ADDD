@@ -2,7 +2,9 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ClosingCta from "../components/ClosingCta.astro";
 import InsightCard from "../components/InsightCard.astro";
-import { pageDocument, reader } from "../sanity/content";
+import ActionButton from "../components/ActionButton.astro";
+import { pageDocument, reader, siteDocument, SITE_SCOPE } from "../sanity/content";
+import { homePage as HOME } from "../sanity/defaults/home";
 import { newsletterPage as D } from "../sanity/defaults/newsletter";
 import { newsletterPosts, newsletterDate } from "../newsletter/beehiiv";
 
@@ -30,6 +32,8 @@ import { newsletterPosts, newsletterDate } from "../newsletter/beehiiv";
 const { sanity } = Astro.locals;
 const [doc, beehiiv] = await Promise.all([pageDocument(sanity, "newsletterPage"), newsletterPosts()]);
 const { t } = reader(doc, D);
+// the sign-up dialog's button, in the Home page's words (signup.joinButton)
+const { t: site } = reader(await siteDocument(Astro.locals), HOME);
 
 const articles = (beehiiv ?? []).map((post) => ({
   href: `/newsletter/${post.slug}`,
@@ -48,13 +52,18 @@ const articles = (beehiiv ?? []).map((post) => ({
 >
 <main class="page--grid">
 
-  <section class="pg-hero">
+  <section class="pg-hero nl-hero">
     <div class="container">
       <div class="section-title">
         <p class="text-md" data-page-field="hero.lede">{t("hero.lede")}</p>
         <div class="section-title__body">
           <p class="tagline" data-page-field="hero.tagline">{t("hero.tagline")}</p>
           <h1 class="h2" data-split="heading" data-page-field="hero.heading">{t("hero.heading")}</h1>
+          <!-- (2026-11-30) the newsletter's own page offers it: its sign-up
+               dialog (SubscribeDialog.astro), in the Home page's words -->
+          <div class="actions nl-join">
+            <ActionButton type="button" data-subscribe-open aria-haspopup="dialog" aria-controls="subscribe-dialog"><span data-page-field="signup.joinButton" {...SITE_SCOPE}>{site("signup.joinButton")}</span></ActionButton>
+          </div>
         </div>
       </div>
 

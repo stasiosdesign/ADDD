@@ -23,7 +23,12 @@ export type Insight = {
 };
 
 /** The props InsightCard.astro takes */
-export type Card = { href: string; image: string; category: string; title: string; description?: string; meta: string[] };
+export type Card = {
+  href: string; image: string; category: string; title: string; description?: string; meta: string[];
+  /** what it is, the label at a publication card's foot (PublicationCard.astro): the report's
+      "What it is" (format), else Report or Newsletter */
+  format?: string;
+};
 
 export const insightHref = (item: Pick<Insight, '_type' | 'slug'>) =>
   item._type === 'report' ? `/reports/${item.slug}` : `/newsletter/${item.slug}`;
@@ -47,6 +52,7 @@ export function cardOf(item: Insight, meta?: (item: Insight) => string[], freeLa
     category: item.category ?? kind,
     title: item.title,
     description: item.summary ?? undefined,
+    format: item.format?.trim() || kind,
     meta: (meta ? meta(item) : item.format ? productMeta(item, freeLabel) : [kind, item.readTime ?? '']).filter(Boolean),
   };
 }

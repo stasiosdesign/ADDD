@@ -2,18 +2,15 @@
 /*
   A report or newsletter card: the featured image with the category chip
   and the arrow chip riding on it, then the title, an optional line of
-  description and the metadata row.
+  description and the metadata row. The Newsletter page's issues and the
+  related sliders under a report or an issue; the reports themselves, on
+  the homepage and the Reports & Guides page, are publications
+  (PublicationCard.astro, since 2026-11-30, which also replaced this card's
+  numbered "editorial" form on the homepage).
 
   `filter` makes the card an item of an archive filter group
   (initFilterGroups() in src/scripts/site.js): the category chip doubles
   as the card's filter token, so the token is never written out twice.
-
-  `editorial` (the homepage's Research & Insights, 2026-11-05, second pass
-  after the user's reference): the site's dotted rule across the top, a row
-  of the card's number in a square, the title and a square arrow, the line
-  of description, then the picture in a frame; no category, no metadata.
-  Pointed at (or the deck's front card on a touch screen), the rule and
-  the arrow take the red (styles.css, "Research & Insights, editorial").
 */
 import ArrowIcon from "./ArrowIcon.astro";
 import Img from "./Img.astro";
@@ -27,15 +24,12 @@ export interface Props {
   description?: string;
   meta: string[];
   filter?: boolean;
-  editorial?: boolean;
-  n?: number;
   /** the title's heading level: 3 under a section's heading (default), 2
-      where the cards follow the page's h1 directly (the Reports and
-      Newsletter pages) */
+      where the cards follow the page's h1 directly (the Newsletter page) */
   level?: 2 | 3;
 }
 
-const { href, image, category, title, description, meta, filter = false, editorial = false, n, level = 3 } = Astro.props;
+const { href, image, category, title, description, meta, filter = false, level = 3 } = Astro.props;
 const Heading = level === 2 ? "h2" : "h3";
 // the copies for the card's frame: the ground takes the same ones as the
 // cover, so the browser picks one file for both (images/slots.ts, cardCover)
@@ -45,25 +39,6 @@ const picture = sized(image, "cardCover");
    own colours (styles.css, "Every card's picture"). Both are one file, so
    the ground costs no second download and loads as lazily as the cover. */
 ---
-{editorial ? (
-<a class="insight-card is--editorial" href={href}>
-  <span class="insight-card__rule" aria-hidden="true"></span>
-  <div class="insight-card__top">
-    <span class="insight-card__mark" aria-hidden="true">{n !== undefined ? String(n).padStart(2, "0") : ""}</span>
-    <Heading class="insight-card__h">{title}</Heading>
-    <span class="insight-card__go" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3 8h9.5M8.5 4l4 4-4 4" /></svg></span>
-  </div>
-  {description && <p class="insight-card__p">{description}</p>}
-  <div class="insight-card__media">
-    {image ? (
-      <span class="insight-card__img">
-        <Img image={picture} class="insight-card__ground" alt="" loading="lazy" draggable="false" aria-hidden="true" />
-        <Img image={picture} class="insight-card__cover" alt="" loading="lazy" draggable="false" />
-      </span>
-    ) : <span class="insight-card__img is--empty" aria-hidden="true"></span>}
-  </div>
-</a>
-) : (
 <a class:list={["insight-card", { "filter-item": filter }]} data-filter-name={filter ? "" : undefined} href={href}>
   <div class="insight-card__media">
     {image ? (
@@ -81,4 +56,3 @@ const picture = sized(image, "cardCover");
     <span class="insight-card__meta">{meta.map((item) => <span>{item}</span>)}</span>
   </div>
 </a>
-)}
