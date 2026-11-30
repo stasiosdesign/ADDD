@@ -87,10 +87,13 @@ const bodyField = (description?: string) =>
     ],
   })
 
-/* (2026-11-19, at the user's word) the form, cleaner: how it's got (the
-   beehiiv automation among it) straight under the title, then the price;
-   the card's fields and the page's in two folding groups; every
-   description a few words. The fields and their data are as before. */
+/* The form (2026-11-30, at the user's word), in the order an editor makes
+   a report: what every report has, at the top and open (each of these is
+   filled on all nine reports so far); how it is got and its price; its
+   page, open, in the order it is written; then what is rarely touched,
+   folded: the partner panel and the card's older details. The web address
+   sits under the title, where it is generated from it. The fields, their
+   names and their data are as before; only their order and groups. */
 
 /** A list of short lines, each its own entry */
 const shortList = (name: string, title: string, description: string, fieldset: string) =>
@@ -102,30 +105,42 @@ export const report = defineType({
   type: 'document',
   icon: DocumentTextIcon,
   fieldsets: [
-    {name: 'card', title: 'Card', description: 'On the Reports page and in the sliders.', options: {collapsible: true, collapsed: true}},
-    {name: 'page', title: 'Its page', description: 'The report’s own page, top to bottom.', options: {collapsible: true, collapsed: true}},
+    {name: 'page', title: 'Its page', description: 'The report’s own page.', options: {collapsible: true, collapsed: false}},
+    {name: 'more', title: 'More', description: 'Rarely changed.', options: {collapsible: true, collapsed: true}},
   ],
   fields: [
+    // What every report has
     defineField({name: 'title', title: 'Title', type: 'string', validation: (rule) => rule.required()}),
-    // the report the Resources menu shows (2026-11-30): one at a time, the
-    // switch taking it off the report featured before (FeaturedReportInput)
+    slugField(),
+    defineField({name: 'category', title: 'Category', type: 'string', description: 'The card’s label and the Reports page’s filter, e.g. “AI”, “BIM”.', validation: (rule) => rule.required()}),
+    defineField({name: 'summary', title: 'Summary', type: 'text', rows: 2, description: 'On the card, above the price card, and in search results.'}),
+    imageField('On the card, and as the printed copy at the top of its page.', 'cover', 'Cover'),
+    defineField({name: 'format', title: 'What it is', type: 'string', description: 'E.g. “Report”, “Cheat sheet”; shown with the price.'}),
+    defineField({name: 'publishedAt', title: 'Date', type: 'date', description: 'Sets the order: newest first.'}),
+    // the report the Resources menu shows (2026-11-30): one at a time; the
+    // switch asks before it replaces the one featured (FeaturedReportInput),
+    // and publishing holds it (src/sanity/publish/index.ts)
     defineField({
       name: 'featured',
-      title: 'Featured report',
+      title: 'Featured',
       type: 'boolean',
       description: 'Shown in the Resources menu. One report at a time.',
       initialValue: false,
       components: {input: FeaturedReportInput},
       validation: (rule) =>
-        rule.custom(async (value, context) => {
-          if (!value) return true
-          const id = String(context.document?._id ?? '').replace(/^drafts\./, '')
-          const others = await context
-            .getClient({apiVersion: '2025-02-19'})
-            .fetch<string[]>('*[_type == "report" && featured == true && !(_id in [$id, $draft])].title', {id, draft: `drafts.${id}`})
-          return others.length ? `Only one report can be featured: switch it off on “${others[0] || 'Untitled'}”.` : true
-        }),
+        rule
+          .custom(async (value, context) => {
+            if (!value) return true
+            const id = String(context.document?._id ?? '').replace(/^drafts\./, '')
+            const others = await context
+              .getClient({apiVersion: '2025-02-19'})
+              .fetch<string[]>('*[_type == "report" && featured == true && !(_id in [$id, $draft])].title', {id, draft: `drafts.${id}`})
+            return others.length ? `“${others[0] || 'Untitled'}” is featured too. Publishing this one takes it off there.` : true
+          })
+          .warning(),
     }),
+
+    // How it is got, and its price
     defineField({
       name: 'access',
       title: 'How to get it',
@@ -174,7 +189,7 @@ export const report = defineType({
           title: 'beehiiv form (older way)',
           type: 'string',
           description: 'The embedded form’s ID; used only without an automation.',
-          // shown again (2026-11-19): three reports still use one
+          // shown again (2026-11-19): reports still use one
           hidden: ({parent}) => parent?.method !== 'beehiiv' && !parent?.beehiivForm,
         }),
         defineField({name: 'beehiivHeight', title: 'Form height', type: 'number', description: 'Pixels (240 if empty).', hidden: ({parent}) => !parent?.beehiivForm}),
@@ -186,25 +201,20 @@ export const report = defineType({
       ],
     }),
     defineField({name: 'price', title: 'Price', type: 'string', description: 'E.g. “£99”. Empty means free.'}),
-    defineField({name: 'wasPrice', title: 'Old price', type: 'string', description: 'Struck through, e.g. “£499”.'}),
+    defineField({name: 'wasPrice', title: 'Old price', type: 'string', description: 'Struck through beside the price, e.g. “£499”.'}),
 
-    // the card
-    defineField({name: 'category', title: 'Category', type: 'string', description: 'The card’s label and the Reports page’s filter, e.g. “AI”, “BIM”.', validation: (rule) => rule.required(), fieldset: 'card'}),
-    defineField({name: 'summary', title: 'Summary', type: 'text', rows: 2, description: 'On the card, over the price card, and in search results.', fieldset: 'card'}),
-    {...imageField('On the card, and as the printed copy at the top of its page.', 'cover', 'Cover'), fieldset: 'card'},
-    defineField({name: 'format', title: 'What it is', type: 'string', description: 'E.g. “Report”, “Cheat sheet”; shown with the price.', fieldset: 'card'}),
-    defineField({name: 'readTime', title: 'Reading time', type: 'string', description: 'E.g. “12 min read”. On the card only when “What it is” is empty.', fieldset: 'card'}),
-    defineField({name: 'author', title: 'Author', type: 'string', description: 'On the card only when “What it is” is empty.', fieldset: 'card'}),
-    defineField({name: 'publishedAt', title: 'Date', type: 'date', description: 'Sets the order: newest first.', fieldset: 'card'}),
-    {...slugField(), fieldset: 'card'},
-
-    // the page
+    // Its page, in the order it is written: what it is, what's in it, who
+    // it's for and what they get, then what supports it
     defineField({name: 'standfirst', title: 'Intro', type: 'text', rows: 3, description: 'Under the title.', fieldset: 'page'}),
     shortList('facts', 'Facts', 'Under the intro, e.g. “380 pages”.', 'page'),
     defineField({name: 'coversLede', title: 'What’s inside: intro', type: 'text', rows: 3, fieldset: 'page'}),
     shortList('contents', 'What’s inside', 'Numbered; “Title — detail” adds a line under the title. Empty hides the section.', 'page'),
+    defineField({name: 'audienceLede', title: 'Who it’s for: intro', type: 'text', rows: 2, fieldset: 'page'}),
+    shortList('audience', 'Who it’s for', 'Empty hides the section.', 'page'),
+    shortList('includes', 'What you get', 'The price card’s list; “Title — detail” adds a line under the title.', 'page'),
     defineField({name: 'highlightTitle', title: 'Highlight', type: 'string', description: 'A note under What’s inside.', fieldset: 'page'}),
     defineField({name: 'highlightText', title: 'Highlight text', type: 'text', rows: 2, fieldset: 'page'}),
+    {...bodyField(), fieldset: 'page'},
     defineField({
       name: 'gallery',
       title: 'Inside pages',
@@ -220,11 +230,8 @@ export const report = defineType({
       options: {layout: 'grid'},
       fieldset: 'page',
     }),
-    {...bodyField(), fieldset: 'page'},
-    shortList('audience', 'Who it’s for', 'Empty hides the section.', 'page'),
-    defineField({name: 'audienceLede', title: 'Who it’s for: intro', type: 'text', rows: 2, fieldset: 'page'}),
-    shortList('includes', 'What you get', 'The price card’s list; “Title — detail” adds a line under the title.', 'page'),
 
+    // Rarely touched
     defineField({
       name: 'partner',
       title: 'Partner panel',
@@ -239,6 +246,8 @@ export const report = defineType({
         defineField({name: 'href', title: 'Link', type: 'url', description: 'Empty: the Contact page.', validation: (rule) => rule.uri({scheme: ['http', 'https'], allowRelative: true})}),
       ],
     }),
+    defineField({name: 'author', title: 'Author', type: 'string', description: 'Given to search engines; on the card only when “What it is” is empty.', fieldset: 'more'}),
+    defineField({name: 'readTime', title: 'Reading time', type: 'string', description: 'E.g. “12 min read”. On the card only when “What it is” is empty.', fieldset: 'more'}),
   ],
   orderings: [{title: 'Newest first', name: 'publishedAtDesc', by: [{field: 'publishedAt', direction: 'desc'}]}],
   preview: {

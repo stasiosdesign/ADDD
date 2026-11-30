@@ -334,10 +334,17 @@ function prepare(staging: SanityClient, production: SanityClient, id: string, re
 async function writeAll(staging: SanityClient, production: SanityClient, prepared: Prepared[], live: boolean, by: string, send: Send, timings: Record<string, number>): Promise<{ done: string[] }> {
   const ids = prepared.map((page) => page.id);
   if (prepared.length === 0) return { done: ids };
+  // One featured report (below): of several published featured at once, the
+  // most recently changed keeps the mark
+  const featured = featuredOf(prepared);
   const contentOf = ({ id, source }: Prepared) => {
     const { _rev: _r, _updatedAt: _u, _system: _s, ...content } = source as SanityDocument & { _system?: unknown };
-    return { ...content, _id: id } as SanityDocument;
+    const doc = { ...content, _id: id } as SanityDocument;
+    return isFeatured(doc) && id !== featured ? { ...doc, featured: false } : doc;
   };
+  const [unfeatureStaging, unfeatureLive] = featured
+    ? await Promise.all([featuredElsewhere(staging, featured), live ? featuredElsewhere(production, featured) : Promise.resolve([])])
+    : [[], []];
 
   // The assets for the live site, meanwhile
   const assets = live ? carryAssets(staging, production, [...new Set(prepared.flatMap((page) => assetReferences(page.source)))]) : Promise.resolve(new Map<string, string>());
@@ -358,6 +365,7 @@ async function writeAll(staging: SanityClient, production: SanityClient, prepare
         transaction.patch(page.draft._id, { unset: ['_revision_lock_pseudo_field_'], ifRevisionID: page.draft._rev }).delete(page.draft._id);
       }
     }
+    for (const id of unfeatureStaging) transaction.patch(id, { set: { featured: false } });
     return transaction.commit({ returnDocuments: false });
   };
   await toStaging(true).catch((error: unknown) => {
@@ -383,12 +391,35 @@ async function writeAll(staging: SanityClient, production: SanityClient, prepare
       publishedAt,
     });
   }
+  for (const id of unfeatureLive) transaction.patch(id, { set: { featured: false } });
   await markBuild(transaction, ids, by).commit({ returnDocuments: false });
   await rebuild();
   timings.live = Math.round(performance.now() - liveStarted);
   send({ phase: 'live' });
   return { done: ids };
 }
+
+/* One featured report (2026-11-30, at the user's word): the report the
+   Resources menu shows. The Studio's switch asks before it replaces the
+   report featured until then and switches that one off
+   (studio/components/FeaturedReportInput.tsx); this holds it in the data
+   whatever the Studio did: a report published as featured takes the mark
+   off every other report in the same dataset, in the same transaction, on
+   staging and on production alike, so neither site ever holds two (one
+   featured before and never published since, say). Published documents
+   only: an editor's drafts are theirs. */
+const isFeatured = (doc: SanityDocument) => doc._type === "report" && (doc as { featured?: unknown }).featured === true;
+
+/** Of the documents being published, the featured report that keeps the mark, if any */
+function featuredOf(prepared: Prepared[]): string | null {
+  const featured = prepared.filter((page) => isFeatured(page.source));
+  if (featured.length === 0) return null;
+  return featured.reduce((latest, page) => (String(page.source._updatedAt) > String(latest.source._updatedAt) ? page : latest)).id;
+}
+
+/** The other published reports featured in a dataset */
+const featuredElsewhere = (client: SanityClient, keep: string): Promise<string[]> =>
+  client.fetch(`*[_type == "report" && featured == true && _id != $keep && !(_id in path("drafts.**"))]._id`, { keep });
 
 /** The one document the rebuild webhook watches, written by every production transaction */
 const markBuild = (transaction: Transaction, documents: string[], by: string) =>

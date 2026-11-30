@@ -128,6 +128,9 @@ export const project: CmsProjectConfig = {
       singular: 'report',
       nameField: 'title',
       orderField: 'publishedAt',
+      // the Featured column first, so the report in the Resources menu is
+      // seen at a glance (until an editor picks their own columns)
+      columns: ['featured'],
       icon: DocumentTextIcon,
       description: 'Reports and guides: each one’s card on the Reports & Guides page and in the sliders, and its own page.',
       listedOn: 'reportsPage',
