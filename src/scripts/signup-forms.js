@@ -20,6 +20,7 @@ const MESSAGES = {
   sent: "Done. The report is on its way to your inbox.",
   access: "Here it is.",
   "signups-off": "Sign-ups aren’t switched on yet, so nothing was sent.",
+  "not-configured": "Sign-ups aren’t connected yet, so nothing was sent.",
   unsubscribed: "This address unsubscribed from ADDDitive before, so we haven’t signed it up again. Email us if you’d like to rejoin.",
   "email-failed": "We couldn’t start the email just now.",
   "invalid-email": "That email address doesn’t look right. Check it and try again.",
@@ -29,6 +30,12 @@ const MESSAGES = {
   "beehiiv-error": "Something went wrong on our side. Nothing was sent: try again in a minute.",
   unavailable: "Something went wrong on our side. Nothing was sent: try again in a minute.",
   network: "You seem to be offline. Nothing was sent: try again when you’re connected.",
+  rejected: "This form couldn’t be sent from here. Reload the page and try again.",
+  "bad-request": "This form couldn’t be sent. Reload the page and try again.",
+  // no clear answer (the server took too long, or answered with something
+  // other than its own reply): it may have gone through, so never "nothing
+  // was sent" (2026-11-30)
+  unconfirmed: "We couldn’t confirm your sign-up. Check your inbox in a few minutes before trying again.",
   default: "Something went wrong. Nothing was sent: try again.",
 };
 
@@ -47,6 +54,12 @@ function setUp(form) {
   const button = form.querySelector("[type=submit]");
   const access = form.querySelector("[data-signup-access]");
   let busy = false;
+
+  // an answer stays until the address is changed: then it no longer
+  // describes what's in the box (2026-11-30)
+  form.addEventListener("input", (event) => {
+    if (!busy && event.target === form.elements.email && status && !status.hidden) say(status, "", "info");
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -67,10 +80,15 @@ function setUp(form) {
     say(status, MESSAGES.sending, "info");
     let answer = null;
     try {
-      const response = await fetch("/api/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      // given up on after 30s (the server's own limit, vercel.ts): an
+      // answer that never came may still have gone through
+      const response = await fetch("/api/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(30_000) });
       answer = await response.json().catch(() => null);
-    } catch {
-      answer = { ok: false, code: "network" };
+      // a reply that isn't the server's own (a platform error page, a cut-off
+      // function): whether it went through is unknown
+      if (!answer || typeof answer.code !== "string") answer = { ok: false, code: response.status >= 500 ? "unconfirmed" : "default" };
+    } catch (error) {
+      answer = { ok: false, code: error?.name === "TimeoutError" ? "unconfirmed" : navigator.onLine === false ? "network" : "unconfirmed" };
     }
     busy = false;
     if (button) button.disabled = false;

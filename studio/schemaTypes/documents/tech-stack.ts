@@ -27,7 +27,7 @@ export const techStackStage = defineType({
   type: 'object',
   components: {item: BlockItem},
   fields: [
-    defineField({name: 'stage', title: 'Stage', type: 'string', description: 'E.g. “Concept imagery”.', validation: (rule) => rule.required()}),
+    defineField({name: 'stage', title: 'Name', type: 'string', description: 'E.g. “Concept imagery”.', validation: (rule) => rule.required()}),
     defineField({
       name: 'locked',
       title: 'Locked',
@@ -71,7 +71,7 @@ export const techStackStage = defineType({
       name: 'logo',
       title: 'Logo',
       type: 'image',
-      description: 'Square.',
+      description: 'Square. Without one, the tool’s initials.',
       options: {hotspot: true},
       fields: [defineField({name: 'alt', title: 'Alternative text', type: 'string', hidden: true})],
       hidden: ({parent}) => !!parent?.locked,
@@ -97,18 +97,18 @@ export const techStackItem = defineType({
   components: {item: BlockItem},
   fields: [
     defineField({name: 'name', title: 'Name', type: 'string', description: 'E.g. “Residential Design”.', validation: (rule) => rule.required()}),
-    defineField({name: 'short', title: 'Short line', type: 'string'}),
-    defineField({name: 'summary', title: 'What it is for', type: 'text', rows: 3}),
-    defineField({name: 'note', title: 'Note', type: 'text', rows: 3}),
+    defineField({name: 'short', title: 'Short line', type: 'string', description: 'In the box shown while pointing at the stack.'}),
+    defineField({name: 'summary', title: 'Summary', type: 'text', rows: 3, description: 'At the top of the stack’s sheet; also when pointing at it, if the short line is empty.'}),
+    defineField({name: 'note', title: 'Note', type: 'text', rows: 3, description: 'A card of its own near the end of the sheet.'}),
     defineField({
       name: 'stages',
       title: 'Stages',
       type: 'array',
-      description: 'In order.',
+      description: 'The cards in the row, in order.',
       of: [defineArrayMember({type: 'techStackStage'})],
       validation: (rule) => rule.min(1),
     }),
-    defineField({name: 'url', title: 'Its place in the ADDD app', type: 'url', description: 'Empty: the Free Stack sign-up.'}),
+    defineField({name: 'url', title: 'ADDD app link', type: 'url', description: 'Where the sheet’s buttons lead. Empty: the Free Stack sign-up.'}),
   ],
   preview: {
     select: {title: 'name', subtitle: 'short', stages: 'stages'},

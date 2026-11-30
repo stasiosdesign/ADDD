@@ -107,7 +107,7 @@ export function BeehiivAutomationInput(props: ObjectInputProps) {
       )}
       {state.kind === 'ready' && (
         <Text size={1} muted>
-          {automations.length} in beehiiv. New ones appear when the report is reopened.
+          {automations.length} {automations.length === 1 ? 'automation' : 'automations'} in beehiiv. A new one shows here when the report is reopened.
         </Text>
       )}
     </Stack>

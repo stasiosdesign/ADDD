@@ -182,9 +182,17 @@ Set in Vercel (Settings → Environment Variables) and locally in
 | `BEEHIIV_API_KEY` (secret)         | set        | set                      | optional                  |
 | `BEEHIIV_PUBLICATION_ID`           | set        | set                      | optional                  |
 | `BEEHIIV_RSS_URL` (instead of the two above) | set | set               | optional                  |
+| `BEEHIIV_SIGNUPS` (`on` to sign people up) | `on` | only if previews may sign real people up | not set |
 | `BEEHIIV_WEBHOOK_SECRET` (secret)  | set        | not set                  | not set                   |
 | `CRON_SECRET` (secret)             | set        | not set                  | not set                   |
 | `PUBLIC_SITE_URL` (optional)       | optional   | not set                  | not set                   |
+
+`BEEHIIV_SIGNUPS` switches the site's own sign-up forms (`api/subscribe.js`):
+only while it is `on`, with `BEEHIIV_API_KEY` and `BEEHIIV_PUBLICATION_ID`, does
+a sign-up reach beehiiv. Off, the forms say sign-ups aren't switched on; on
+but without the key or publication, that they aren't connected. Either way
+nothing is sent, and nothing claims it was. The RSS feed alone can show the
+issues but can't sign anyone up.
 
 `PUBLIC_SITE_URL` is the site's public address for the canonical links, the
 sharing tags, the sitemap and robots.txt (`astro.config.mjs`, `site`). Left

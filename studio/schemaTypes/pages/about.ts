@@ -16,28 +16,28 @@ export const aboutPage = defineType({
     pageSection('hero', 'Opening', '', [
       headingField(),
       leadField(),
-      buttonField(undefined, 'primaryButton', 'First button label'),
-      hrefField(undefined, 'primaryHref', 'First button link'),
-      buttonField(undefined, 'secondaryButton', 'Second button label'),
+      buttonField(undefined, 'primaryButton', 'Main button text'),
+      hrefField(undefined, 'primaryHref', 'Main button link'),
+      buttonField(undefined, 'secondaryButton', 'Second button text'),
       hrefField(undefined, 'secondaryHref', 'Second button link'),
     ]),
-    pageSection('foundation', 'Foundation', '', [
+    pageSection('foundation', 'Why we exist', '', [
       taglineField(),
       leadField(undefined, 'statement', 'Statement', 4),
-      buttonField(undefined, 'primaryButton', 'First button label'),
-      hrefField(undefined, 'primaryHref', 'First button link'),
-      buttonField(undefined, 'secondaryButton', 'Second button label'),
+      buttonField(undefined, 'primaryButton', 'Main button text'),
+      hrefField(undefined, 'primaryHref', 'Main button link'),
+      buttonField(undefined, 'secondaryButton', 'Second button text'),
       hrefField(undefined, 'secondaryHref', 'Second button link'),
     ]),
-    pageSection('perspective', 'Perspective', '', [
+    pageSection('perspective', 'What we do', '', [
       ...sectionHead(),
       itemsField('tiles', 'Cards', 'tile'),
     ]),
-    pageSection('validation', 'Validation', '', [
+    pageSection('validation', 'Founder', '', [
       taglineField(),
       headingField(),
-      imageField(undefined, 'image1', 'Picture 1'),
-      imageField(undefined, 'image2', 'Picture 2'),
+      imageField(undefined, 'image1', 'First picture'),
+      imageField(undefined, 'image2', 'Second picture'),
       textField(),
       buttonField(),
       hrefField(undefined, 'buttonHref', 'Button link'),

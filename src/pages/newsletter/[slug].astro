@@ -126,7 +126,8 @@ const related = others.length ? others.slice(0, 7).map((other) => fromHere(cardO
       <div class="stack" style="align-items:center;text-align:center">
         <h2 class="h3">Get the next issue</h2>
         <p class="text-md">The Process of Architecture: the people, process and projects behind how technology actually gets used to make architecture</p>
-        <form class="newsletter-signup" style="margin:0 auto;align-items:center" onsubmit="return false">
+        <!-- the site's own sign-up (signup-forms.js, api/subscribe.js), 2026-11-30: it sent nothing before -->
+        <form class="newsletter-signup" style="margin:0 auto;align-items:center" onsubmit="return false" data-signup="newsletter" data-source="issue">
           <div class="newsletter-form">
             <input type="email" name="email" placeholder="Your email" aria-label="Your email" required>
             <button class="newsletter-form__submit" type="submit">Subscribe</button>
@@ -136,6 +137,8 @@ const related = others.length ? others.slice(0, 7).map((other) => fromHere(cardO
             <label><input type="radio" name="audience" value="practice" required> I run or work in a practice</label>
             <label><input type="radio" name="audience" value="vendor"> I sell to practices</label>
           </fieldset>
+          <input class="signup-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <p class="signup-status" data-signup-status role="status" hidden></p>
         </form>
         <p class="text-sm">We respect your inbox. Unsubscribe at any time.</p>
       </div>

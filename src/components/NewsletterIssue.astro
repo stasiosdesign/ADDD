@@ -7,8 +7,11 @@
 
     - the hero: the title large on the left, a line under it, when it went
       out and how long it reads on the right, at the title's foot;
-    - its picture across the whole window (an empty ground until the post
-      has one of its own: the archive's pictures are still to come);
+    - its picture whole, at its own proportions, across the grid
+      (2026-11-30: it was cropped to a band across the whole window, and
+      beehiiv's pictures are mostly banners with words on them, which the
+      crop cut through); none at all when the post has no picture of its
+      own, rather than an empty band;
     - its content in rows, one per section (src/newsletter/sections.ts): a
       rule across, the section's heading on the left, its words on the
       right, as written in beehiiv in the site's prose styles (pages.css,
@@ -36,10 +39,9 @@ interface Props {
 const { post, section = "/newsletter", related: given } = Astro.props;
 const date = newsletterDate(post.date);
 const readTime = post.readTime ? `${post.readTime.replace(/ minutes?$/, " min")} read` : "";
+// its content in rows, each a heading beside its words; the partner's or
+// sponsor's set apart on a panel (src/newsletter/sections.ts)
 const sections = post.html ? await postSections(post.html) : [];
-// a recurring section (2026-11-19): the issue's partner or sponsor, set apart
-// on a panel of its own; every other section is a plain row
-const PARTNER = /\b(partner|sponsor)/i;
 // the people who write the posts, as their card shows them; anyone else is
 // named alone
 const AUTHORS: Record<string, { photo: string; position: string; line: string; email: string }> = {
@@ -80,14 +82,16 @@ const related = given ?? ((await newsletterPosts()) ?? [])
       </ul>
     </header>
 
-    <figure class:list={["post-cover", { "is--empty": !post.imageIsOwn }]}>
-      {post.imageIsOwn && <img src={post.image} alt="" decoding="async">}
+    {post.imageIsOwn && (
+    <figure class="post-cover">
+      <img src={post.image} alt="" decoding="async" fetchpriority="high">
     </figure>
+    )}
 
     <div class="post-body">
       <div class="post-body__rows">
         {sections.length ? sections.map((part) => (
-        <section class:list={["post-section", { "is--untitled": !part.heading, "is--partner": PARTNER.test(part.heading) }]}>
+        <section class:list={["post-section", { "is--untitled": !part.heading, "is--partner": part.partner }]}>
           {part.heading ? <h2 class="post-section__title" set:html={part.heading} /> : <span aria-hidden="true"></span>}
           <div class="prose is--newsletter" set:html={part.html} />
         </section>

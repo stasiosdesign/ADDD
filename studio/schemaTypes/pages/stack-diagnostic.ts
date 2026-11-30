@@ -11,7 +11,7 @@ import {buttonField, headingField, hrefField, itemsField, leadField, pageSection
 
 export const stackDiagnosticPage = defineType({
   name: 'stackDiagnosticPage',
-  title: 'Tech Stacks page',
+  title: 'Free Tech Stacks page',
   type: 'document',
   icon: SearchIcon,
   fields: [
@@ -19,8 +19,8 @@ export const stackDiagnosticPage = defineType({
     pageSection('hero', 'Opening', '', [
       headingField(),
       leadField(),
-      buttonField(undefined, 'button'),
-      hrefField('Also each stack’s default link.', 'buttonHref', 'Free Stack link'),
+      buttonField('In the screen’s bottom-right corner.', 'button'),
+      hrefField('Where the button leads; also where each stack leads, unless it has its own ADDD app link.', 'buttonHref', 'Button link'),
       // the tagline, the link to How it works and the cards' legend, from
       // the page before its rebuild (2026-11-16)
       retired(taglineField()),
@@ -32,23 +32,23 @@ export const stackDiagnosticPage = defineType({
     pageSection('stacks', 'Tech stacks', '', [
       itemsField('items', 'Stacks', 'techStackItem'),
     ]),
-    pageSection('sheet', 'Views, list and sheet', '{n} is a number, {stage} “stage(s)”, {stack} the stack’s name.', [
-      headingField(undefined, 'view3d', 'Row button'),
-      headingField(undefined, 'viewList', 'List button'),
-      headingField('E.g. “{n} stages · {locked} locked”.', 'listCount', 'List block count'),
-      headingField(undefined, 'listOpen', 'List block link'),
-      headingField('E.g. “Stack · {n} stages”.', 'kicker', 'Sheet count'),
-      headingField('E.g. “{n} locked”.', 'lockedCount', 'Sheet locked count'),
-      headingField(undefined, 'allOpen', 'Sheet all open'),
-      headingField(undefined, 'locked', 'Locked'),
-      headingField(undefined, 'lockedLink', 'Locked stage link'),
-      headingField(undefined, 'alternatives', 'Alternatives label'),
-      headingField(undefined, 'noteLabel', 'Note label'),
-      headingField('When stages are locked.', 'unlockTitle', 'Unlock title'),
-      textField(undefined, 'unlockText', 'Unlock text', 3),
-      headingField('When no stage is locked.', 'openTitle', 'Open title'),
-      textField(undefined, 'openText', 'Open text', 2),
-      buttonField(),
+    pageSection('sheet', 'Views, list and open stack', 'In these words, {n} stands for a number, {locked} for how many stages are locked, {stage} for “stage” or “stages”, and {stack} for the stack’s name.', [
+      headingField('Switches to the row of cards, e.g. “3D”.', 'view3d', 'View button: row'),
+      headingField('Switches to the list, e.g. “List”.', 'viewList', 'View button: list'),
+      headingField('At the top of each stack in the list, e.g. “{n} stages · {locked} locked”.', 'listCount', 'List: count'),
+      headingField('At the foot of each stack in the list, e.g. “Open the stack”.', 'listOpen', 'List: link text'),
+      headingField('At the top of an open stack, e.g. “Stack · {n} stages”.', 'kicker', 'Open stack: count'),
+      headingField('Beside the count, e.g. “{n} locked”.', 'lockedCount', 'Open stack: locked count'),
+      headingField('Beside the count when no stage is locked, e.g. “All open”.', 'allOpen', 'Open stack: none locked'),
+      headingField('On each locked stage, e.g. “Locked”.', 'locked', 'Open stack: locked'),
+      headingField('Beside “Locked”; leads to the ADDD app.', 'lockedLink', 'Open stack: locked link text'),
+      headingField('Before a tool’s alternatives, e.g. “Alternatives:”.', 'alternatives', 'Open stack: alternatives label'),
+      headingField('Over the stack’s note.', 'noteLabel', 'Open stack: note label'),
+      headingField('On the last card, when stages are locked.', 'unlockTitle', 'Last card: title'),
+      textField('When stages are locked.', 'unlockText', 'Last card: text', 3),
+      headingField('On the last card, when no stage is locked.', 'openTitle', 'Last card: title, all open'),
+      textField('When no stage is locked.', 'openText', 'Last card: text, all open', 2),
+      buttonField('On the last card; leads to the ADDD app.', 'button', 'Last card: button text'),
     ]),
     // the sections of the page before its rebuild (2026-11-16): the page is
     // the stacks alone now

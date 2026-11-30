@@ -11,7 +11,7 @@ import ProblemCard from "../components/ProblemCard.astro";
 import BookCallFloat from "../components/BookCallFloat.astro";
 import PricingPlan from "../components/PricingPlan.astro";
 import PlanNext from "../components/PlanNext.astro";
-import { pageDocument, reader } from "../sanity/content";
+import { pageDocument, reader, valueAt } from "../sanity/content";
 import { hasImage, imageAttrs } from "../sanity/image";
 import { CLIENTS } from "../sanity/defaults/clients";
 import { beforeRevitPage as D } from "../sanity/defaults/before-revit";
@@ -33,7 +33,28 @@ import { beforeRevitPage as D } from "../sanity/defaults/before-revit";
 // Ongoing Advisory's gains); why ADDD in the homepage's credentials; the
 // investment in the service pages' price card; the questions in the site's
 // FAQ panel. Page styles: pages.css, "Before Revit".
-const { t, list, lines, img } = reader(await pageDocument(Astro.locals.sanity, "beforeRevitPage"), D);
+const pageDoc = await pageDocument(Astro.locals.sanity, "beforeRevitPage");
+const { t, list, lines, img, items } = reader(pageDoc, D);
+// The price card and the panels under it (2026-11-30): pricing.card and
+// pricing.next where the document has them; a document from before keeps
+// its first "price card" and the panels it had (production until its next
+// publish)
+const CARD = Array.isArray(valueAt(pageDoc, "pricing.next")) ? "pricing.card" : "pricing.cards.0";
+type NextLink = { kicker?: string; title: string; text: string; button: string; href: string; kickerField?: string; titleField: string; textField: string; buttonField: string };
+const nextOf = (fallbackHref: string): NextLink[] | null =>
+  Array.isArray(valueAt(pageDoc, "pricing.next"))
+    ? items("pricing.next").map((panel) => ({
+        kicker: panel.t("kicker") || undefined,
+        title: panel.t("title"),
+        text: panel.t("text"),
+        button: panel.t("button"),
+        href: panel.t("href") || fallbackHref,
+        kickerField: `pricing.next.${panel.index}.kicker`,
+        titleField: `pricing.next.${panel.index}.title`,
+        textField: `pricing.next.${panel.index}.text`,
+        buttonField: `pricing.next.${panel.index}.button`,
+      }))
+    : null;
 // the practices in the opening's row: the clients chosen in the Studio
 // (hero.practices, followed by the page query), or the four it was built
 // with (their references in the defaults, read from CLIENTS)
@@ -282,20 +303,20 @@ const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup"
         rows={steps.map((step, i) => ({ title: step.label, text: step.title, titleField: `method.steps.${i}.label`, textField: `method.steps.${i}.title` }))}
         plans={[{
           id: "plan-before-revit",
-          field: "pricing.cards.0",
-          title: t("pricing.cards.0.title"),
-          badge: t("pricing.cards.0.badge"),
-          prefix: t("pricing.cards.0.pricePrefix"),
-          price: t("pricing.cards.0.price"),
-          suffix: t("pricing.cards.0.priceSuffix"),
-          caption: t("pricing.cards.0.subtitle"),
-          label: t("pricing.cards.0.includesLabel"),
-          includes: lines("pricing.cards.0.includes"),
-          note: t("pricing.cards.0.note"),
-          button: { label: t("pricing.cards.0.button"), attrs: BOOK },
+          field: `${CARD}`,
+          title: t(`${CARD}.title`),
+          badge: t(`${CARD}.badge`),
+          prefix: t(`${CARD}.pricePrefix`),
+          price: t(`${CARD}.price`),
+          suffix: t(`${CARD}.priceSuffix`),
+          caption: t(`${CARD}.subtitle`),
+          label: t(`${CARD}.includesLabel`),
+          includes: lines(`${CARD}.includes`),
+          note: t(`${CARD}.note`),
+          button: { label: t(`${CARD}.button`), attrs: BOOK },
         }]}
       >
-        <PlanNext slot="next" links={[
+        <PlanNext slot="next" links={nextOf("/workshops-audits") ?? [
           {
             kicker: t("pricing.cards.1.badge"),
             title: t("pricing.cards.1.title"),

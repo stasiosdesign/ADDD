@@ -10,10 +10,35 @@ export interface PostSection {
   /** the heading's inner markup ("" for the opening section) */
   heading: string;
   html: string;
+  /** the issue's partner or sponsor, set apart on a panel of its own */
+  partner: boolean;
 }
 
+/* A recurring section (2026-11-19): the issue's partner or sponsor */
+const PARTNER = /\b(partner|sponsor)/i;
+
+/* Nothing to read (2026-11-30): a rule, a line break, or a block holding
+   only spaces, breaks and rules (beehiiv's spacers), with no picture,
+   embed or list in it. Taken off the start and end of every section, so
+   none opens or closes on a gap or a stray rule. */
+const MEDIA = new Set(["img", "iframe", "video", "picture", "svg", "table", "ul", "ol", "figure", "blockquote"]);
+const textOf = (node: Node): string =>
+  node.type === TEXT_NODE ? node.value : node.type === ELEMENT_NODE ? (node.children ?? []).map(textOf).join("") : "";
+const hasMedia = (node: Node): boolean =>
+  node.type === ELEMENT_NODE && (MEDIA.has(node.name) || (node.children ?? []).some(hasMedia));
+const empty = (node: Node): boolean =>
+  blank(node) ||
+  (node.type === ELEMENT_NODE && (node.name === "hr" || node.name === "br" || (!hasMedia(node) && !textOf(node).replace(/[\s ​]+/g, ""))));
+const trim = (nodes: Node[]): Node[] => {
+  let a = 0;
+  let b = nodes.length;
+  while (a < b && empty(nodes[a])) a++;
+  while (b > a && empty(nodes[b - 1])) b--;
+  return nodes.slice(a, b);
+};
+
 const WRAPPERS = new Set(["div", "section", "article", "main"]);
-const blank = (node: Node) => node.type === TEXT_NODE && !node.value.trim();
+const blank = (node: Node) => node.type === TEXT_NODE && !node.value.replace(/[\s ]+/g, "");
 const hasHeading = (node: Node): boolean =>
   node.type === ELEMENT_NODE && (node.name === "h2" || (node.children ?? []).some(hasHeading));
 /* (2026-11-19) beehiiv's blocks come in wrappers of their own, several
@@ -33,15 +58,22 @@ export async function postSections(html: string): Promise<PostSection[]> {
     nodes = only.children;
   }
   nodes = flatten(nodes);
-  const groups: { heading: Node[] | null; nodes: Node[] }[] = [{ heading: null, nodes: [] }];
+  const groups: { heading: Node[] | null; partner: boolean; nodes: Node[] }[] = [{ heading: null, partner: false, nodes: [] }];
   for (const node of nodes) {
-    if (node.type === ELEMENT_NODE && node.name === "h2") groups.push({ heading: node.children, nodes: [] });
-    else groups[groups.length - 1].nodes.push(node);
+    const group = groups[groups.length - 1];
+    if (node.type === ELEMENT_NODE && node.name === "h2") groups.push({ heading: node.children, partner: PARTNER.test(textOf(node)), nodes: [] });
+    // (2026-11-30) the partner's block ends at the rule under it: what
+    // follows is the issue itself (its greeting, as a rule), not the
+    // partner's panel, so it starts a row of its own
+    else if (group.partner && node.type === ELEMENT_NODE && node.name === "hr" && trim(group.nodes).length) groups.push({ heading: null, partner: false, nodes: [] });
+    else group.nodes.push(node);
   }
   const out = await Promise.all(groups.map(async (group) => ({
     heading: group.heading ? (await Promise.all(group.heading.map((n) => render(n)))).join("").trim() : "",
-    html: (await Promise.all(group.nodes.map((n) => render(n)))).join("").trim(),
+    html: (await Promise.all(trim(group.nodes).map((n) => render(n)))).join("").trim(),
+    partner: group.partner,
   })));
-  // an opening with nothing in it (the post starts on a heading)
-  return out.filter((section, i) => i > 0 || section.html);
+  // a section with nothing in it: an untitled one is dropped; a titled one
+  // keeps its heading only if the issue gave it nothing else (never seen)
+  return out.filter((section) => section.html || section.heading);
 }

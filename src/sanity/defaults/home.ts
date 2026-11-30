@@ -120,6 +120,16 @@ export const homePage = {
       { question: 'How long does a Technology Blueprint take?', answer: 'Around eight weeks, in three phases: discovery, strategy, and a sequenced roadmap presented to your leadership. The time asked of your team falls mostly in the discovery phase.' },
       { question: 'Can you help after the recommendations?', answer: 'Yes. Ongoing Advisory gives your leadership a monthly session and access to our research as new decisions come up. It keeps the roadmap current as tools, costs and priorities change.' },
     ]),
+    // every question in one list (2026-11-30): the two answered in points,
+    // then the rest; the fields above are kept for the code on main
+    faq: keyed('faq', [
+      { question: 'Who is this for?', points: ['Established architecture practices, usually around 25–200 people.', 'Practices facing connected questions around workflows, software, costs, data, AI or ownership.', 'Firms ready to act, but unclear about what should happen first.'] },
+      { question: 'Who is this not for?', points: ['Firms seeking implementation without taking part in the strategic decisions.', 'One-off software training, tactical BIM production support or outsourced IT management.', 'Quick recommendations for a particular product.'] },
+      { question: 'Are you a software reseller or IT provider?', answer: 'No. ADDD is independent of software vendors and does not run day-to-day IT. We advise on the workflows, technology and decisions behind them. With no products to sell, the advice follows what your practice needs.' },
+      { question: 'Where should we start?', answer: 'Most practices start with a Workflow Workshop: a half-day session on how work moves around the practice, ending with a written report of priorities. It shows quickly whether the issue sits in one workflow or across the whole practice.' },
+      { question: 'How long does a Technology Blueprint take?', answer: 'Around eight weeks, in three phases: discovery, strategy, and a sequenced roadmap presented to your leadership. The time asked of your team falls mostly in the discovery phase.' },
+      { question: 'Can you help after the recommendations?', answer: 'Yes. Ongoing Advisory gives your leadership a monthly session and access to our research as new decisions come up. It keeps the roadmap current as tools, costs and priorities change.' },
+    ]),
   },
   research: {
     // on two lines: a line break written here starts the second
@@ -175,7 +185,7 @@ export const homePage = {
     databaseTile: { name: 'Software Database ↗', text: 'ADDD’s research into 1,700+ AEC software solutions.', href: 'https://app.addd.io/' },
     reportTile: {
       name: 'The state of AI in architecture',
-      label: 'Latest report',
+      label: 'Featured report',
       cta: 'Read the report',
       href: '/report-template',
       image: { path: '/assets/images/allister-podium-full-landscape.webp', alt: '' },

@@ -12,7 +12,7 @@ import Hero from "../components/Hero.astro";
 import InsightSlider from "../components/InsightSlider.astro";
 import StickyTitle from "../components/StickyTitle.astro";
 import Testimonials from "../components/Testimonials.astro";
-import { blockReader, cachedDocument, collection, pageDocument, reader } from "../sanity/content";
+import { blockReader, cachedDocument, collection, pageDocument, reader, valueAt } from "../sanity/content";
 import { reportsPage as REPORTS } from "../sanity/defaults/reports";
 import { hasImage, imageAttrs } from "../sanity/image";
 import { logoShape } from "../sanity/logo-balance";
@@ -44,6 +44,28 @@ const [doc, clients, insights] = await Promise.all([
   collection<Insight>(sanity, INSIGHTS_QUERY),
 ]);
 const { t, list, lines, items, img } = reader(doc, D);
+
+// The FAQ (2026-11-30): every question in one list (fit.faq), each answered
+// in text or in points, the first in points marked with filled squares and
+// any later with open ones. A document from before the list (production
+// until its next publish) keeps its two questions answered in points and
+// its further questions, as they were.
+type FaqEntry = { question: string; questionField: string; answer?: string; answerField?: string; points?: string[]; pointsField?: string; mark?: "fill" | "open" };
+const faqList = valueAt(doc, "fit.faq");
+let pointed = 0;
+const faqItems: FaqEntry[] = Array.isArray(faqList) && faqList.length > 0
+  ? items("fit.faq").map((q) => {
+      const points = q.lines("points");
+      const base = { question: q.t("question"), questionField: `fit.faq.${q.index}.question` };
+      return points.length
+        ? { ...base, points, pointsField: `fit.faq.${q.index}.points`, mark: pointed++ === 0 ? "fill" : "open" }
+        : { ...base, answer: q.t("answer"), answerField: `fit.faq.${q.index}.answer` };
+    })
+  : [
+      { question: t("fit.forQuestion"), questionField: "fit.forQuestion", points: lines("fit.forItems"), pointsField: "fit.forItems", mark: "fill" },
+      { question: t("fit.notQuestion"), questionField: "fit.notQuestion", points: lines("fit.notItems"), pointsField: "fit.notItems", mark: "open" },
+      ...items("fit.questions").map((q, i) => ({ question: q.t("question"), answer: q.t("answer"), questionField: `fit.questions.${i}.question`, answerField: `fit.questions.${i}.answer` })),
+    ];
 
 // The photographs round the approach statement: four small cards set
 // straight, each the picture in a hairline frame over a white caption
@@ -345,19 +367,14 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
   </section>
 
   <!-- ========== 8. FAQ ==========
-       Who ADDD is for and who it is not, as questions (the fit section's
-       own lists, fit.forItems and fit.notItems, as the answers), in the
-       site's FAQ panel (FaqPanel.astro), each with its icon and opening to
-       its answer, then the section's further questions (fit.questions),
-       each with its answer. All start closed. -->
+       Every question in one list (fit.faq, faqItems above): who ADDD is
+       for and who it is not, answered in points, then the rest, answered
+       in text, in the site's FAQ panel (FaqPanel.astro), each opening to
+       its answer. All start closed. -->
   <FaqSection class="faq-home" id="faq">
       <FaqPanel id="home-faq" heading={t("fit.faqHeading")} headingField="fit.faqHeading"
         icons={["check-circle", "blocked", "store", "flag-triangle", "calendar", "headset"]}
-        items={[
-          { question: t("fit.forQuestion"), questionField: "fit.forQuestion", points: lines("fit.forItems"), pointsField: "fit.forItems", mark: "fill" },
-          { question: t("fit.notQuestion"), questionField: "fit.notQuestion", points: lines("fit.notItems"), pointsField: "fit.notItems", mark: "open" },
-          ...items("fit.questions").map((q, i) => ({ question: q.t("question"), answer: q.t("answer"), questionField: `fit.questions.${i}.question`, answerField: `fit.questions.${i}.answer` })),
-        ]} />
+        items={faqItems} />
   </FaqSection>
 
   <!-- ========== 9. RESEARCH & INSIGHT ==========

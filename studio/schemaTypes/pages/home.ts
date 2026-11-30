@@ -27,24 +27,24 @@ export const homePage = defineType({
     // word (src/components/Hero.astro) after the headline
     pageSection('hero', 'Opening', '', [
       taglineField(),
-      textField('A line break starts line two.', 'heading', 'Heading', 2),
-      linesField('headingWords', 'Changing words', 'One per line; the first must match the heading exactly.'),
+      textField('Press Enter to start line two.', 'heading', 'Heading', 2),
+      linesField('headingWords', 'Changing words', 'One per line. The first is the word in the heading that changes, written exactly as it is there.'),
       leadField(),
-      buttonField(undefined, 'primaryButton', 'First button label'),
-      hrefField(undefined, 'primaryHref', 'First button link'),
-      buttonField(undefined, 'secondaryButton', 'Second button label'),
+      buttonField(undefined, 'primaryButton', 'Main button text'),
+      hrefField(undefined, 'primaryHref', 'Main button link'),
+      buttonField(undefined, 'secondaryButton', 'Second button text'),
       hrefField(undefined, 'secondaryHref', 'Second button link'),
-      counted(linesField('fieldWords', 'Words over the pattern'), 10, 10, 'Ten words, each with its own place on the pattern. Short words read best.'),
-      counted(linesField('screenWords', 'Words lower down'), 10, 10, 'Ten words, each with its own place. Short words read best.'),
-      textField('Subjects separated by ·.', 'fieldText', 'Pattern text', 3),
+      counted(linesField('fieldWords', 'Words over the pattern'), 10, 10, 'Ten words, each in its own place on the pattern; phones show the first six. Short words read best.'),
+      counted(linesField('screenWords', 'Loading animation words'), 10, 10, 'Ten words across the lower half of the screen, shown only while the page first loads. Short words read best.'),
+      textField('The words the pattern is made of, separated by ·. Also behind the loading animation.', 'fieldText', 'Pattern text', 3),
     ]),
     pageSection('logos', 'Logo strip', '', [
-      textField('A line break starts line two.', 'title', 'Title', 2),
+      textField('Press Enter to start line two.', 'title', 'Heading', 2),
       defineField({
         name: 'clients',
         title: 'Logos',
         type: 'array',
-        description: 'Alternate wide and compact logos.',
+        description: 'The clients whose logos show, in order. Alternate wide and compact logos.',
         of: [defineArrayMember({type: 'reference', to: [{type: 'client'}]})],
         options: {sortable: true},
       }),
@@ -55,37 +55,38 @@ export const homePage = defineType({
       hrefField(undefined, 'buttonHref', 'Button link'),
       defineField({
         name: 'marks',
-        title: 'Software marks',
+        title: 'Software logos',
         type: 'array',
+        description: 'Shown round the statement, taking turns in six places.',
         of: [
           defineArrayMember({
             type: 'object',
             name: 'statementMark',
-            title: 'Mark',
+            title: 'Logo',
             fields: [imageField('Shown on a dark square.')],
-            preview: {select: {media: 'image', title: 'image.alt'}, prepare: ({media, title}) => ({media, title: title || 'Mark'})},
+            preview: {select: {media: 'image', title: 'image.alt'}, prepare: ({media, title}) => ({media, title: title || 'Logo'})},
           }),
         ],
       }),
       headingField(),
       itemsField('steps', 'Steps', 'step'),
     ]),
-    pageSection('cost', 'The cost of standing still', '', [
+    pageSection('cost', 'What costs you time', '', [
       headingField(),
       // the standfirst and the tagline, not shown by the page
       retired(leadField()),
       retired(taglineField()),
       itemsField('cards', 'Cards', 'tile'),
     ]),
-    pageSection('routes', 'Ways to work with ADDD', '', [
+    pageSection('routes', 'Services', '', [
       headingField(),
       // the standfirst and the tagline, not shown by the folders' deck
       retired(leadField()),
       retired(taglineField()),
       buttonField(),
       hrefField(undefined, 'buttonHref', 'Button link'),
-      headingField('E.g. “Service” (Service N°01).', 'label', 'Folder label'),
-      headingField('E.g. “View service”.', 'go', 'Folder link words'),
+      headingField('On each folder, e.g. “Service” in “Service N°01”.', 'label', 'Word before the number'),
+      headingField('At the foot of each folder, e.g. “View service”.', 'go', 'Folder link text'),
       itemsField('cards', 'Folders', 'routeCard'),
     ]),
     pageSection('testimonials', 'Testimonials', '', [
@@ -101,33 +102,37 @@ export const homePage = defineType({
       hrefField(undefined, 'buttonHref', 'Button link'),
       imageField(),
     ]),
-    pageSection('fit', 'FAQ', '', [
+    pageSection('fit', 'Questions and answers', '', [
       headingField(undefined, 'faqHeading', 'Heading'),
-      headingField(undefined, 'forQuestion', 'First question'),
-      linesField('forItems', 'First answer'),
-      headingField(undefined, 'notQuestion', 'Second question'),
-      linesField('notItems', 'Second answer'),
-      itemsField('questions', 'More questions', 'faqItem'),
+      // every question in one list (2026-11-30), each answered in text or
+      // in points; until then the first two were fields of their own,
+      // answered in points, and the rest a list of their own
+      itemsField('faq', 'Questions', 'faqItem', 'Each answered in text, or in points. The first answered in points is marked with filled squares, the next with open ones.'),
+      retired(headingField(undefined, 'forQuestion', 'First question')),
+      retired(linesField('forItems', 'First answer')),
+      retired(headingField(undefined, 'notQuestion', 'Second question')),
+      retired(linesField('notItems', 'Second answer')),
+      retired(itemsField('questions', 'More questions', 'faqItem')),
       // the comparison the questions replaced: no longer shown, kept while
       // the live site still reads them
       ...sectionHead().map(retired),
       retired(headingField(undefined, 'forTitle', 'Left title')),
       retired(headingField(undefined, 'notTitle', 'Right title')),
     ]),
-    pageSection('research', 'Research & Insights', '', [
-      textField('A line break starts line two.', 'heading', 'Heading', 2),
+    pageSection('research', 'Research & Insights', 'The cards show the six newest reports.', [
+      textField('Press Enter to start line two.', 'heading', 'Heading', 2),
       // the standfirst, no longer shown (2026-11-05), and a signup's words:
       // the signup is the Newsletter signup section's (the footer's)
       retired(leadField()),
       retired(taglineField(undefined, 'signupTagline', 'Signup tagline')),
       retired(headingField(undefined, 'signupHeading', 'Signup heading')),
     ]),
-    pageSection('closingCta', 'Closing call to action', 'Shown on most pages.', [
+    pageSection('closingCta', 'Closing section (most pages)', 'The last section, just before the footer.', [
       // the label on the left, no longer shown (2026-11-04); kept so the
       // code on main can still read it, hidden from the form
       retired(taglineField(undefined, 'label', 'Label')),
       headingField(),
-      buttonField(undefined, 'primaryButton', 'First button label'),
+      buttonField(undefined, 'primaryButton', 'Button text'),
       // the second button, no longer shown (one button since 2026-11-16)
       retired(buttonField(undefined, 'secondaryButton', 'Second button label')),
       ...closingCtaExtras,

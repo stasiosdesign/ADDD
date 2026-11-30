@@ -39,6 +39,15 @@ const CARD = `_id, _type, title, "slug": slug.current, category, summary, cover,
 export const REPORTS_QUERY = `*[_type == "report" && defined(slug.current) && ${VISIBLE}] | order(publishedAt desc, _createdAt desc) { ${CARD} }`;
 export const ISSUES_QUERY = `*[_type == "newsletterIssue" && defined(slug.current) && ${VISIBLE}] | order(publishedAt desc, _createdAt desc) { ${CARD} }`;
 
+/** The report the Resources menu features (2026-11-30): the one switched to
+    Featured in the Studio (one at a time; should two be, the one changed
+    last), else the newest, so the menu never shows a report that has gone */
+const FEATURED = `title, "slug": slug.current, cover`;
+export const FEATURED_REPORT_QUERY = `coalesce(
+  *[_type == "report" && featured == true && defined(slug.current) && ${VISIBLE}] | order(_updatedAt desc)[0]{ ${FEATURED} },
+  *[_type == "report" && defined(slug.current) && ${VISIBLE}] | order(publishedAt desc, _createdAt desc)[0]{ ${FEATURED} }
+)`;
+
 /** Reports and issues together, newest first: the home page's research slider */
 export const INSIGHTS_QUERY = `*[_type in ["report", "newsletterIssue"] && defined(slug.current) && ${VISIBLE}] | order(publishedAt desc, _createdAt desc) { ${CARD} }`;
 

@@ -1,6 +1,6 @@
 import {defineArrayMember, defineField} from 'sanity'
 import {BlockItem} from '@stasiosdesign/sanity-cms'
-import {buttonField, headingField, hrefField, imageField, linesField, linksField, pageSection, taglineField, textField} from '../shared/fields'
+import {buttonField, headingField, hrefField, imageField, linesField, linksField, pageSection, taglineField, textField, retired} from '../shared/fields'
 
 /* What every page shares (2026-11-16, when every field of the site was
    connected to Sanity): the navigation, the newsletter signup, the footer
@@ -23,7 +23,7 @@ const tileObject = (name: string, title: string, description?: string) =>
     options: {collapsible: true, collapsed: true},
     fields: [
       defineField({name: 'name', title: 'Name', type: 'string'}),
-      textField(undefined, 'text', 'Line', 2),
+      textField(undefined, 'text', 'Text', 2),
       hrefField(),
     ],
   })
@@ -34,8 +34,8 @@ export const navSection = pageSection(
   '',
   [
     linkObject('partners', 'AEC Tech Partners link'),
-    headingField(undefined, 'servicesLabel', 'Services button'),
-    headingField(undefined, 'resourcesLabel', 'Resources button'),
+    headingField('Opens the Services dropdown.', 'servicesLabel', 'Services button text'),
+    headingField('Opens the Resources dropdown.', 'resourcesLabel', 'Resources button text'),
     linksField('links', 'Links after the dropdowns'),
     linkObject('signIn', 'Sign in link'),
     linkObject('contact', 'Contact button'),
@@ -51,8 +51,8 @@ export const navSection = pageSection(
           components: {item: BlockItem},
           fields: [
             defineField({name: 'name', title: 'Name', type: 'string', description: 'E.g. “Tech Blueprint”.'}),
-            defineField({name: 'stem', title: 'Turning name: its start', type: 'string', description: 'The part that stays, e.g. “Work”.'}),
-            linesField('words', 'Turning name: its endings', 'One per line; the first completes the name.'),
+            defineField({name: 'stem', title: 'Changing name: start', type: 'string', description: 'The part that stays, e.g. “Work”. Leave empty for a name that doesn’t change.'}),
+            linesField('words', 'Changing name: endings', 'One per line, e.g. “shop” and “flow”; the first completes the name.'),
             linesField('lines', 'Text', 'Two lines, the first longer.'),
             hrefField('E.g. /advisory.'),
           ],
@@ -61,18 +61,21 @@ export const navSection = pageSection(
       ],
     }),
     tileObject('stacksTile', 'Free Tech Stacks box'),
-    tileObject('databaseTile', 'Software Database box', 'Write ↗ after the name for an outside link.'),
+    tileObject('databaseTile', 'Software Database box', 'Add ↗ after the name to mark a link to another website.'),
     defineField({
       name: 'reportTile',
-      title: 'Latest report box',
+      title: 'Featured report box',
       type: 'object',
+      description: 'Shows the report switched to Featured in Reports: its title, cover and page.',
       options: {collapsible: true, collapsed: true},
       fields: [
-        defineField({name: 'name', title: 'Report title', type: 'string'}),
-        defineField({name: 'label', title: 'Label', type: 'string', description: 'E.g. “Latest report”.'}),
-        defineField({name: 'cta', title: 'Link words', type: 'string', description: 'E.g. “Read the report”.'}),
-        hrefField('E.g. /reports/the-state-of-ai.'),
-        imageField(),
+        // the report's own title, page and cover since 2026-11-30 (the
+        // featured report); kept for a site without any report
+        retired(defineField({name: 'name', title: 'Report title', type: 'string'})),
+        defineField({name: 'label', title: 'Label', type: 'string', description: 'E.g. “Featured report”.'}),
+        defineField({name: 'cta', title: 'Link text', type: 'string', description: 'E.g. “Read the report”.'}),
+        retired(hrefField('E.g. /reports/the-state-of-ai.')),
+        retired(imageField()),
       ],
     }),
     tileObject('reportsTile', 'Reports & Guides box'),
@@ -85,18 +88,18 @@ export const signupSection = pageSection(
   'Newsletter signup (every page)',
   '',
   [
-    headingField('Placeholder text.', 'placeholder', 'Email box'),
+    headingField('Shown in the empty email box, e.g. “Your email”.', 'placeholder', 'Email box: prompt'),
     buttonField(),
-    headingField(undefined, 'audienceQuestion', 'Audience question'),
-    headingField(undefined, 'practiceOption', 'First choice'),
-    headingField(undefined, 'vendorOption', 'Second choice'),
+    headingField('In the footer, under the email box.', 'audienceQuestion', 'Question'),
+    headingField('Marks the subscriber as working in a practice.', 'practiceOption', 'First choice'),
+    headingField('Marks the subscriber as selling to practices.', 'vendorOption', 'Second choice'),
   ],
 )
 
 export const footerSection = pageSection(
   'footer',
   'Footer (every page)',
-  'Write ↗ after a link’s words to mark an outside link.',
+  'Add ↗ after a link’s words to mark a link to another website.',
   [
     headingField(undefined, 'servicesTitle', 'First column title'),
     linksField('servicesLinks', 'First column links'),
@@ -104,12 +107,12 @@ export const footerSection = pageSection(
     linksField('resourcesLinks', 'Second column links'),
     headingField(undefined, 'companyTitle', 'Third column title'),
     linksField('companyLinks', 'Third column links'),
-    taglineField(undefined, 'signupTagline', 'Signup tagline'),
-    headingField(undefined, 'signupHeading', 'Signup heading'),
-    headingField(undefined, 'contactTitle', 'Contact title'),
+    taglineField(undefined, 'signupTagline', 'Newsletter: tagline'),
+    headingField(undefined, 'signupHeading', 'Newsletter: heading'),
+    headingField(undefined, 'contactTitle', 'Contact column title'),
     defineField({name: 'email', title: 'Email address', type: 'string', validation: (rule) => rule.email()}),
-    defineField({name: 'phone', title: 'Telephone', type: 'string', description: 'E.g. +44 (0) 207 183 3675'}),
-    headingField(undefined, 'callLabel', 'Call link words'),
+    defineField({name: 'phone', title: 'Phone', type: 'string', description: 'E.g. “+44 (0) 207 183 3675”.'}),
+    headingField(undefined, 'callLabel', 'Call link text'),
     hrefField(undefined, 'callHref', 'Call link'),
     hrefField('', 'linkedin', 'LinkedIn'),
     hrefField('', 'instagram', 'Instagram'),
@@ -120,15 +123,15 @@ export const footerSection = pageSection(
 export const bookingSection = pageSection(
   'booking',
   'Free call booking (every page)',
-  '',
+  'With a booking page link, the booking buttons open it, and the calendar and its words below are not shown.',
   [
-    hrefField('Calendly, Cal.com… Empty: shows the calendar below.', 'link', 'Booking page link'),
-    buttonField(undefined, 'floatLabel', 'Floating button'),
-    buttonField(undefined, 'faqLabel', 'Book a Free Call button'),
-    imageField(undefined, 'photo', 'Portrait'),
-    taglineField(undefined, 'label', 'Label'),
-    headingField(undefined, 'title', 'Title'),
-    textField(undefined, 'note', 'Note', 3),
+    hrefField('E.g. a Google Calendar or Calendly booking page; it opens in a new tab. Leave empty to use the calendar below.', 'link', 'Booking page link'),
+    buttonField('The button held at the foot of the screen on the service pages.', 'floatLabel', 'Floating button text'),
+    buttonField('Wherever the free call is offered: after the questions, on the Contact page’s pass, in the folders.', 'faqLabel', 'Free call button text'),
+    imageField('The small photo in the booking buttons.', 'photo', 'Portrait'),
+    taglineField(undefined, 'label', 'Tagline'),
+    headingField(undefined, 'title', 'Heading'),
+    textField(undefined, 'note', 'Text', 3),
     defineField({
       name: 'slots',
       title: 'Times',
@@ -149,7 +152,7 @@ export const bookingSection = pageSection(
     }),
     headingField('Before a time is chosen.', 'summary', 'Prompt'),
     buttonField(),
-    textField('After sending.', 'done', 'Thanks', 2),
+    textField('Shown once a date is requested.', 'done', 'Thank-you message', 2),
   ],
 )
 
@@ -158,17 +161,17 @@ export const closingCtaExtras = [
   hrefField('E.g. /stack-diagnostic.', 'primaryHref', 'Button link'),
   defineField({
     name: 'marks',
-    title: 'Software marks',
+    title: 'Software logos',
     type: 'array',
-    description: 'Square, on a transparent background. Six to eight stand round the words, one per mark; more take turns in eight places.',
-    validation: (rule) => rule.min(6).warning('Six marks or more: fewer repeat.'),
+    description: 'Square, on a transparent background. Six to eight stand round the heading, one each; more take turns. Phones and tablets show four at a time.',
+    validation: (rule) => rule.min(6).warning('Six logos or more: fewer repeat.'),
     of: [
       defineArrayMember({
         type: 'object',
         name: 'ctaMark',
-        title: 'Mark',
+        title: 'Logo',
         fields: [imageField()],
-        preview: {select: {media: 'image', title: 'image.alt'}, prepare: ({media, title}) => ({media, title: title || 'Mark'})},
+        preview: {select: {media: 'image', title: 'image.alt'}, prepare: ({media, title}) => ({media, title: title || 'Logo'})},
       }),
     ],
   }),

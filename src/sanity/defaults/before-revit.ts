@@ -153,3 +153,17 @@ export const beforeRevitPage = {
     button: 'Discuss your early-stage workflow',
   },
 };
+
+/* The price card and the panels under it as the Studio has them since
+   2026-11-30 (pricing.card, pricing.next): the same words as the card, the
+   Workshop panel and the Blueprint panel's fields above, which stay for the
+   code on main */
+const { pricing } = beforeRevitPage;
+const [researchCard, workshopPanel] = pricing.cards;
+Object.assign(pricing, {
+  card: researchCard,
+  next: keyed('next', [
+    { kicker: workshopPanel.badge, title: workshopPanel.title, text: workshopPanel.subtitle, button: workshopPanel.button, href: workshopPanel.href },
+    { kicker: pricing.blueprintQuestion, title: pricing.blueprintTitle, text: pricing.blueprintText, button: pricing.blueprintButton, href: pricing.blueprintHref },
+  ]),
+});

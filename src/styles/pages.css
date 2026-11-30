@@ -620,11 +620,25 @@
 }
 .post-chip svg { width: 0.875rem; height: 0.875rem; fill: none; stroke: currentColor; stroke-width: 1; opacity: 0.7; }
 
-/* the picture, the window's width; an empty ground the same shape until the
-   post has one (the archive's pictures are still to come) */
-.post-cover { margin: 0; aspect-ratio: 16 / 7; max-height: 82vh; width: 100%; overflow: hidden; background: var(--post-ground); }
-.post-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.post-cover.is--empty { aspect-ratio: 16 / 5; }
+/* The picture (2026-11-30), whole, at its own proportions: beehiiv's are
+   mostly banners with words on them, which a crop to a band cut through.
+   Inside the grid's margins, on the rows' Grid Columns 2–11 from 992px,
+   never taller than most of the window (a tall picture then narrower, on
+   the same left edge). A post without a picture of its own has none. */
+.post-cover { margin: 0; padding-inline: var(--grid-margin); }
+.post-cover img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 80vh;
+  border-radius: var(--radius);
+  background: var(--post-ground);
+}
+@media (min-width: 992px) {
+  .post-cover { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--grid-gutter); }
+  .post-cover img { grid-column: 2 / 12; justify-self: start; }
+}
 
 .post-body {
   padding: 6rem var(--grid-margin) var(--sec-lg);
@@ -701,8 +715,6 @@
   .post-hero { flex-direction: column; align-items: flex-start; gap: 1.75rem; padding-top: calc(var(--nav-h) + 4rem); padding-bottom: 3rem; }
   .post-hero__title { flex: none; }
   .post-hero__meta { justify-content: flex-start; }
-  .post-cover { aspect-ratio: 4 / 3; }
-  .post-cover.is--empty { aspect-ratio: 16 / 7; }
   .post-body { grid-template-columns: minmax(0, 1fr); padding-top: 3.5rem; }
   .post-body__side { position: static; order: -1; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
   .post-author { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 0.75rem 1rem; width: 100%; }

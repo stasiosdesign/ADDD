@@ -237,7 +237,7 @@ export function initEnquiryForm(container) {
         return;
       }
       const action = form.getAttribute("action");
-      const email = document.querySelector('.page--contact a[href^="mailto:"]')?.textContent?.trim() || "allister@addd.io";
+      const email = form.dataset.email || document.querySelector('.page--contact a[href^="mailto:"]')?.textContent?.trim() || "allister@addd.io";
       if (!action) {
         // no form handler yet: said plainly, nothing pretended
         say(word("notConnected", "Thank you. The form isn’t connected yet, so nothing has been sent: please email {email} and we’ll reply.", { email }), "note");

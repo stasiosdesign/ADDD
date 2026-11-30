@@ -22,10 +22,10 @@ const folderDocument = defineArrayMember({
   name: 'folderDocument',
   title: 'Document',
   fields: [
-    defineField({name: 'kicker', title: 'Line over the title', type: 'string'}),
-    defineField({name: 'lede', title: 'In short', type: 'text', rows: 3}),
+    defineField({name: 'kicker', title: 'Line over the title', type: 'string', description: 'E.g. “Why one real project”.'}),
+    defineField({name: 'lede', title: 'Summary', type: 'text', rows: 3}),
     linesField('body', 'Paragraphs', '“## ” at the start makes a heading.'),
-    linesField('points', 'What you take away'),
+    linesField('points', 'Takeaways', 'The list at the foot of the paper.'),
   ],
   preview: {select: {title: 'kicker', subtitle: 'lede'}},
 })
@@ -38,28 +38,28 @@ export const workshopPage = defineType({
   fields: [
     seoSection(),
     pageSection('hero', 'Opening', '', [
-      taglineField('Shown on the drawing.'),
+      taglineField('The name on the drawing’s base, e.g. “Workflow Workshop”.', 'tagline', 'Drawing: base label'),
       headingField(),
       leadField(),
-      buttonField('Opens the booking calendar.', 'primaryButton', 'First button label'),
-      buttonField('Scrolls to the pricing.', 'secondaryButton', 'Second button label'),
-      textField('One line here is one line on the page.', 'statement', 'Statement', 3),
-      headingField(undefined, 'figureFrame', 'Drawing: project label'),
-      linesField('figureNote', 'Drawing: note'),
+      buttonField('Opens the booking calendar.', 'primaryButton', 'Main button text'),
+      buttonField('Scrolls down to the pricing.', 'secondaryButton', 'Second button text'),
+      textField('Comes up as the opening scrolls away. One line here is one line on the page.', 'statement', 'Statement', 3),
+      headingField('On the frame held over the drawing, e.g. “Your project”.', 'figureFrame', 'Drawing: project label'),
+      linesField('figureNote', 'Drawing: note', 'Beside the drawing, one line per entry.'),
     ]),
-    pageSection('symptoms', 'Does this sound like your practice?', '', [
+    pageSection('symptoms', 'Problems', '', [
       headingField(),
       counted(itemsField('tiles', 'Cards', 'tile'), 2, 4, 'Two to four cards, side by side in one strip. A fourth card repeats the first drawing.'),
     ]),
     pageSection('method', 'Inside the Workshop', '', [
-      taglineField(),
+      taglineField('Beside the folders on wide screens, e.g. “Outcomes”.', 'tagline', 'Side label'),
       headingField(),
-      headingField('E.g. “Outcome” (Outcome N°01).', 'folderLabel', 'Folder label'),
-      headingField(undefined, 'folderGo', 'Folder link words'),
-      placed(itemsField('tiles', 'Folders', 'folderCard'), 'Each folder opens the document in the same place below.'),
-      headingField('E.g. “ADDD :: Workflow Workshop”.', 'series', 'Papers: series'),
-      headingField(undefined, 'summaryLabel', 'Papers: summary label'),
-      headingField(undefined, 'pointsLabel', 'Papers: list label'),
+      headingField('The word before each folder’s number, e.g. “Outcome” for “Outcome N°01”.', 'folderLabel', 'Folder label'),
+      headingField('At the foot of each folder, e.g. “Open folder”.', 'folderGo', 'Folder link text'),
+      placed(itemsField('tiles', 'Folders', 'folderCard'), 'Each folder opens the document in the same place in Folder documents.'),
+      headingField('The line at the top of each document, e.g. “ADDD :: Workflow Workshop”.', 'series', 'Documents: top line'),
+      headingField('Over each summary, e.g. “In short”.', 'summaryLabel', 'Documents: summary label'),
+      headingField('Over each list of takeaways, e.g. “What you take away”.', 'pointsLabel', 'Documents: list label'),
       placed(defineField({name: 'documents', title: 'Folder documents', type: 'array', of: [folderDocument]}), 'One per folder, in the folders’ order.'),
     ]),
     pageSection('journey', 'Workshop Process', '', [
@@ -73,10 +73,16 @@ export const workshopPage = defineType({
       ...timelineKeyFields(),
     ]),
     pageSection('pricing', 'Pricing', '', [
-      defineField({name: 'headingLead', title: 'Heading, first words', type: 'string', description: 'E.g. “Half a day.”'}),
+      defineField({name: 'headingLead', title: 'Before the heading', type: 'string', description: 'Quieter words that lead into the heading, e.g. “Half a day.”'}),
       headingField('E.g. “A clear place to start.”'),
-      itemsField('tiles', 'Rows', 'tile'),
-      {...itemsField('cards', 'Price cards', 'priceCard', '“Title — detail” adds a detail; the second card makes the Blueprint panel.'), options: FIXED},
+      itemsField('tiles', 'Rows', 'tile', 'Beside the price card: before, during and after the workshop.'),
+      // (2026-11-30) the price card, and the panels under it, each a field of
+      // its own; until then the panels were further "price cards" (and Early
+      // Stage Design's second five fields beside them), kept below, hidden,
+      // for the code on main
+      defineField({name: 'card', title: 'Price card', type: 'priceCard', description: 'In “What it includes”, “Title — detail” adds a detail.', options: {collapsible: true, collapsed: false}}),
+      counted(itemsField('next', 'Next steps', 'nextPanel'), 1, 2, 'Under the price card, leading on to another service.'),
+      retired({...itemsField('cards', 'Price cards', 'priceCard'), options: FIXED}),
     ]),
     pageSection('faq', 'Common questions', '', [
       headingField(),
@@ -84,7 +90,7 @@ export const workshopPage = defineType({
       // a line under the questions, not shown by the FAQ panel
       retired(defineField({name: 'footLine', title: 'Line under the questions', type: 'string'})),
     ]),
-    pageSection('closing', 'Closing call to action', 'The heading is edited on the Home page.', [
+    pageSection('closing', 'Closing section', 'Its heading is edited on the Home page.', [
       buttonField(),
       hrefField(undefined, 'buttonHref', 'Button link'),
     ]),

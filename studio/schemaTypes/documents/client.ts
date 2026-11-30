@@ -22,7 +22,7 @@ export const client = defineType({
       name: 'sortOrder',
       title: 'Order',
       type: 'number',
-      description: '1 is first.',
+      description: 'Only used while the Home page’s logo strip lists no logos; 1 is first.',
       validation: (rule) => rule.integer().min(1),
     }),
   ],

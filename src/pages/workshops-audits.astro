@@ -16,7 +16,7 @@ import { layoutTimeline, type TimelineValue } from "../sanity/timeline";
 import PricingPlan from "../components/PricingPlan.astro";
 import PlanNext from "../components/PlanNext.astro";
 import type { Folder } from "../components/DeckFolder.astro";
-import { pageDocument, reader } from "../sanity/content";
+import { pageDocument, reader, valueAt } from "../sanity/content";
 import { workshopPage as D } from "../sanity/defaults/workshop";
 
 // Every section's words come from the Workflow Workshop page document in
@@ -27,7 +27,28 @@ import { workshopPage as D } from "../sanity/defaults/workshop";
 // shows (data-page-field) so the Studio's Visual editor can outline it and
 // write drafts into it. The layout is the desktop design of 2026-11-04
 // ("Workshops • Desktop"), styled in src/styles/workshop.css.
-const { t, list, lines, items } = reader(await pageDocument(Astro.locals.sanity, "workshopPage"), D);
+const pageDoc = await pageDocument(Astro.locals.sanity, "workshopPage");
+const { t, list, lines, items } = reader(pageDoc, D);
+// The price card and the panels under it (2026-11-30): pricing.card and
+// pricing.next where the document has them; a document from before keeps
+// its first "price card" and the panels it had (production until its next
+// publish)
+const CARD = Array.isArray(valueAt(pageDoc, "pricing.next")) ? "pricing.card" : "pricing.cards.0";
+type NextLink = { kicker?: string; title: string; text: string; button: string; href: string; kickerField?: string; titleField: string; textField: string; buttonField: string };
+const nextOf = (fallbackHref: string): NextLink[] | null =>
+  Array.isArray(valueAt(pageDoc, "pricing.next"))
+    ? items("pricing.next").map((panel) => ({
+        kicker: panel.t("kicker") || undefined,
+        title: panel.t("title"),
+        text: panel.t("text"),
+        button: panel.t("button"),
+        href: panel.t("href") || fallbackHref,
+        kickerField: `pricing.next.${panel.index}.kicker`,
+        titleField: `pricing.next.${panel.index}.title`,
+        textField: `pricing.next.${panel.index}.text`,
+        buttonField: `pricing.next.${panel.index}.button`,
+      }))
+    : null;
 
 type Tile = { _key: string; tagline?: string; title?: string; text?: string; image?: unknown };
 type Step = { _key: string; label?: string; title?: string; text?: string };
@@ -217,20 +238,20 @@ const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup"
         rows={stages.map((tile, i) => ({ title: tile.title, text: tile.text, titleField: `pricing.tiles.${i}.title`, textField: `pricing.tiles.${i}.text` }))}
         plans={[{
           id: "plan-workshop",
-          field: "pricing.cards.0",
-          title: t("pricing.cards.0.title"),
-          badge: t("pricing.cards.0.badge"),
-          prefix: t("pricing.cards.0.pricePrefix"),
-          price: t("pricing.cards.0.price"),
-          suffix: t("pricing.cards.0.priceSuffix"),
-          caption: t("pricing.cards.0.subtitle"),
-          label: t("pricing.cards.0.includesLabel"),
-          includes: lines("pricing.cards.0.includes"),
-          note: t("pricing.cards.0.note"),
-          button: { label: t("pricing.cards.0.button"), attrs: BOOK },
+          field: `${CARD}`,
+          title: t(`${CARD}.title`),
+          badge: t(`${CARD}.badge`),
+          prefix: t(`${CARD}.pricePrefix`),
+          price: t(`${CARD}.price`),
+          suffix: t(`${CARD}.priceSuffix`),
+          caption: t(`${CARD}.subtitle`),
+          label: t(`${CARD}.includesLabel`),
+          includes: lines(`${CARD}.includes`),
+          note: t(`${CARD}.note`),
+          button: { label: t(`${CARD}.button`), attrs: BOOK },
         }]}
       >
-        <PlanNext slot="next" links={[{
+        <PlanNext slot="next" links={nextOf("/technology-blueprint") ?? [{
           title: t("pricing.cards.1.title"),
           text: t("pricing.cards.1.subtitle"),
           button: t("pricing.cards.1.button"),

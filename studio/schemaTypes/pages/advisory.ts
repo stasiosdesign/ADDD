@@ -22,19 +22,19 @@ export const advisoryPage = defineType({
     pageSection('hero', 'Opening', '', [
       headingField(),
       leadField(),
-      buttonField('Opens the booking calendar.', 'primaryButton', 'First button label'),
-      buttonField('Scrolls to the pricing.', 'secondaryButton', 'Second button label'),
-      headingField(undefined, 'figureFrame', 'Drawing: frame label'),
-      headingField(undefined, 'figurePlatform', 'Drawing: middle'),
-      placed(linesField('figureTags', 'Drawing: parts'), 'One per part of the drawing, round the loop.'),
+      buttonField('Opens the booking calendar.', 'primaryButton', 'Main button text'),
+      buttonField('Scrolls down to the pricing.', 'secondaryButton', 'Second button text'),
+      headingField('On the frame going round the loop, e.g. “Monthly session”.', 'figureFrame', 'Drawing: frame label'),
+      headingField('In the middle of the loop, e.g. “Digital priorities”.', 'figurePlatform', 'Drawing: centre label'),
+      placed(linesField('figureTags', 'Drawing: parts'), 'One label per part round the loop, e.g. “AI”.'),
       // the tagline, not shown by the cycle hero
       retired(taglineField()),
     ]),
-    pageSection('statement', 'Statement', '', [leadField('A line break starts a new line.', 'statement', 'Statement', 3)]),
+    pageSection('statement', 'Statement', '', [leadField('Comes up as the opening scrolls away. One line here is one line on the page.', 'statement', 'Statement', 3)]),
     pageSection('structure', 'How it works', '', [
       taglineField(),
       headingField(),
-      placed(itemsField('tiles', 'Panels', 'tile'), 'Each panel has its own drawing: themes, members, photos, membership.'),
+      placed(itemsField('tiles', 'Panels', 'tile'), 'Each panel keeps its own drawing, in order: the themes, between sessions, question to decision, the membership.'),
       defineField({
         name: 'chips',
         title: 'First panel: themes',
@@ -52,22 +52,23 @@ export const advisoryPage = defineType({
           }),
         ],
       }),
-      headingField(undefined, 'sessionLabel', 'Second panel: session'),
-      headingField(undefined, 'channelLabel', 'Second panel: channel'),
+      headingField('At both ends of the dotted line.', 'sessionLabel', 'Second panel: session'),
+      headingField('Under the dotted line, e.g. “Shared channel”.', 'channelLabel', 'Second panel: channel'),
       headingField(undefined, 'pathStart', 'Third panel: start'),
       headingField(undefined, 'pathMiddle', 'Third panel: middle'),
       headingField(undefined, 'pathEnd', 'Third panel: end'),
-      headingField(undefined, 'membersTitle', 'Fourth panel: title'),
-      linesField('members', 'Fourth panel: who it includes'),
-      headingField(undefined, 'membersIncluded', 'Fourth panel: included'),
+      headingField('The dark bar at the top, e.g. “One membership”.', 'membersTitle', 'Fourth panel: title'),
+      linesField('members', 'Fourth panel: who it includes', 'One bar each.'),
+      headingField('Beside each of them, e.g. “Included”.', 'membersIncluded', 'Fourth panel: included'),
     ]),
     pageSection('themes', 'Themes covered', '', [
       leadField(),
-      headingField(),
+      headingField('Not shown; read out by screen readers.'),
       linesField('items', 'Themes'),
       defineField({
         name: 'photos',
         title: 'Photographs',
+        description: 'Beside the list, taking turns down it.',
         type: 'array',
         of: [
           defineArrayMember({
@@ -84,23 +85,23 @@ export const advisoryPage = defineType({
       ...sectionHead(),
       counted(itemsField('tiles', 'Cards', 'tile'), 3, 4, 'Three or four cards, in one row.'),
     ]),
-    pageSection('difference', 'Difference', '', [
+    pageSection('difference', 'Comparison', '', [
       // the standfirst and the small tab, no longer shown (2026-11-05)
       retired(leadField()),
       retired(taglineField()),
       headingField(),
       itemsField('rows', 'Rows', 'compareRow'),
-      headingField(undefined, 'oursLabel', 'Column: ours'),
-      headingField(undefined, 'othersLabel', 'Column: other'),
-      headingField('Hidden; for screen readers.', 'rowsLabel', 'Column: rows (hidden)'),
+      headingField('E.g. “Ongoing Advisory”.', 'oursLabel', 'Column: ADDD'),
+      headingField('E.g. “Other”.', 'othersLabel', 'Column: others'),
+      headingField('Not shown; read out by screen readers.', 'rowsLabel', 'Column: what is compared'),
     ]),
     pageSection('pricing', 'Pricing', '', [
       ...sectionHead(),
-      itemsField('cards', 'Cards', 'priceCard'),
+      itemsField('cards', 'Price cards', 'priceCard', 'The membership, then the Technology Blueprint, each chosen by its row beside the card. In a card’s list, “Title — detail” adds a detail.'),
     ]),
     // the page's own quote, not shown: the page has the site's testimonials
     retired(quoteSection()),
-    pageSection('faq', 'Answers', '', [
+    pageSection('faq', 'Common questions', '', [
       headingField(),
       itemsField('questions', 'Questions', 'faqItem'),
       // a line under the questions, not shown by the FAQ panel

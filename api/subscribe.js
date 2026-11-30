@@ -102,8 +102,13 @@ export async function handle(input, env, fetchImpl = fetch) {
   // no tick: nothing is sent to beehiiv; the download is theirs
   if (kind === "report" && !consent) return json(200, { ok: true, code: "access", access, subscribed: false, emailed: false });
 
-  if (env.BEEHIIV_SIGNUPS !== "on" || !env.BEEHIIV_API_KEY || !env.BEEHIIV_PUBLICATION_ID) {
-    return json(503, { ok: false, code: "signups-off", access, subscribed: false, emailed: false });
+  // switched off on purpose, or switched on without beehiiv's key and
+  // publication (2026-11-30: told apart, so a missing setting is never
+  // mistaken for the switch; the key's value is never in an answer)
+  if (env.BEEHIIV_SIGNUPS !== "on") return json(503, { ok: false, code: "signups-off", access, subscribed: false, emailed: false });
+  if (!env.BEEHIIV_API_KEY || !env.BEEHIIV_PUBLICATION_ID) {
+    console.error("[subscribe] BEEHIIV_SIGNUPS is on but BEEHIIV_API_KEY or BEEHIIV_PUBLICATION_ID is missing");
+    return json(503, { ok: false, code: "not-configured", access, subscribed: false, emailed: false });
   }
 
   const source = typeof input.source === "string" ? input.source.slice(0, 40) : kind;
@@ -149,7 +154,13 @@ export async function POST(request) {
   // the site's own pages only
   const origin = request.headers.get("origin");
   const host = request.headers.get("host");
-  if (!origin || !host || new URL(origin).host !== host) return json(403, { ok: false, code: "rejected" });
+  // an origin that isn't an address ("null", from a sandboxed or stripped
+  // request) is refused, not a crash (2026-11-30)
+  let from = "";
+  try {
+    from = new URL(origin ?? "").host;
+  } catch {}
+  if (!from || !host || from !== host) return json(403, { ok: false, code: "rejected" });
   if (!(request.headers.get("content-type") ?? "").includes("application/json")) return json(415, { ok: false, code: "bad-request" });
   const text = await request.text();
   if (text.length > 4000) return json(413, { ok: false, code: "bad-request" });

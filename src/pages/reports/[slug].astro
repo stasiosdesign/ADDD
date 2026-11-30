@@ -287,7 +287,7 @@ const related: Card[] = others.slice(0, 6).map((other) => {
       <PricingPlan
         tagline={rp("getTagline")}
         heading={rp("getHeading")}
-        lede={item.summary ?? ""}
+        lede={item.summary && item.summary.trim() !== text(report.standfirst) ? item.summary : ""}
         plans={[{
           id: "report-get",
           field: "",

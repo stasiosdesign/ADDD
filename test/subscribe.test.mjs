@@ -3,7 +3,7 @@
    beehiiv account. `npm run test:site`. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { handle } from "../api/subscribe.js";
+import { handle, POST } from "../api/subscribe.js";
 
 const ON = { BEEHIIV_SIGNUPS: "on", BEEHIIV_API_KEY: "test-key", BEEHIIV_PUBLICATION_ID: "pub_test", VERCEL_ENV: "preview" };
 const REPORT = { method: "beehiiv", automation: "aut_report", href: "https://example.com/report.pdf" };
@@ -161,4 +161,43 @@ test("no answer ever carries the beehiiv key", async () => {
   const f = fake();
   const response = await handle({ kind: "report", report: "fass-assessment", email: "a@b.co", consent: true }, ON, f.fetchImpl);
   assert.ok(!(await response.text()).includes("test-key"));
+});
+
+test("switched on without beehiiv's key or publication: said so, nothing called", async () => {
+  for (const missing of ["BEEHIIV_API_KEY", "BEEHIIV_PUBLICATION_ID"]) {
+    const f = fake();
+    const { status, body } = await read(await handle({ kind: "newsletter", email: "a@b.co" }, { ...ON, [missing]: "" }, f.fetchImpl));
+    assert.equal(status, 503);
+    assert.equal(body.code, "not-configured");
+    assert.equal(f.beehiiv().length, 0);
+  }
+});
+
+test("a request from another site, or with no real origin, is refused before anything is read", async () => {
+  const post = (origin) => new Request("https://addd.example/api/subscribe", {
+    method: "POST",
+    headers: { "content-type": "application/json", host: "addd.example", ...(origin === undefined ? {} : { origin }) },
+    body: JSON.stringify({ kind: "newsletter", email: "a@b.co" }),
+  });
+  for (const origin of ["null", "https://elsewhere.example", "not a url", undefined]) {
+    const { status, body } = await read(await POST(post(origin)));
+    assert.equal(status, 403, String(origin));
+    assert.equal(body.code, "rejected");
+  }
+});
+
+test("the site's own page passes the origin check (and, with sign-ups off here, is told so)", async () => {
+  const saved = process.env.BEEHIIV_SIGNUPS;
+  delete process.env.BEEHIIV_SIGNUPS;
+  try {
+    const response = await POST(new Request("https://addd.example/api/subscribe", {
+      method: "POST",
+      headers: { "content-type": "application/json", host: "addd.example", origin: "https://addd.example" },
+      body: JSON.stringify({ kind: "newsletter", email: "a@b.co" }),
+    }));
+    const { body } = await read(response);
+    assert.equal(body.code, "signups-off");
+  } finally {
+    if (saved !== undefined) process.env.BEEHIIV_SIGNUPS = saved;
+  }
 });

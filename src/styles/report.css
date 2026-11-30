@@ -172,6 +172,17 @@
 /* the report's own text, at a reading measure; its lists as the site's,
    each point beside a small red square */
 .rp-body { padding-top: 0; }
+/* Straight under the hero (a report with no contents or pages to show,
+   2026-11-30): the text follows the hero's words at a section's half step,
+   not a whole section's gap, so it reads as the report's introduction */
+.rp-hero:has(+ .rp-body) { padding-bottom: calc(var(--sec-lg) * 0.5); }
+/* its opening paragraph a step larger, the introduction's voice; the rest
+   at the reading size */
+.rp-body__prose > p:first-child {
+  font-size: 1.375rem;
+  line-height: 1.45;
+  letter-spacing: calc(var(--primary-tracking) - 0.01em);
+}
 .rp-body__prose :is(h2, h3) { margin: 0 0 1.25rem; font-size: var(--t-h4); line-height: 1.15; font-weight: var(--fw-heading-medium); }
 .rp-body__prose h3 { font-size: var(--t-md); line-height: 1.4; }
 .rp-body__prose p { margin: 0 0 1.25rem; font-size: var(--t-md); line-height: 1.5; }

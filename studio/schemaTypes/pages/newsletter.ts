@@ -1,6 +1,6 @@
 import {defineType} from 'sanity'
 import {EnvelopeIcon} from '@sanity/icons/Envelope'
-import {headingField, leadField, pageSection, taglineField, seoSection, textField} from '../shared/fields'
+import {headingField, leadField, pageSection, taglineField, seoSection, textField, retired} from '../shared/fields'
 
 /* The Newsletter page: its heading row (src/pages/newsletter.astro; the
    page's own words in src/sanity/defaults/newsletter.ts). The issues
@@ -10,20 +10,21 @@ import {headingField, leadField, pageSection, taglineField, seoSection, textFiel
    fixed ID "newsletterPage". */
 export const newsletterPage = defineType({
   name: 'newsletterPage',
-  title: 'Newsletter page',
+  title: 'ADDDitive Newsletter page',
   type: 'document',
   icon: EnvelopeIcon,
   fields: [
     seoSection(),
-    pageSection('hero', 'Opening', 'Issues come from beehiiv.', [
+    pageSection('hero', 'Opening', 'The issues come from beehiiv, where they are written and sent.', [
       leadField(),
       taglineField(),
       headingField(),
     ]),
     pageSection('archive', 'The issues', '', [
-      textField(undefined, 'empty', 'While there are none', 2),
-      headingField(undefined, 'allLabel', 'All button'),
-      headingField(undefined, 'resetLabel', 'Clear button'),
+      textField(undefined, 'empty', 'When there are none yet', 2),
+      // the filters, never shown: the issues from beehiiv have no categories
+      retired(headingField(undefined, 'allLabel', 'Filter: show all')),
+      retired(headingField(undefined, 'resetLabel', 'Filter: clear')),
     ]),
   ],
   preview: {prepare: () => ({title: 'Newsletter page'})},

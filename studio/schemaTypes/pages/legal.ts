@@ -45,9 +45,9 @@ const sectionText = defineField({
             fields: [
               defineField({
                 name: 'href',
-                title: 'Address',
+                title: 'Link',
                 type: 'url',
-                description: 'A page (/contact), a website (https://…) or mailto:',
+                description: 'A page, like /contact, a full web address, or mailto: and an email address.',
                 validation: (rule) => rule.uri({allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel']}),
               }),
             ],
@@ -65,7 +65,7 @@ export const legalSection = defineType({
   type: 'object',
   icon: DocumentTextIcon,
   components: {item: BlockItem},
-  fields: [defineField({name: 'heading', title: 'Title', type: 'string', validation: (rule) => rule.required()}), sectionText],
+  fields: [defineField({name: 'heading', title: 'Heading', type: 'string', validation: (rule) => rule.required()}), sectionText],
   preview: {select: {title: 'heading'}, prepare: ({title}) => ({title: title || 'Untitled section'})},
 })
 
@@ -81,11 +81,11 @@ const legalPage = (name: string, title: string, what: string) =>
         taglineField(),
         headingField(),
         leadField(),
-        headingField(undefined, 'updatedLabel', 'Date label'),
+        headingField(undefined, 'updatedLabel', 'Before the date'),
         defineField({name: 'updated', title: 'Last updated', type: 'date', options: {dateFormat: 'D MMMM YYYY'}}),
       ]),
       pageSection('content', `The ${what}`, '', [
-        headingField(undefined, 'contentsLabel', 'Contents label'),
+        headingField(undefined, 'contentsLabel', 'Contents heading'),
         itemsField('sections', 'Sections', 'legalSection'),
       ]),
     ],

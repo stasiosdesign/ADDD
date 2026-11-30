@@ -52,8 +52,31 @@ const studioUrl = (() => {
 // A path into a document, with list positions as numbers ("cards.0.title")
 const toPath = (field: string): (string | number)[] => field.split('.').map((part) => (/^\d+$/.test(part) ? Number(part) : part));
 
+/* Editing or browsing (2026-11-30): the Studio's Edit switch (the
+   protocol's EDIT_MODE_MESSAGE). Browsing, a field's mark is kept aside
+   (data-sanity-off), so Sanity's outlines find nothing to outline or take
+   clicks from, and the page works as the live site does: its links, menus
+   and controls; editing again, the marks are put back. */
+let browsing = false;
 const mark = (el: Element, path: Path, ref: Ref) => {
-  if (el instanceof HTMLElement) el.dataset.sanity = createDataAttribute({ baseUrl: studioUrl, id: ref.id, type: ref.type, path }).toString();
+  if (!(el instanceof HTMLElement)) return;
+  const value = createDataAttribute({ baseUrl: studioUrl, id: ref.id, type: ref.type, path }).toString();
+  if (browsing) {
+    el.dataset.sanityOff = value;
+    delete el.dataset.sanity;
+  } else {
+    el.dataset.sanity = value;
+    delete el.dataset.sanityOff;
+  }
+};
+const setBrowsing = (next: boolean) => {
+  if (next === browsing) return;
+  browsing = next;
+  const [from, to] = next ? ['data-sanity', 'data-sanity-off'] : ['data-sanity-off', 'data-sanity'];
+  document.querySelectorAll(`[${from}]`).forEach((el) => {
+    el.setAttribute(to, el.getAttribute(from) ?? '');
+    el.removeAttribute(from);
+  });
 };
 
 // Text as a reader sees it: every run of spaces and line breaks one space
@@ -214,9 +237,9 @@ function holderOf(members: Element[]): Element {
 function applyClaims(claims: Claims, scope: Element[], ref: Ref) {
   // last time's outlines go, so an element that is now part of a block loses its own
   scope.forEach((root) => {
-    if (root instanceof HTMLElement && root.dataset.pageDoc === ref.id) delete root.dataset.sanity;
-    root.querySelectorAll<HTMLElement>('[data-sanity]').forEach((el) => {
-      if (el.closest('[data-page-doc]') === root || el.closest<HTMLElement>('[data-page-doc]')?.dataset.pageDoc === ref.id) delete el.dataset.sanity;
+    if (root instanceof HTMLElement && root.dataset.pageDoc === ref.id) { delete root.dataset.sanity; delete root.dataset.sanityOff; }
+    root.querySelectorAll<HTMLElement>('[data-sanity], [data-sanity-off]').forEach((el) => {
+      if (el.closest('[data-page-doc]') === root || el.closest<HTMLElement>('[data-page-doc]')?.dataset.pageDoc === ref.id) { delete el.dataset.sanity; delete el.dataset.sanityOff; }
     });
   });
   claims.direct.forEach(([el, path]) => mark(el, path, ref));
@@ -289,10 +312,12 @@ function renderList(list: HTMLElement, blocks: Block[]) {
       el.dataset.pageItem = block._key;
     }
     delete el.dataset.sanity;
+    delete el.dataset.sanityOff;
     el.querySelectorAll<HTMLElement>('[data-page-item-field]').forEach((field) => {
       const name = field.dataset.pageItemField ?? '';
       const value = block[name];
       delete field.dataset.sanity;
+      delete field.dataset.sanityOff;
       if (field instanceof HTMLImageElement) setImage(field, value);
       else if (field.dataset.pageItemBg !== undefined) setBackground(field, value);
       else if (field.dataset.pageRich !== undefined) setRich(field, value);
@@ -366,6 +391,34 @@ const urlChanged = () => {
 });
 window.addEventListener("popstate", urlChanged);
 const onUrlChange = (fn: () => void) => urlListeners.add(fn);
+
+/* Every click on a marked field told to the Studio (2026-11-30, the
+   protocol's REVEAL_MESSAGE), so it opens the field each time, the same
+   one again too (Sanity reports a choice only when it changes). Heard
+   first, before Sanity's own outlines take the click; the field is found
+   under the pointer, beneath any outline drawn over it. The mark's path
+   (cards:0.title, cards:key.title) is passed in the Studio's own form
+   (cards[0].title, cards[_key=="key"].title). */
+const studioPath = (urlPath: string) =>
+  urlPath
+    .split('.')
+    .map((part) => part.split(':').map((piece, i) => (i === 0 ? piece : /^\d+$/.test(piece) ? `[${piece}]` : `[_key=="${piece}"]`)).join(''))
+    .join('.');
+window.addEventListener(
+  'click',
+  (event) => {
+    if (browsing) return;
+    const marked = document.elementsFromPoint(event.clientX, event.clientY).map((el) => el.closest('[data-sanity]')).find(Boolean);
+    const value = marked?.getAttribute('data-sanity');
+    if (!value) return;
+    const fields = new Map(value.split(';').map((part) => part.split('=') as [string, string]));
+    const id = fields.get('id');
+    const path = fields.get('path');
+    if (id && path) window.parent.postMessage({ type: 'sanity-cms/reveal', id, path: studioPath(decodeURIComponent(path)) }, '*');
+  },
+  true,
+);
+
 enableVisualEditing({
   zIndex: 10000, // above the site's own layers
   history: {
@@ -414,9 +467,14 @@ function update() {
 
 enableLiveMode({ client: sanityClient });
 update();
-// a new page: its documents drawn and marked once it has come in (Barba
-// swaps the page in after the address changes), and again for a slow one
-onUrlChange(() => [400, 1200, 2500].forEach((ms) => setTimeout(update, ms)));
+/* A new page: its documents drawn and its fields marked the moment Barba
+   puts its container in (2026-11-30). Until then this waited set times
+   after the address changed (0.4, 1.2 and 2.5s): a page that came in
+   later, or a click made sooner, met fields not yet marked, and the
+   Studio opened nothing. */
+new MutationObserver((records) => {
+  if (records.some((record) => [...record.addedNodes].some((node) => node instanceof HTMLElement && node.matches('[data-barba="container"]')))) update();
+}).observe(document.body, { childList: true });
 
 // Opening a section in the Studio's side panel scrolls the page to it: the
 // Studio posts the section's field name (SHOW_SECTION_MESSAGE in
@@ -445,3 +503,13 @@ window.addEventListener('keydown', (event) => {
   event.preventDefault();
   window.parent.postMessage({ type: 'sanity-cms/toggle-editor' }, '*');
 });
+
+// The Studio's Edit switch (EDIT_MODE_MESSAGE): this page says it can follow
+// it as it loads, and answers each message with the mode it now follows, so
+// a Studio that started listening late still finds out (EDIT_MODE_READY_MESSAGE)
+window.addEventListener('message', (event) => {
+  if (event.source !== window.parent || event.data?.type !== 'sanity-cms/edit-mode' || typeof event.data.editing !== 'boolean') return;
+  setBrowsing(!event.data.editing);
+  window.parent.postMessage({ type: 'sanity-cms/edit-mode-ready', editing: !browsing }, '*');
+});
+window.parent.postMessage({ type: 'sanity-cms/edit-mode-ready', editing: !browsing }, '*');

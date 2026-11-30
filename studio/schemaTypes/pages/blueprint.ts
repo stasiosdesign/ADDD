@@ -10,7 +10,7 @@ import {buttonField, headingField, hrefField, itemsField, leadField, pageSection
    ID "blueprintPage". */
 
 /** A text link beside a button; where it leads stays in the site's code. */
-const linkField = (description: string) => defineField({name: 'linkLabel', title: 'Link label', type: 'string', description})
+const linkField = (description: string) => defineField({name: 'linkLabel', title: 'Second button text', type: 'string', description})
 
 export const blueprintPage = defineType({
   name: 'blueprintPage',
@@ -24,19 +24,19 @@ export const blueprintPage = defineType({
       retired(taglineField()),
       headingField(),
       leadField(),
-      buttonField('Opens the booking calendar.'),
-      linkField('Scrolls to Delivery.'),
-      textField('One line here is one line on the page.', 'statement', 'Statement', 3),
+      buttonField('Opens the booking calendar.', 'button', 'Main button text'),
+      linkField('Scrolls down to Delivery.'),
+      textField('Comes up as the opening scrolls away. One line here is one line on the page.', 'statement', 'Statement', 3),
     ]),
     pageSection('benefits', 'Benefits', '', [
       headingField(),
-      headingField(undefined, 'note', 'Note under the heading'),
-      placed(itemsField('tiles', 'Cards', 'tile'), 'Each card has its own drawing. **word** in a card’s text is set bold.'),
+      headingField('E.g. “(How ADDD Helps)”.', 'note', 'Note under the heading'),
+      placed(itemsField('tiles', 'Cards', 'tile'), 'Each card keeps its own drawing. Words between double asterisks in a card’s text, like **this**, are set bold.'),
     ]),
     pageSection('examine', 'What we look at', '', [
       headingField(),
-      itemsField('tabs', 'Tabs', 'step', 'Label on the tab, Title and Text in its panel.'),
-      headingField(undefined, 'panelLabel', 'Panel label'),
+      itemsField('tabs', 'Tabs', 'step', 'Each tab’s label is on the tab; its title and text fill the panel it opens.'),
+      headingField('At the foot of each panel, after the heading, e.g. “Technology Blueprint”.', 'panelLabel', 'Panel label'),
       // the single card the page showed before its tabs worked (2026-11-04);
       // kept so the code on main can still read it, hidden from the form
       retired(taglineField(undefined, 'cardTagline', 'Card tagline')),
@@ -65,21 +65,21 @@ export const blueprintPage = defineType({
     // the page now shows the Home page's testimonials (2026-11-04); kept
     // so the code on main can still read it, hidden from the form
     retired(quoteSection()),
-    pageSection('enquiry', 'Start here', '', [
+    pageSection('enquiry', 'Enquiry', '', [
       taglineField(),
       headingField(),
       leadField(),
       defineField({name: 'email', title: 'Email address', type: 'string'}),
-      defineField({name: 'phone', title: 'Phone number', type: 'string', description: 'E.g. +44 (0) 207 183 3675'}),
+      defineField({name: 'phone', title: 'Phone number', type: 'string', description: 'E.g. “+44 (0) 207 183 3675”.'}),
       defineField({name: 'address', title: 'Address', type: 'string'}),
       headingField(undefined, 'nameLabel', 'Form: name label'),
       headingField(undefined, 'emailLabel', 'Form: email label'),
       headingField(undefined, 'messageLabel', 'Form: message label'),
-      headingField('Placeholder text.', 'messagePlaceholder', 'Form: message prompt'),
-      headingField(undefined, 'consent', 'Form: consent'),
+      headingField('Shown faintly in the empty message box.', 'messagePlaceholder', 'Form: message prompt'),
+      headingField('Beside the tick box.', 'consent', 'Form: consent'),
       buttonField(),
     ]),
-    pageSection('faq', 'Answers', '', [
+    pageSection('faq', 'Common questions', '', [
       headingField(),
       itemsField('questions', 'Questions', 'faqItem'),
       // a line under the questions, not shown by the FAQ panel

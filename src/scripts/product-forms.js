@@ -19,7 +19,7 @@ const hubspotScript = (region, portal) =>
 
 export function initProductForms(container) {
   container.querySelectorAll("[data-product-form]").forEach((el) => {
-    if (el.dataset.productFormReady) return;
+    if (el.dataset.productFormReady !== undefined) return;
     el.dataset.productFormReady = "";
     const kind = el.dataset.productForm;
     if (kind === "beehiiv") return;
@@ -32,12 +32,11 @@ export function initProductForms(container) {
       frame.dataset.formId = form;
       frame.dataset.portalId = portal;
       el.append(frame);
-      // added again on every arrival, so HubSpot's script looks for frames anew
-      const src = hubspotScript(region, portal);
-      document.querySelectorAll(`script[src="${src}"]`).forEach((old) => old.remove());
+      // added again on every arrival, so HubSpot's script looks for frames
+      // anew: checked 2026-11-30 on a direct load, a repeat arrival through
+      // Barba and the browser's back button, the form drawn every time
       const script = document.createElement("script");
-      script.src = src;
-      script.defer = true;
+      script.src = hubspotScript(region, portal);
       el.append(script);
     }
   });

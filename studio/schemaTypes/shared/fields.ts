@@ -27,11 +27,11 @@ export const taglineField = (description?: string, name = 'tagline', title = 'Ta
     the code on main reads it as before. */
 export const headingField = (description?: string, name = 'heading', title = 'Heading') =>
   /heading$/i.test(name)
-    ? defineField({name, title, type: 'text', rows: 2, description: description ?? 'Press Enter to end a line; kept wherever it fits.'})
+    ? defineField({name, title, type: 'text', rows: 2, description: description ?? 'Press Enter to start a new line.'})
     : defineField({name, title, type: 'string', description})
 
 /** A standfirst or other short run of text, a few lines long. */
-export const leadField = (description?: string, name = 'lede', title = 'Standfirst', rows = 3) =>
+export const leadField = (description?: string, name = 'lede', title = 'Intro', rows = 3) =>
   defineField({name, title, type: 'text', rows, description})
 
 /** A paragraph of text. */
@@ -39,7 +39,7 @@ export const textField = (description?: string, name = 'text', title = 'Text', r
   defineField({name, title, type: 'text', rows, description})
 
 /** The words on a button; where it leads stays in the site's code, so say so in the description. */
-export const buttonField = (description?: string, name = 'button', title = 'Button label') =>
+export const buttonField = (description?: string, name = 'button', title = 'Button text') =>
   defineField({name, title, type: 'string', description})
 
 /** A picture, cropped and focused in the Studio. Alternative text is kept but hidden from the form for now. */
@@ -55,7 +55,7 @@ export const imageField = (description?: string, name = 'image', title = 'Pictur
         name: 'alt',
         title: 'Alternative text',
         type: 'string',
-        description: 'What the picture shows, for screen readers and search engines.',
+        description: 'What the picture shows, for screen readers and search.',
         hidden: true,
       }),
     ],
@@ -116,7 +116,7 @@ export const stageDetailsField = (description?: string) =>
  * (https://…), an email address (mailto:…) or a telephone number (tel:…).
  * A link to another site opens in a new tab.
  */
-export const hrefField = (description = 'A page (/about), a website (https://…), mailto: or tel:', name = 'href', title = 'Link') =>
+export const hrefField = (description = 'A page, like /about, or a full web address.', name = 'href', title = 'Link') =>
   defineField({
     name,
     title,
@@ -140,9 +140,9 @@ export const linksField = (name: string, title: string, description?: string) =>
  * title and its summary. Every page's first section, folded away.
  */
 export const seoSection = () =>
-  pageSection('seo', 'Search and sharing', 'Browser tab and search results.', [
-    defineField({name: 'title', title: 'Title', type: 'string', description: '~50–60 characters'}),
-    defineField({name: 'description', title: 'Summary', type: 'text', rows: 3, description: '~150 characters'}),
+  pageSection('seo', 'Search and sharing', 'How the page appears in search results and shared links.', [
+    defineField({name: 'title', title: 'Title', type: 'string', description: 'Also the browser tab. Up to about 60 characters.'}),
+    defineField({name: 'description', title: 'Description', type: 'text', rows: 3, description: 'The line under the title. Up to about 155 characters.'}),
   ])
 
 /**
@@ -213,7 +213,7 @@ export const timelineField = (description?: string) =>
     fields: [
       defineField({
         name: 'unit',
-        title: 'Lengths counted in',
+        title: 'Unit',
         type: 'string',
         options: {list: [{title: 'Days', value: 'day'}, {title: 'Weeks', value: 'week'}, {title: 'Steps', value: 'step'}], layout: 'radio', direction: 'horizontal'},
         initialValue: 'week',
@@ -233,7 +233,7 @@ export const timelineField = (description?: string) =>
                 name: 'length',
                 title: 'Length',
                 type: 'number',
-                description: 'Days, weeks or steps; drawn to scale.',
+                description: 'In the unit above. Sets how long the stage is drawn.',
                 initialValue: 1,
                 validation: (rule) => rule.required().min(0.5).max(52),
               }),
@@ -246,9 +246,9 @@ export const timelineField = (description?: string) =>
               }),
               defineField({
                 name: 'when',
-                title: 'Timing words',
+                title: 'Timing',
                 type: 'string',
-                description: 'Leave empty to show e.g. “Weeks 2–4”.',
+                description: 'Leave empty to show it from the length, e.g. “Weeks 2–4”.',
               }),
               defineField({
                 name: 'items',
@@ -310,8 +310,8 @@ export const heroSection = (description: string, primary?: string, secondary?: s
     taglineField(),
     headingField(),
     leadField(),
-    buttonField(primary, 'primaryButton', 'First button label'),
-    buttonField(secondary, 'secondaryButton', 'Second button label'),
+    buttonField(primary, 'primaryButton', 'Main button text'),
+    buttonField(secondary, 'secondaryButton', 'Second button text'),
     ...more,
   ])
 

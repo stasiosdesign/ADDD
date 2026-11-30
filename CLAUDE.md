@@ -191,6 +191,12 @@ the package as an option that is off by default, switched on in
   dataset holds it, and take its words out of the defaults. A shared block
   (card, step, price card) shows in each list only the parts the page draws:
   `OMITS` in `studio/schemaTypes/objects/blocks.ts`, by page and list.
+- **The featured report** (30 Nov 2026): a report's "Featured report"
+  switch (`featured`, `studio/components/FeaturedReportInput.tsx`) puts it
+  in the Resources menu (`Nav.astro`, `FEATURED_REPORT_QUERY`); switching
+  one on switches it off on the report featured before. None featured: the
+  newest report. The menu tile's label and link text stay the Home page
+  document's (`nav.reportTile`).
 - **Lists and their counts** (29 Nov 2026): a list the page lays out
   for a range of blocks says so and is held to it with `counted()` (the
   problem-card strips 2–4, the gains rows 3–4); the layout adapts to the

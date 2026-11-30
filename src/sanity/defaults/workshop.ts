@@ -197,3 +197,12 @@ export const workshopPage = {
     buttonHref: '/technology-blueprint',
   },
 };
+
+/* The price card and the panel under it as the Studio has them since
+   2026-11-30 (pricing.card, pricing.next): the same words as the cards
+   above, which stay for the code on main */
+const [workshopCard, blueprintPanel] = workshopPage.pricing.cards;
+Object.assign(workshopPage.pricing, {
+  card: workshopCard,
+  next: keyed('next', [{ title: blueprintPanel.title, text: blueprintPanel.subtitle, button: blueprintPanel.button, href: blueprintPanel.href }]),
+});

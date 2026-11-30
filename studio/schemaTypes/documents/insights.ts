@@ -2,6 +2,7 @@ import {defineArrayMember, defineField, defineType} from 'sanity'
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {imageField} from '../shared/fields'
 import {BeehiivAutomationInput} from '../../components/BeehiivAutomationInput'
+import {FeaturedReportInput} from '../../components/FeaturedReportInput'
 
 /* The site's one collection: reports (at /reports/<slug>, listed on the
    Reports page), shown as insight cards on the Reports page, in the home
@@ -30,8 +31,9 @@ const slugify = (input: string) =>
 const slugField = () =>
   defineField({
     name: 'slug',
-    title: 'Page address',
+    title: 'Web address',
     type: 'slug',
+    description: 'The end of the report’s address, e.g. “state-of-ai” for /reports/state-of-ai.',
     options: {source: 'title', maxLength: 96, slugify},
     validation: (rule) =>
       rule.required().custom((slug) =>
@@ -62,8 +64,8 @@ const bodyField = (description?: string) =>
         ],
         marks: {
           decorators: [
-            {title: 'Strong', value: 'strong'},
-            {title: 'Emphasis', value: 'em'},
+            {title: 'Bold', value: 'strong'},
+            {title: 'Italic', value: 'em'},
           ],
           annotations: [
             {
@@ -73,7 +75,7 @@ const bodyField = (description?: string) =>
               fields: [
                 defineField({
                   name: 'href',
-                  title: 'Address',
+                  title: 'Web address',
                   type: 'url',
                   validation: (rule) => rule.required().uri({scheme: ['http', 'https', 'mailto', 'tel'], allowRelative: true}),
                 }),
@@ -100,11 +102,30 @@ export const report = defineType({
   type: 'document',
   icon: DocumentTextIcon,
   fieldsets: [
-    {name: 'card', title: 'Card', description: 'On the Reports page and sliders.', options: {collapsible: true, collapsed: true}},
-    {name: 'page', title: 'Page', options: {collapsible: true, collapsed: true}},
+    {name: 'card', title: 'Card', description: 'On the Reports page and in the sliders.', options: {collapsible: true, collapsed: true}},
+    {name: 'page', title: 'Its page', description: 'The report’s own page, top to bottom.', options: {collapsible: true, collapsed: true}},
   ],
   fields: [
     defineField({name: 'title', title: 'Title', type: 'string', validation: (rule) => rule.required()}),
+    // the report the Resources menu shows (2026-11-30): one at a time, the
+    // switch taking it off the report featured before (FeaturedReportInput)
+    defineField({
+      name: 'featured',
+      title: 'Featured report',
+      type: 'boolean',
+      description: 'Shown in the Resources menu. One report at a time.',
+      initialValue: false,
+      components: {input: FeaturedReportInput},
+      validation: (rule) =>
+        rule.custom(async (value, context) => {
+          if (!value) return true
+          const id = String(context.document?._id ?? '').replace(/^drafts\./, '')
+          const others = await context
+            .getClient({apiVersion: '2025-02-19'})
+            .fetch<string[]>('*[_type == "report" && featured == true && !(_id in [$id, $draft])].title', {id, draft: `drafts.${id}`})
+          return others.length ? `Only one report can be featured: switch it off on “${others[0] || 'Untitled'}”.` : true
+        }),
+    }),
     defineField({
       name: 'access',
       title: 'How to get it',
@@ -120,7 +141,7 @@ export const report = defineType({
               {title: 'Sign up: beehiiv', value: 'beehiiv'},
               {title: 'Sign up: HubSpot', value: 'hubspot'},
               {title: 'Buy', value: 'buy'},
-              {title: 'Link elsewhere', value: 'link'},
+              {title: 'Link to another site', value: 'link'},
             ],
             layout: 'radio',
           },
@@ -132,7 +153,7 @@ export const report = defineType({
           name: 'beehiivAutomation',
           title: 'beehiiv automation',
           type: 'object',
-          description: 'Sends the report after sign-up; needs the “Added by API” trigger.',
+          description: 'Emails the report after sign-up. In beehiiv, its trigger must be “Added by API”.',
           fields: [
             defineField({name: 'id', title: 'Automation ID', type: 'string', readOnly: true}),
             defineField({name: 'name', title: 'Name when chosen', type: 'string', readOnly: true}),
@@ -144,7 +165,7 @@ export const report = defineType({
           name: 'href',
           title: 'Link',
           type: 'url',
-          description: 'Checkout or page; with an automation, the download.',
+          description: 'Where the button leads: the checkout or the other site. With an automation, the download offered after sign-up. Empty: the Contact page.',
           validation: (rule) => rule.uri({scheme: ['http', 'https'], allowRelative: true}),
           hidden: ({parent}) => parent?.method !== 'buy' && parent?.method !== 'link' && !(parent?.method === 'beehiiv' && parent?.beehiivAutomation?.id),
         }),
@@ -152,7 +173,7 @@ export const report = defineType({
           name: 'beehiivForm',
           title: 'beehiiv form (older way)',
           type: 'string',
-          description: 'Embedded form ID; only without an automation.',
+          description: 'The embedded form’s ID; used only without an automation.',
           // shown again (2026-11-19): three reports still use one
           hidden: ({parent}) => parent?.method !== 'beehiiv' && !parent?.beehiivForm,
         }),
@@ -160,34 +181,35 @@ export const report = defineType({
         defineField({name: 'hubspotRegion', title: 'HubSpot region', type: 'string', options: {list: ['na1', 'eu1']}, hidden: ({parent}) => parent?.method !== 'hubspot'}),
         defineField({name: 'hubspotPortal', title: 'HubSpot portal ID', type: 'string', hidden: ({parent}) => parent?.method !== 'hubspot'}),
         defineField({name: 'hubspotForm', title: 'HubSpot form ID', type: 'string', hidden: ({parent}) => parent?.method !== 'hubspot'}),
-        defineField({name: 'buttonLabel', title: 'Button words', type: 'string', description: 'Empty: “Get it free” or “Buy now”.'}),
-        defineField({name: 'note', title: 'Small print', type: 'text', rows: 2}),
+        defineField({name: 'buttonLabel', title: 'Button text', type: 'string', description: 'Empty: the Reports page’s “Get it free” or “Buy now”.'}),
+        defineField({name: 'note', title: 'Small print', type: 'text', rows: 2, description: 'At the foot of the price card.'}),
       ],
     }),
-    defineField({name: 'price', title: 'Price', type: 'string', description: 'E.g. “£99”. Empty: free.'}),
-    defineField({name: 'wasPrice', title: 'Price before', type: 'string', description: 'Struck through, e.g. “£499”.'}),
+    defineField({name: 'price', title: 'Price', type: 'string', description: 'E.g. “£99”. Empty means free.'}),
+    defineField({name: 'wasPrice', title: 'Old price', type: 'string', description: 'Struck through, e.g. “£499”.'}),
 
     // the card
-    defineField({name: 'category', title: 'Category', type: 'string', description: 'E.g. AI, BIM, Workflows.', validation: (rule) => rule.required(), fieldset: 'card'}),
-    defineField({name: 'summary', title: 'Summary', type: 'text', rows: 2, fieldset: 'card'}),
-    {...imageField(undefined, 'cover', 'Cover'), fieldset: 'card'},
-    defineField({name: 'format', title: 'What it is', type: 'string', description: 'E.g. Report, Cheat sheet.', fieldset: 'card'}),
-    defineField({name: 'readTime', title: 'Reading time', type: 'string', description: 'E.g. “12 min read”.', fieldset: 'card'}),
-    defineField({name: 'author', title: 'Author', type: 'string', fieldset: 'card'}),
-    defineField({name: 'publishedAt', title: 'Date', type: 'date', fieldset: 'card'}),
+    defineField({name: 'category', title: 'Category', type: 'string', description: 'The card’s label and the Reports page’s filter, e.g. “AI”, “BIM”.', validation: (rule) => rule.required(), fieldset: 'card'}),
+    defineField({name: 'summary', title: 'Summary', type: 'text', rows: 2, description: 'On the card, over the price card, and in search results.', fieldset: 'card'}),
+    {...imageField('On the card, and as the printed copy at the top of its page.', 'cover', 'Cover'), fieldset: 'card'},
+    defineField({name: 'format', title: 'What it is', type: 'string', description: 'E.g. “Report”, “Cheat sheet”; shown with the price.', fieldset: 'card'}),
+    defineField({name: 'readTime', title: 'Reading time', type: 'string', description: 'E.g. “12 min read”. On the card only when “What it is” is empty.', fieldset: 'card'}),
+    defineField({name: 'author', title: 'Author', type: 'string', description: 'On the card only when “What it is” is empty.', fieldset: 'card'}),
+    defineField({name: 'publishedAt', title: 'Date', type: 'date', description: 'Sets the order: newest first.', fieldset: 'card'}),
     {...slugField(), fieldset: 'card'},
 
     // the page
-    defineField({name: 'standfirst', title: 'Standfirst', type: 'text', rows: 3, fieldset: 'page'}),
-    shortList('facts', 'Facts', 'E.g. “380 pages”.', 'page'),
+    defineField({name: 'standfirst', title: 'Intro', type: 'text', rows: 3, description: 'Under the title.', fieldset: 'page'}),
+    shortList('facts', 'Facts', 'Under the intro, e.g. “380 pages”.', 'page'),
     defineField({name: 'coversLede', title: 'What’s inside: intro', type: 'text', rows: 3, fieldset: 'page'}),
-    shortList('contents', 'What’s inside', '“Title — detail” adds a detail.', 'page'),
-    defineField({name: 'highlightTitle', title: 'Highlight', type: 'string', fieldset: 'page'}),
+    shortList('contents', 'What’s inside', 'Numbered; “Title — detail” adds a line under the title. Empty hides the section.', 'page'),
+    defineField({name: 'highlightTitle', title: 'Highlight', type: 'string', description: 'A note under What’s inside.', fieldset: 'page'}),
     defineField({name: 'highlightText', title: 'Highlight text', type: 'text', rows: 2, fieldset: 'page'}),
     defineField({
       name: 'gallery',
-      title: 'Pages',
+      title: 'Inside pages',
       type: 'array',
+      description: 'A row of pages from the report.',
       of: [
         defineArrayMember({
           type: 'image',
@@ -199,25 +221,28 @@ export const report = defineType({
       fieldset: 'page',
     }),
     {...bodyField(), fieldset: 'page'},
-    shortList('audience', 'Who it’s for', 'Empty hides the band.', 'page'),
+    shortList('audience', 'Who it’s for', 'Empty hides the section.', 'page'),
     defineField({name: 'audienceLede', title: 'Who it’s for: intro', type: 'text', rows: 2, fieldset: 'page'}),
-    shortList('includes', 'What you get', '“Title — detail” adds a detail.', 'page'),
+    shortList('includes', 'What you get', 'The price card’s list; “Title — detail” adds a line under the title.', 'page'),
 
     defineField({
       name: 'partner',
       title: 'Partner panel',
       type: 'object',
-      description: 'Empty title hides it.',
+      description: 'Under the price card. Empty heading hides it.',
       options: {collapsible: true, collapsed: true},
       fields: [
         defineField({name: 'kicker', title: 'Question', type: 'string'}),
-        defineField({name: 'title', title: 'Title', type: 'string'}),
+        defineField({name: 'title', title: 'Heading', type: 'string'}),
         defineField({name: 'text', title: 'Text', type: 'text', rows: 3}),
-        defineField({name: 'buttonLabel', title: 'Button words', type: 'string'}),
-        defineField({name: 'href', title: 'Link', type: 'url', validation: (rule) => rule.uri({scheme: ['http', 'https'], allowRelative: true})}),
+        defineField({name: 'buttonLabel', title: 'Button text', type: 'string', description: 'Empty: the Reports page’s “Find out more”.'}),
+        defineField({name: 'href', title: 'Link', type: 'url', description: 'Empty: the Contact page.', validation: (rule) => rule.uri({scheme: ['http', 'https'], allowRelative: true})}),
       ],
     }),
   ],
   orderings: [{title: 'Newest first', name: 'publishedAtDesc', by: [{field: 'publishedAt', direction: 'desc'}]}],
-  preview: {select: {title: 'title', subtitle: 'category', media: 'cover'}},
+  preview: {
+    select: {title: 'title', subtitle: 'category', media: 'cover', featured: 'featured'},
+    prepare: ({title, subtitle, media, featured}) => ({title, subtitle: featured ? ['★ Featured report', subtitle].filter(Boolean).join(' · ') : subtitle, media}),
+  },
 })

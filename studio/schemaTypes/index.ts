@@ -1,7 +1,7 @@
 import {client} from './documents/client'
 import {report} from './documents/insights'
 import {techStackItem, techStackStage} from './documents/tech-stack'
-import {compareRow, faqItem, folderCard, link, priceCard, quote, routeCard, step, tile} from './objects/blocks'
+import {compareRow, faqItem, folderCard, link, nextPanel, priceCard, quote, routeCard, step, tile} from './objects/blocks'
 import {aboutPage} from './pages/about'
 import {advisoryPage} from './pages/advisory'
 import {beforeRevitPage} from './pages/before-revit'
@@ -23,17 +23,17 @@ export const PAGES: PageEntry[] = [
   {type: 'homePage', title: 'Home', route: '/'},
   {type: 'techFirmsPage', title: 'AEC Tech Partners', route: '/tech-firms'},
   {type: 'workshopPage', title: 'Workflow Workshop', route: '/workshops-audits'},
-  {type: 'beforeRevitPage', title: 'Before Revit', route: '/before-revit'},
+  {type: 'beforeRevitPage', title: 'Early Stage Design', route: '/before-revit'},
   {type: 'blueprintPage', title: 'Technology Blueprint', route: '/technology-blueprint'},
   {type: 'advisoryPage', title: 'Ongoing Advisory', route: '/advisory'},
-  {type: 'stackDiagnosticPage', title: 'Tech Stacks', route: '/stack-diagnostic'},
+  {type: 'stackDiagnosticPage', title: 'Free Tech Stacks', route: '/stack-diagnostic'},
   {type: 'licensingAuditPage', title: 'Software & Licensing Audit', route: '/software-licensing-audit'},
-  {type: 'reportsPage', title: 'Reports', route: '/reports'},
-  {type: 'newsletterPage', title: 'Newsletter', route: '/newsletter'},
+  {type: 'reportsPage', title: 'Reports & Guides', route: '/reports'},
+  {type: 'newsletterPage', title: 'ADDDitive Newsletter', route: '/newsletter'},
   {type: 'aboutPage', title: 'About', route: '/about'},
   {type: 'contactPage', title: 'Contact', route: '/contact'},
   {type: 'privacyPage', title: 'Privacy Policy', route: '/privacy-policy'},
-  {type: 'termsPage', title: 'Terms and Conditions', route: '/terms'},
+  {type: 'termsPage', title: 'Terms & Conditions', route: '/terms'},
 ]
 
 export const schemaTypes = [
@@ -61,6 +61,7 @@ export const schemaTypes = [
   faqItem,
   quote,
   priceCard,
+  nextPanel,
   compareRow,
   link,
   routeCard,

@@ -4,8 +4,10 @@ import {CommentIcon} from '@sanity/icons/Comment'
 import {HelpCircleIcon} from '@sanity/icons/HelpCircle'
 import {LinkIcon} from '@sanity/icons/Link'
 import {ListIcon} from '@sanity/icons/List'
-import {SquareIcon} from '@sanity/icons/Square'
+import {BlockElementIcon} from '@sanity/icons/BlockElement'
+import {FolderIcon} from '@sanity/icons/Folder'
 import {TagIcon} from '@sanity/icons/Tag'
+import {ArrowRightIcon} from '@sanity/icons/ArrowRight'
 import {BlockItem} from '@stasiosdesign/sanity-cms'
 import {buttonField, hrefField, imageField, linesField, textField} from '../shared/fields'
 
@@ -43,6 +45,10 @@ const OMITS: Record<string, string[]> = {
   // price cards: the pricing panels, and the partnerships' folders
   'workshopPage.pricing.cards': ['audience', 'conditions'],
   'beforeRevitPage.pricing.cards': ['audience', 'conditions'],
+  // the one price card (2026-11-30): its button opens the booking calendar,
+  // so it has no link of its own
+  'workshopPage.pricing': ['audience', 'conditions', 'href'],
+  'beforeRevitPage.pricing': ['audience', 'conditions', 'href'],
   'advisoryPage.pricing.cards': ['audience', 'conditions'],
   'techFirmsPage.options.cards': ['badge', 'pricePrefix', 'price', 'priceSuffix', 'href'],
   'techFirmsPage.more.cards': ['badge', 'pricePrefix', 'price', 'priceSuffix', 'href'],
@@ -73,15 +79,15 @@ export const tile = defineType({
   name: 'tile',
   title: 'Card',
   type: 'object',
-  icon: SquareIcon,
+  icon: BlockElementIcon, // (2026-11-30: a plain square read as an unticked checkbox beside every card)
   components: {item: BlockItem},
   fields: [
     optional('number', defineField({name: 'number', title: 'Number', type: 'string', description: 'E.g. 01.'})),
     optional('tagline', defineField({name: 'tagline', title: 'Tagline', type: 'string'})),
     defineField({name: 'title', title: 'Title', type: 'string'}),
     textField(),
-    optional('linkLabel', defineField({name: 'linkLabel', title: 'Link label', type: 'string'})),
-    {...hrefField('A page (/about) or a website (https://…). Empty: the page it leads to now.', 'href', 'Link'), hidden: linked},
+    optional('linkLabel', defineField({name: 'linkLabel', title: 'Link text', type: 'string'})),
+    {...hrefField('A page, like /about, or a full web address. Leave empty for its usual page.', 'href', 'Link'), hidden: linked},
     optional('image', imageField()),
   ],
   preview: {select: {title: 'title', subtitle: 'text', media: 'image'}},
@@ -102,6 +108,13 @@ export const step = defineType({
   preview: {select: {title: 'title', subtitle: 'label'}},
 })
 
+/* The lists whose questions may be answered in points instead of text
+   (2026-11-30): the Home page's, where "Who is this for?" and "Who is this
+   not for?" are answered in points, now in the same list as the rest */
+const POINTS = ['homePage.fit.faq']
+const noPoints = ({document, path}: {document?: {_type?: string}; path: Path}) =>
+  !POINTS.includes(`${document?._type}.${path.slice(0, -2).filter((segment) => typeof segment === 'string').join('.')}`)
+
 /** One question of a FAQ and its answer */
 export const faqItem = defineType({
   name: 'faqItem',
@@ -112,8 +125,12 @@ export const faqItem = defineType({
   fields: [
     defineField({name: 'question', title: 'Question', type: 'string'}),
     defineField({name: 'answer', title: 'Answer', type: 'text', rows: 3}),
+    {...linesField('points', 'Answer as points', 'Instead of the answer: one point per line.'), hidden: noPoints},
   ],
-  preview: {select: {title: 'question', subtitle: 'answer'}},
+  preview: {
+    select: {title: 'question', answer: 'answer', points: 'points'},
+    prepare: ({title, answer, points}) => ({title, subtitle: answer || ((points ?? []) as string[]).join(' · ')}),
+  },
 })
 
 /** A testimonial: the quote, who said it, and their practice’s logo */
@@ -131,6 +148,7 @@ export const quote = defineType({
       name: 'client',
       title: 'Logo',
       type: 'reference',
+      description: 'The practice’s logo, from the logo strip’s clients.',
       to: [{type: 'client'}],
     }),
   ],
@@ -153,11 +171,11 @@ export const priceCard = defineType({
     optional('price', defineField({name: 'price', title: 'Price', type: 'string', description: 'E.g. “£1,995”.'})),
     optional('priceSuffix', defineField({name: 'priceSuffix', title: 'After the price', type: 'string', description: 'E.g. “/mo”.'})),
     defineField({name: 'note', title: 'Note under the price', type: 'string'}),
-    defineField({name: 'includesLabel', title: 'List label', type: 'string', description: 'E.g. “Includes”.'}),
+    defineField({name: 'includesLabel', title: 'List heading', type: 'string', description: 'E.g. “Includes”.'}),
     linesField('includes', 'What it includes'),
     optional('conditions', defineField({name: 'conditions', title: 'Conditions', type: 'text', rows: 2})),
     buttonField(),
-    optional('href', hrefField('Leave empty for the default.', 'href', 'Button link')),
+    optional('href', hrefField('Leave empty for its usual page.', 'href', 'Button link')),
   ],
   preview: {select: {title: 'title', subtitle: 'price'}},
 })
@@ -171,16 +189,16 @@ export const priceCard = defineType({
 const folderFields = () => [
   defineField({name: 'title', title: 'Title', type: 'string'}),
   textField(),
-  defineField({name: 'format', title: 'Beside the number', type: 'string', description: 'E.g. “Half a day”.'}),
-  defineField({name: 'kind', title: 'Kind', type: 'string', description: 'E.g. “Workshop”.'}),
-  linesField('covers', 'On the sheet', 'The sheet inside the folder.'),
+  defineField({name: 'format', title: 'Format', type: 'string', description: 'Beside the number, e.g. “Half a day”.'}),
+  defineField({name: 'kind', title: 'Type', type: 'string', description: 'The tag at the foot, e.g. “Workshop”.'}),
+  linesField('covers', 'Sheet lines', 'The lines on the paper showing inside the folder.'),
 ]
 
 export const routeCard = defineType({
   name: 'routeCard',
   title: 'Folder',
   type: 'object',
-  icon: SquareIcon,
+  icon: FolderIcon,
   components: {item: BlockItem},
   fields: [
     defineField({name: 'tagline', title: 'Tagline', type: 'string'}),
@@ -195,7 +213,7 @@ export const folderCard = defineType({
   name: 'folderCard',
   title: 'Folder',
   type: 'object',
-  icon: SquareIcon,
+  icon: FolderIcon,
   components: {item: BlockItem},
   fields: folderFields(),
   preview: {select: {title: 'title', subtitle: 'kind'}},
@@ -209,7 +227,7 @@ export const link = defineType({
   icon: LinkIcon,
   components: {item: BlockItem},
   fields: [
-    defineField({name: 'label', title: 'Label', type: 'string', validation: (rule) => rule.required()}),
+    defineField({name: 'label', title: 'Text', type: 'string', validation: (rule) => rule.required()}),
     hrefField(),
   ],
   preview: {select: {title: 'label', subtitle: 'href'}},
@@ -228,4 +246,24 @@ export const compareRow = defineType({
     defineField({name: 'others', title: 'Other', type: 'string'}),
   ],
   preview: {select: {title: 'label', subtitle: 'ours'}},
+})
+
+/** A panel under a price card leading on to another service (2026-11-30):
+    the question over it, its title, a line, and its button. Until then the
+    Workflow Workshop's was the second of its "price cards", and Early Stage
+    Design's second panel five fields of its own beside them. */
+export const nextPanel = defineType({
+  name: 'nextPanel',
+  title: 'Next step',
+  type: 'object',
+  icon: ArrowRightIcon,
+  components: {item: BlockItem},
+  fields: [
+    defineField({name: 'kicker', title: 'Question', type: 'string', description: 'Over the title, e.g. “Not sure where the problem lies?”'}),
+    defineField({name: 'title', title: 'Title', type: 'string'}),
+    textField(undefined, 'text', 'Text', 2),
+    buttonField(),
+    hrefField('A page, like /technology-blueprint, or a full web address.'),
+  ],
+  preview: {select: {title: 'title', subtitle: 'kicker'}},
 })

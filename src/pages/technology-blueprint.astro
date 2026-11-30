@@ -206,12 +206,18 @@ const pad = (n: number) => String(n).padStart(2, "0");
           </ul>
         </div>
         <div class="pg-hero__col">
-          <form class="form" style="width:100%" onsubmit="return false">
-            <div class="field"><label for="bp-name" data-page-field="enquiry.nameLabel">{t("enquiry.nameLabel")}</label><input id="bp-name" type="text" autocomplete="name"></div>
-            <div class="field"><label for="bp-email" data-page-field="enquiry.emailLabel">{t("enquiry.emailLabel")}</label><input id="bp-email" type="email" autocomplete="email"></div>
-            <div class="field"><label for="bp-msg" data-page-field="enquiry.messageLabel">{t("enquiry.messageLabel")}</label><textarea id="bp-msg" placeholder={t("enquiry.messagePlaceholder")}></textarea></div>
-            <label class="checkbox"><input type="checkbox"> <span data-page-field="enquiry.consent">{t("enquiry.consent")}</span></label>
+          <!-- the Contact page's enquiry form's checks and answer
+               (enquiry-form.js, 2026-11-30): until then this form did
+               nothing at all when sent. Like Contact's, it has no handler
+               yet (no action), so it says so plainly and gives the email
+               address, rather than pretend to send -->
+          <form class="form" style="width:100%" method="post" novalidate data-enquiry-form data-email={enquiryEmail}>
+            <div class="field"><label for="bp-name" data-page-field="enquiry.nameLabel">{t("enquiry.nameLabel")}</label><input id="bp-name" name="name" type="text" autocomplete="name" required aria-describedby="bp-name-error"><p class="cf-field__error" id="bp-name-error" data-error-for="bp-name" hidden>Please add your name.</p></div>
+            <div class="field"><label for="bp-email" data-page-field="enquiry.emailLabel">{t("enquiry.emailLabel")}</label><input id="bp-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="bp-email-error"><p class="cf-field__error" id="bp-email-error" data-error-for="bp-email" hidden>Please add an email address we can reply to.</p></div>
+            <div class="field"><label for="bp-msg" data-page-field="enquiry.messageLabel">{t("enquiry.messageLabel")}</label><textarea id="bp-msg" name="message" placeholder={t("enquiry.messagePlaceholder")} required aria-describedby="bp-msg-error"></textarea><p class="cf-field__error" id="bp-msg-error" data-error-for="bp-msg" hidden>Please add a few words about your practice.</p></div>
+            <label class="checkbox"><input type="checkbox" name="consent"> <span data-page-field="enquiry.consent">{t("enquiry.consent")}</span></label>
             <ActionButton type="submit" style="align-self:flex-start"><span data-page-field="enquiry.button">{t("enquiry.button")}</span></ActionButton>
+            <p class="contact-form__status" data-form-status role="status" aria-live="polite"></p>
           </form>
         </div>
       </div>
