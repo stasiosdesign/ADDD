@@ -94,5 +94,5 @@ export const config: VercelConfig = {
   // twice for a report: given room to finish rather than being cut off
   // after the subscription was made (2026-11-30). The forms give up at
   // the same 30s (src/scripts/signup-forms.js).
-  functions: { 'api/subscribe.js': { maxDuration: 30 } },
+  functions: { 'api/subscribe.js': { maxDuration: 30 }, 'api/enquiry.js': { maxDuration: 30 } },
 };

@@ -37,6 +37,10 @@ type LibraryEntry = { width: number; height: number; avif: number[]; fallback: s
 const LIBRARY = library as Record<string, LibraryEntry>;
 
 const SANITY = /^https:\/\/cdn\.sanity\.io\/images\/[^/]+\/[^/]+\/[^/?]+-(\d+)x(\d+)\.([a-z0-9]+)(\?.*)?$/i;
+// an animated GIF, by its file name: beehiiv's addresses end in a version
+// (".gif?t=…"), so the name is read before any query (2026-12-01: a plain
+// .gif$ never matched, and every GIF was sent through the resizing CDN)
+const isGif = (path: string) => /\.gif(?:[?#]|$)/i.test(path);
 const BEEHIIV = /^https:\/\/(?:beehiiv-images-production\.s3\.amazonaws\.com|media\.beehiiv\.com)\/(?:cdn-cgi\/image\/[^/]+\/)?(uploads\/.+)$/i;
 
 const withParam = (url: string, key: string, value: string | number) => {
@@ -92,8 +96,8 @@ export function sized(source: string | undefined | null, slotName: SlotName): Si
     // CDN refuses to resize an animation that large, so it is sent as it is,
     // moving, as before; GIF_THUMBNAILS = "still" sends its first frame
     // instead, resized (about 20 KB), at the cost of the movement
-    if (/\.gif$/i.test(beehiiv[1]) && GIF_THUMBNAILS === "original") return { src };
-    const still = /\.gif$/i.test(beehiiv[1]) ? ",anim=false" : "";
+    if (isGif(beehiiv[1]) && GIF_THUMBNAILS === "original") return { src };
+    const still = isGif(beehiiv[1]) ? ",anim=false" : "";
     const at = (width?: number) => `https://media.beehiiv.com/cdn-cgi/image/fit=scale-down,format=auto,onerror=redirect,quality=82${still}${width ? `,width=${width}` : ""}/${beehiiv[1]}`;
     // beehiiv's thumbnails are 1,200px wide; scale-down never enlarges one smaller
     const widths = widthsUpTo(Math.min(need, 1200));
@@ -106,6 +110,6 @@ export function sized(source: string | undefined | null, slotName: SlotName): Si
 /** beehiiv's picture at its own size in a modern format, for a place sized by the picture itself (an issue's cover); an animated GIF as it is */
 export function beehiivOriginal(src: string): string {
   const beehiiv = BEEHIIV.exec(src);
-  if (!beehiiv || /\.gif$/i.test(beehiiv[1])) return src;
+  if (!beehiiv || isGif(beehiiv[1])) return src;
   return `https://media.beehiiv.com/cdn-cgi/image/format=auto,onerror=redirect,quality=86/${beehiiv[1]}`;
 }

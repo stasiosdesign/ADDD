@@ -1,5 +1,5 @@
 /* ============================================================
-   ADDD footer: the nav bar opened out (fourth pass, 2026-12-01)
+   ADDD footer: the nav bar opened out (fifth pass, 2026-12-01)
    ============================================================
    Footer.astro, outside the Barba container; FooterDock.astro, the
    stretch of scroll at each page's end; footer-dock.js, which runs the
@@ -7,7 +7,9 @@
 
    The bar stays where it is at the top of the screen, a distinct row in
    its dark state, drawn in to the footer's width; under it, a set of
-   dark modules on the site's red, each what one of the bar's items held:
+   dark modules on a fixed light grey (the red ground, sliding down from
+   the top, was taken out at the user's word: the page now simply slides
+   off the footer, and the bar draws in over it), each what one of the bar's items held:
    the services (large), the resources, the studio's pages, contact, the
    newsletter, the legal pages and the platforms. Between the bar and the
    modules, and between each module, the Services dropdown's own narrow
@@ -32,23 +34,27 @@
      floating bar's 0.75rem from the screen's top */
   --fm-gap: calc(0.75rem / 4);
   --fm-span: 8;
+  /* the ground round the modules: the site's light grey, a step under
+     the page's, so the dark modules stand on it as the Services
+     dropdown's cards stand over a page */
+  --fm-around: var(--c-light-bg-step);
   position: relative;
-  background: var(--c-red-brand);
+  background: var(--fm-around);
   color: var(--fm-ink);
   padding: 4rem 0;
 }
 
-/* the red round it all, a faint field of dots on it */
+/* the ground round it all, a faint field of dots on it */
 .site-footer__ground {
   position: absolute;
   inset: 0;
-  background: var(--c-red-brand);
+  background: var(--fm-around);
   pointer-events: none;
 }
 .site-footer__dots.dot-grid {
   --dot-pitch: 0.822rem;
   --dot-x: calc(50% + var(--dot-pitch) / 2);
-  --dot-grid-ink: rgba(10, 10, 10, 0.16);
+  --dot-grid-ink: rgba(10, 10, 10, 0.12);
   position: absolute;
   inset: 0;
 }
@@ -96,9 +102,13 @@
   padding: 0;
   background: none;
   pointer-events: none;
+  /* clipped at the page's edge as the page slides off it (footer-dock.js
+     moves it down to the edge, and its frame back up by as much) */
+  overflow: hidden;
   /* nothing until the script has drawn it */
   visibility: hidden;
 }
+:root.has-footer-dock .site-footer__frame { position: absolute; inset: 0; }
 :root.has-footer-dock .site-footer.is--live { visibility: visible; }
 /* the modules under the bar, the seam apart (--fc-top: the script's) */
 :root.has-footer-dock .site-footer__stage {
@@ -112,14 +122,15 @@
    them is an empty box over the page, and must take none) */
 :root.has-footer-dock .foot-mod { pointer-events: auto; }
 /* layers of their own only while the run moves (footer-dock.js) */
-:root.has-footer-dock .site-footer.is--moving :is(.site-footer__ground, .foot-mod, [data-foot-part]) { will-change: transform, opacity; }
-/* the dock's run, the page's last stretch: the footer's red, so what the
-   modules leave round themselves is the same red arriving */
+:root.has-footer-dock .site-footer.is--moving,
+:root.has-footer-dock .site-footer.is--moving .site-footer__frame { will-change: transform; }
+/* the dock's run, the page's last stretch, under the footer: its ground's
+   colour, so nothing else can show at the page's edge */
 .footer-dock { display: none; }
 :root.has-footer-dock .footer-dock {
   display: block;
   height: var(--footer-dock-h, 100svh);
-  background: var(--c-red-brand);
+  background: var(--c-light-bg-step);
 }
 
 /* The bar folding up (footer-dock.js sets --nav-fold on the bar, 0 to 1,
@@ -147,14 +158,10 @@
   }
   .mega-nav__bar[style*="--nav-fold"] .mega-nav__bar-inner { background-color: color-mix(in oklab, var(--nav-group-bg), transparent calc(var(--nav-fold) * 100%)); }
   .mega-nav__bar[style*="--nav-fold"] .mega-nav__bar-logo { min-width: calc(var(--nav-fold) * 5rem); }
-}
-/* Below 992px the bar is a dark block in its own ring (nav.css): docked,
-   its red Contact turns to the paper white, so it stands off the red */
-@media (max-width: 991px) {
-  .mega-nav__bar[style*="--nav-fold"] .mega-nav__bar-end-cta {
-    background-color: color-mix(in oklab, var(--c-red), #f3f0e9 calc(var(--nav-fold) * 100%));
-    color: color-mix(in oklab, var(--c-white), var(--c-text) calc(var(--nav-fold) * 100%));
-  }
+  /* (2026-12-01) folded past seeing (footer-dock.js, FOLDED), they are
+     hidden outright, so they take neither the pointer nor the keyboard:
+     faded to nothing, they still did, over the footer's top row */
+  .mega-nav__bar.is--folded :is(.mega-nav__feature, .mega-nav__bar-inner > .mega-nav__bar-list > li:not(.mega-nav__bar-action:not(.is--grouped))) { visibility: hidden; }
 }
 
 /* ---------- inside the modules ---------- */
@@ -198,7 +205,8 @@
 .foot-email { font-family: var(--font-display); font-size: 1.25rem !important; letter-spacing: calc(var(--primary-tracking) - 0.02em); }
 
 /* the newsletter: the shared signup (styles.css) on the dark, the field a
-   step lighter, the submit in the paper white (no red on the red) */
+   step lighter, the submit in the paper white (the footer keeps the red
+   for the bar's Contact alone) */
 .site-footer .newsletter-form { --signup-h: 2.75rem; max-width: none; background: #232323; }
 .site-footer .newsletter-form input { color: var(--c-white); }
 .site-footer .newsletter-form input::placeholder { color: rgba(255, 255, 255, 0.45); }

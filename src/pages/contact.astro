@@ -4,7 +4,7 @@ import ActionButton from "../components/ActionButton.astro";
 import BookCallDialog from "../components/BookCallDialog.astro";
 import { pageDocument, reader, siteDocument, SITE_SCOPE } from "../sanity/content";
 import { homePage as HOME } from "../sanity/defaults/home";
-import { contactPage as D } from "../sanity/defaults/contact";
+import { contactPage as D, FORM_MESSAGES } from "../sanity/defaults/contact";
 import Img from "../components/Img.astro";
 import { sized } from "../images/responsive";
 import { SLOTS, needOf } from "../images/slots";
@@ -43,7 +43,8 @@ const portrait = img("pass.portrait", needOf(SLOTS.contactPortrait));
 const email = t("hero.email");
 const site = reader(await siteDocument(Astro.locals), HOME);
 // the form's messages, for enquiry-form.js
-const MESSAGES = ["oneError", "manyErrors", "notConnected", "sending", "sent", "failed"] as const;
+// (the Technology Blueprint's form reads the same list: FORM_MESSAGES)
+const MESSAGES = FORM_MESSAGES;
 const messages = JSON.stringify(Object.fromEntries(MESSAGES.map((m) => [m, t(`form.${m}`)])));
 // the year printed on the pass
 const year = new Date().getFullYear();
@@ -111,12 +112,14 @@ const year = new Date().getFullYear();
 
         <div class="contact__form">
           <h1 class="visually-hidden" data-page-field="hero.contactHeading">{t("hero.contactHeading")}</h1>
-          <!-- The enquiry. Its fields carry the names a form
-               handler will read (name, email, topic, message); while the
-               form has no handler (no action), it says so in place rather
-               than pretend to send (enquiry-form.js) -->
+          <!-- The enquiry. Its fields carry the names the form platform
+               will read (name, email, topic, message); it is sent to
+               /api/enquiry (api/enquiry.js), which, until a platform is
+               set there, answers that it isn't connected, and the form
+               says so in place rather than pretend to send
+               (enquiry-form.js) -->
           <section class="contact-enquiry" aria-label="Contact form">
-            <form class="contact-form" method="post" novalidate data-enquiry-form data-enquiry-offer data-messages={messages} data-offer-topic={t("form.partnerTopic")} data-offer-general={t("form.partnerMessage")} data-offer-named={t("form.offerMessage")}>
+            <form class="contact-form" action="/api/enquiry" method="post" novalidate data-form="contact" data-enquiry-form data-enquiry-offer data-messages={messages} data-offer-topic={t("form.partnerTopic")} data-offer-general={t("form.partnerMessage")} data-offer-named={t("form.offerMessage")}>
               <div class="contact-form__row">
                 <div class="cf-field">
                   <label class="cf-field__label" for="cf-name" data-page-field="form.nameLabel">{t("form.nameLabel")}</label>
@@ -163,6 +166,8 @@ const year = new Date().getFullYear();
                 <p class="cf-field__error" id="msg-error" data-error-for="msg" hidden data-page-field="form.messageError">{t("form.messageError")}</p>
               </div>
 
+              <!-- a field people never see: only a bot fills it in -->
+              <input class="signup-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
               <div class="contact-form__foot">
                 <ActionButton type="submit"><span data-page-field="hero.button">{t("hero.button")}</span></ActionButton>
                 <p class="contact-form__status" data-form-status role="status" aria-live="polite"></p>

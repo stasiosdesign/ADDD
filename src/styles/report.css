@@ -76,8 +76,7 @@
 
 /* the cover: a printed copy, upright, with its shadow on the page */
 .rp-hero__cover { margin: 0; justify-self: center; width: min(100%, 26rem); }
-.rp-hero__cover-img,
-.rp-hero__cover-ph {
+.rp-hero__cover-img {
   display: block;
   width: 100%;
   height: auto;
@@ -85,7 +84,6 @@
   box-shadow: var(--rp-shadow);
   background: var(--c-paper);
 }
-.rp-hero__cover-ph { aspect-ratio: 3 / 4; }
 
 @media screen and (min-width: 992px) {
   .page--grid .container > .rp-hero__grid {
@@ -98,6 +96,10 @@
      button's) */
   .page--grid .rp-hero__words { grid-column: 1 / 7; }
   .page--grid .rp-hero__cover { grid-column: 8 / 13; justify-self: end; width: 100%; max-width: 30rem; }
+  /* (2026-12-01) a report without a cover: no figure (reports/[slug].astro),
+     the words on Grid Columns 1–8, a reading measure, rather than half the
+     page beside an empty sheet */
+  .page--grid .rp-hero__grid.is--no-cover .rp-hero__words { grid-column: 1 / 9; }
 }
 /* (2026-12-01, the responsive pass) a tablet's opening: the words and
    the cover side by side, as the desktop's, on the tablet's six Grid
@@ -111,6 +113,8 @@
   }
   .rp-hero__words { grid-column: 1 / 5; }
   .rp-hero__cover { grid-column: 5 / 7; width: 100%; margin-top: 2.5rem; }
+  /* without a cover, the words across the six */
+  .rp-hero__grid.is--no-cover .rp-hero__words { grid-column: 1 / -1; }
 }
 
 /* ------------------------------------------------------------
@@ -196,6 +200,12 @@
 }
 @media screen and (min-width: 992px) {
   .page--grid .rp-gallery .rp-gallery__row { grid-column: 1 / -1; }
+  /* (2026-12-01) each page three Grid Columns wide, so four fill the frame
+     edge to edge and their edges stand on the grid's lines, as the
+     sections around them do; more than four scroll on from the frame's
+     right edge. They were 20rem each, off the grid, with a sliver left at
+     the end of the row. */
+  .rp-gallery__page { flex-basis: calc((100% - 3 * var(--grid-gutter)) / 4); }
 }
 
 /* the report's own text, at a reading measure; its lists as the site's,
@@ -235,6 +245,11 @@
 .rp-body__prose a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
 @media screen and (min-width: 992px) {
   .page--grid .rp-body .rp-body__prose { grid-column: 4 / 10; }
+  /* (2026-12-01) as the introduction, straight under the opening, on the
+     opening's words' own column (Grid Columns 1–6), so the two read as
+     one column; centred on 4–9 they started three columns in from the
+     standfirst and the facts above them */
+  .page--grid .rp-hero + .rp-body .rp-body__prose { grid-column: 1 / 7; }
 }
 
 /* ------------------------------------------------------------

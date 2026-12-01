@@ -50,7 +50,9 @@ export const SLOTS = {
   // (measured 2026-11-30 at 320–1920: the widest cover shown, contained in its panel)
   publicationCover: { kind: "card", width: 304, phone: 277, sizes: "(min-width: 992px) 16vw, (min-width: 768px) 30vw, 50vw", fields: ["report.cover"] },
   // A report's page: the row of inside pages
-  reportGallery: { kind: "card", width: 427, phone: 350, sizes: "(min-width: 1920px) 427px, (min-width: 992px) 27vw, (min-width: 768px) 41vw, 65vw", fields: ["report.gallery[]"] },
+  // (2026-12-01) each three Grid Columns wide from 992px (report.css), four
+  // across the frame: measured 221–367 at 992–1920, 310–350 on a tablet
+  reportGallery: { kind: "card", width: 367, phone: 350, sizes: "(min-width: 1920px) 367px, (min-width: 992px) 23vw, (min-width: 768px) 41vw, 65vw", fields: ["report.gallery[]"] },
   // AEC Tech Partners: the problem cards' photographs
   partnerTile: { kind: "card", width: 467, phone: 544, sizes: "(min-width: 992px) 25vw, (min-width: 768px) 35vw, 71vw", fields: ["techFirmsPage.why.tiles[].image"] },
   // Home: the cost cards' photographs

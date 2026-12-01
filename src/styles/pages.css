@@ -544,8 +544,9 @@
        held on screen, its right edge the grid's, which is the Contact
        button's.
    The picture whole, at its own proportions (beehiiv's are mostly banners
-   with words on them), on Grid Columns 1–9 with the words, never taller
-   than most of the window. Below 992px one column inside the margins, the
+   with words on them), across the whole frame, Grid Columns 1–12
+   (2026-12-01; it was on 1–9, with the words), never taller than most of
+   the window. Below 992px one column inside the margins, the
    card a byline over the words.
    ============================================================ */
 .post {
@@ -577,12 +578,15 @@
 }
 
 .post-cover { margin: 0; padding-inline: var(--grid-margin); }
+/* (2026-12-01) the frame's whole width at every size, as the lead
+   picture: a smaller original is drawn up to it rather than left an inset */
 .post-cover img {
   display: block;
-  width: auto;
+  width: 100%;
   max-width: 100%;
   height: auto;
   max-height: 85vh;
+  object-fit: contain;
   border-radius: var(--radius);
   background: var(--post-ground);
 }
@@ -622,6 +626,22 @@
 .post-section .prose.is--newsletter img { max-height: 70vh; max-height: 70svh; }
 /* the first thing under a rule sits on the heading's line */
 .post-section .prose > :first-child { margin-top: 0; }
+/* (2026-12-01) the issue's lead picture (NewsletterIssue.astro): the words'
+   opening picture across the section's whole width, the rows' Grid
+   Columns 1–9 from 992px, the frame's width below, at its own
+   proportions; the words start under it */
+.post-lead { grid-column: 1 / -1; grid-row: 1; margin: 0 0 2.5rem; }
+.post-section.has--lead > :not(.post-lead) { grid-row: 2; }
+.post-lead :is(a, img) { display: block; }
+.post-lead img {
+  width: 100%;
+  height: auto;
+  max-height: 85vh;
+  max-height: 85svh;
+  object-fit: contain;
+  border-radius: var(--radius);
+  background: var(--post-ground);
+}
 
 /* the author's card and the newsletter's button */
 .post-body__side { display: flex; flex-direction: column; gap: 1.25rem; }
@@ -661,9 +681,13 @@
      opening line's first, one over the other */
   .post-hero__meta { grid-column: 1 / 4; grid-row: 2; flex-direction: column; margin-top: 3rem; }
   .post-hero__lede { grid-column: 4 / 10; grid-row: 2; margin-top: 2.75rem; max-width: none; }
-  /* the picture across the rows' Grid Columns 1–9, ending where the words
-     end; a tall one kept within the window, on the same left edge */
-  .post-cover img { grid-column: 1 / 10; width: 100%; object-fit: contain; object-position: left center; }
+  /* (2026-12-01) the picture across the whole frame, Grid Columns 1–12,
+     the title's left edge to the Contact button's right, as the page's
+     lead: on 1–9 it read as an inset, with three empty columns beside it
+     above the author's card. At its own proportions still (never cropped:
+     beehiiv's are banners with words on them); one taller than the
+     window kept within it, centred on the frame's ground. */
+  .post-cover img { grid-column: 1 / -1; width: 100%; max-height: 90vh; max-height: 90svh; object-fit: contain; object-position: center; }
   .post-body__rows { grid-column: 1 / 10; display: grid; grid-template-columns: subgrid; }
   .post-section { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: var(--grid-gutter); row-gap: 0; }
   /* each heading held beside its words while they pass */
@@ -680,11 +704,11 @@
 }
 /* (2026-11-30, the audit) a narrow desktop: the author's card a column
    wider (Grid Columns 10–12), so the newsletter's button holds one line
-   and the portrait is not a sliver; the words, the opening line and the
-   picture end a column sooner with it (Grid Column 8) */
+   and the portrait is not a sliver; the words and the opening line end
+   a column sooner with it (Grid Column 8); the picture stays across the
+   frame (2026-12-01) */
 @media (min-width: 992px) and (max-width: 1279px) {
   .post-hero__lede { grid-column: 4 / 9; }
-  .post-cover img { grid-column: 1 / 9; }
   .post-body__rows { grid-column: 1 / 9; }
   .post-body__side { grid-column: 10 / 13; }
 }
@@ -711,6 +735,8 @@
   .post-section__title { font-size: 1.625rem; }
   .post-section.is--untitled > span { display: none; }
   .post-body__side > .action-button { flex: 1 1 100%; }
+  /* the lead picture a step over the words, the section's own gap under it */
+  .post-lead { margin-bottom: 0.75rem; }
 }
 
 /* forms */

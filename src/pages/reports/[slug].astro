@@ -189,7 +189,7 @@ const related: Card[] = others.slice(0, 6).map((other) => {
        right, standing as a printed copy -->
   <section class="section rp-hero">
     <div class="container">
-      <div class="rp-hero__grid">
+      <div class:list={["rp-hero__grid", { "is--no-cover": !cover }]}>
         <div class="rp-hero__words">
           <p class="tagline rp-hero__kind">
             <span data-page-field="format">{format}</span>
@@ -210,13 +210,15 @@ const related: Card[] = others.slice(0, 6).map((other) => {
             {contents.length > 0 && <ActionButton href="#inside" variant="secondary" arrow="down"><span {...RP} data-page-field="reportPage.insideLink">{rp("insideLink")}</span></ActionButton>}
           </div>
         </div>
+        <!-- (2026-12-01) no cover, no figure: an empty grey sheet in its
+             place read as a picture that failed to load; the words take
+             the wider column instead (report.css, is--no-cover). The cover
+             is set in the Studio's form, as it always was. -->
+        {cover && (
         <figure class="rp-hero__cover">
-          {cover ? (
           <Img image={sized(cover.src, "reportCover")} class="rp-hero__cover-img" width={cover.width} height={cover.height} alt={report.cover?.alt || item.title} decoding="async" data-page-field="cover" data-page-width={needOf(SLOTS.reportCover)} />
-          ) : (
-          <div class="ph rp-hero__cover-ph" data-page-field="cover"></div>
-          )}
         </figure>
+        )}
       </div>
     </div>
   </section>
@@ -228,7 +230,8 @@ const related: Card[] = others.slice(0, 6).map((other) => {
   <section class="section rp-inside" id="inside">
     <div class="container">
       <div class="section-title">
-        {coversLede ? <p class="text-md" data-page-field="coversLede">{coversLede}</p> : <p class="text-md"></p>}
+        {/* (2026-12-01) no empty paragraph where there is no lede: the heading keeps its own place (report.css) */}
+        {coversLede && <p class="text-md" data-page-field="coversLede">{coversLede}</p>}
         <div class="section-title__body">
           <p class="tagline" {...RP} data-page-field="reportPage.coversTagline">{rp("coversTagline")}</p>
           <h2 class="h2" data-split="heading" {...RP} data-page-field="reportPage.coversHeading">{rp("coversHeading")}</h2>

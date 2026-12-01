@@ -1,6 +1,7 @@
 /* ============================================================
-   The Contact page's enquiry form (contact.astro; styles: pages.css,
-   "The enquiry form"), 2026-11-16
+   The site's enquiry forms (the Contact page's, contact.astro, and the
+   Technology Blueprint's; styles: pages.css, "The enquiry form"),
+   2026-11-16; made ready for a form platform 2026-12-01
    ------------------------------------------------------------
    Two things, both over plain form controls, so the form stays an
    ordinary form a handler can read (name, email, topic, message):
@@ -19,13 +20,19 @@
      the one reached; a click chooses; a press outside closes it. It opens
      with a short fade and drop (CSS), and closes the same way back.
 
-   - The checks and the answer: nothing is sent until every field is
-     filled in (an email that looks like one, a topic chosen); each field
-     that is not says so under it, and the first is focused. After a first
-     try, each field is checked again as it changes. With a handler
-     (the form's action), the form is posted to it and says whether that
-     worked; without one (as now: the site has no form handler yet) it says
-     so plainly and gives the email address, rather than pretend to send.
+   - The checks and the answer: nothing is sent until every required
+     field is filled in (an email that looks like one, a topic chosen, a
+     required tick box ticked: read from the form's own markup, so any
+     form on the site can use this); each field that is not says so under
+     it, and the first is focused. After a first try, each field is
+     checked again as it changes. The form is posted as JSON to its action
+     (/api/enquiry, api/enquiry.js, 2026-12-01), which checks it again and
+     hands it to the form platform once one is set (FORMS_ENDPOINT). The
+     form says exactly what the answer was: sent; not connected yet
+     (nothing sent, and the email address to write to); fields the server
+     refused, marked as the page's own checks mark them; unconfirmed (it
+     may have arrived, so never "failed"); or failed. While it is sending
+     the button is disabled and the form is aria-busy.
    ============================================================ */
 import { registerPageCleanup } from "./page.js";
 
@@ -162,35 +169,31 @@ export function initEnquiryForm(container) {
     const select = native && selectRoot ? mountSelect(selectRoot, native, signal) : null;
     const status = form.querySelector("[data-form-status]");
     const submit = form.querySelector('[type="submit"]');
-    const fields = {
-      name: form.elements.namedItem("name"),
-      email: form.elements.namedItem("email"),
-      topic: native,
-      message: form.elements.namedItem("message"),
-    };
-    const rules = {
-      name: (el) => el.value.trim().length > 0,
-      email: (el) => EMAIL.test(el.value.trim()),
-      topic: (el) => el.value !== "",
-      message: (el) => el.value.trim().length > 0,
-    };
+    // Every field the form must have, read from the form itself
+    // (2026-12-01): each required control, checked by its own kind
+    const fields = Object.fromEntries(
+      [...form.elements].filter((el) => el.name && el.required && el.name !== "website").map((el) => [el.name, el]),
+    );
+    const rule = (el) =>
+      el.type === "checkbox" ? el.checked : el.type === "email" ? EMAIL.test(el.value.trim()) : el.value.trim().length > 0;
+    // where a field's state is shown: the select's own button, or the field
+    const shownOf = (el) => (el === native ? select?.button : el);
     let tried = false;
 
-    // one field checked: its error shown or hidden, its state said
-    function check(key) {
-      const el = fields[key];
-      if (!el) return true;
-      const ok = rules[key](el);
-      const shown = key === "topic" ? select?.button : el;
+    // a field's state shown (by the page's check, or by the server's): its
+    // error shown or hidden, its state said
+    function mark(el, ok) {
+      const shown = shownOf(el);
       const error = form.querySelector(`[data-error-for="${el.id}"]`);
       shown?.setAttribute("aria-invalid", String(!ok));
-      shown?.closest(".cf-field")?.classList.toggle("is--invalid", !ok);
+      shown?.closest(".cf-field, .field")?.classList.toggle("is--invalid", !ok);
       if (error) error.hidden = ok;
       return ok;
     }
+    const check = (name) => mark(fields[name], rule(fields[name]));
     // the form's messages: the Contact page document's (form.*, passed on
-    // the form as data-messages), each falling back to its words here; {n}
-    // is a number, {email} the address on the pass
+    // each form as data-messages), each falling back to its words here; {n}
+    // is a number, {email} the address to write to
     let messages = {};
     try {
       messages = JSON.parse(form.dataset.messages || "{}");
@@ -210,54 +213,96 @@ export function initEnquiryForm(container) {
     // fields are put right (and gone once none is left)
     function recount() {
       if (status?.dataset.tone !== "error") return;
-      const left = Object.keys(fields).filter((key) => fields[key] && !rules[key](fields[key])).length;
+      const left = Object.values(fields).filter((el) => !rule(el)).length;
       if (!left) say("");
       else say(attention(left), "error");
     }
-    Object.keys(fields).forEach((key) => {
-      const el = fields[key];
-      if (!el) return;
+    Object.entries(fields).forEach(([name, el]) => {
       const again = () => {
         if (!tried) return;
-        check(key);
+        check(name);
         recount();
       };
-      el.addEventListener(key === "topic" ? "change" : "input", again, { signal });
+      el.addEventListener(el === native || el.type === "checkbox" ? "change" : "input", again, { signal });
       el.addEventListener("blur", again, { signal });
     });
 
+    let busy = false;
+    function setBusy(on) {
+      busy = on;
+      if (on) form.setAttribute("aria-busy", "true");
+      else form.removeAttribute("aria-busy");
+      form.classList.toggle("is--sending", on);
+      if (submit) submit.disabled = on;
+    }
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (busy) return;
       tried = true;
-      const bad = Object.keys(fields).filter((key) => !check(key));
+      const bad = Object.keys(fields).filter((name) => !check(name));
       if (bad.length) {
         say(attention(bad.length), "error");
-        const first = bad[0];
-        (first === "topic" ? select?.button : fields[first])?.focus();
+        shownOf(fields[bad[0]])?.focus();
         return;
       }
       const action = form.getAttribute("action");
       const email = form.dataset.email || document.querySelector('.page--contact a[href^="mailto:"]')?.textContent?.trim() || "allister@addd.io";
-      if (!action) {
-        // no form handler yet: said plainly, nothing pretended
-        say(word("notConnected", "Thank you. The form isn’t connected yet, so nothing has been sent: please email {email} and we’ll reply.", { email }), "note");
-        return;
+      const notConnected = () => say(word("notConnected", "Thank you. The form isn’t connected yet, so nothing has been sent: please email {email} and we’ll reply.", { email }), "note");
+      if (!action) return notConnected();
+
+      // The submission: every named control (a tick box as true or false),
+      // which form it is and the page it was sent from
+      const body = { form: form.dataset.form || "", page: location.pathname };
+      for (const el of form.elements) {
+        if (!el.name || el.disabled || el.type === "submit" || el.type === "button") continue;
+        body[el.name] = el.type === "checkbox" ? el.checked : el.value;
       }
-      form.setAttribute("aria-busy", "true");
-      submit?.setAttribute("disabled", "");
+      setBusy(true);
       say(word("sending", "Sending…"));
+      let answer = null;
+      let missing = false;
       try {
-        const res = await fetch(action, { method: (form.getAttribute("method") || "post").toUpperCase(), body: new FormData(form), headers: { Accept: "application/json" } });
-        if (!res.ok) throw new Error(String(res.status));
+        // given up on after 25s: an answer that never came may still have
+        // gone through, so it is never said to have failed
+        const res = await fetch(action, {
+          method: "POST",
+          headers: { "content-type": "application/json", accept: "application/json" },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(25_000),
+        });
+        missing = res.status === 404;
+        answer = await res.json().catch(() => null);
+        if (!answer || typeof answer.code !== "string") answer = { ok: false, code: res.status >= 500 ? "unconfirmed" : "failed" };
+      } catch (error) {
+        answer = { ok: false, code: error?.name === "TimeoutError" ? "unconfirmed" : navigator.onLine === false ? "offline" : "failed" };
+      }
+      setBusy(false);
+
+      const code = answer.code;
+      if (answer.ok && code === "sent") {
         form.reset();
         select?.sync();
         tried = false;
+        Object.values(fields).forEach((el) => mark(el, true));
         say(word("sent", "Thank you. Your enquiry has been sent, and we’ll be in touch soon."), "done");
-      } catch {
+      } else if (code === "not-connected" || missing) {
+        // no form platform behind the address yet (or, on a local copy, no
+        // function at all): said plainly, nothing pretended
+        notConnected();
+      } else if (code === "invalid" && Array.isArray(answer.fields)) {
+        // the server's own check: the fields it refused, marked as the
+        // page's check marks them
+        const named = answer.fields.map((name) => fields[name] || form.elements.namedItem(name)).filter((el) => el?.id);
+        named.forEach((el) => mark(el, false));
+        say(attention(Math.max(1, named.length)), "error");
+        if (named[0]) shownOf(named[0])?.focus();
+      } else if (code === "unconfirmed") {
+        say(word("unconfirmed", "We couldn’t confirm your enquiry was sent. Please wait a few minutes before sending it again, or email {email}.", { email }), "error");
+      } else if (code === "offline") {
+        say(word("offline", "You seem to be offline. Nothing was sent: try again when you’re connected."), "error");
+      } else {
         say(word("failed", "Sorry, that didn’t go through. Please try again, or email {email}.", { email }), "error");
-      } finally {
-        form.removeAttribute("aria-busy");
-        submit?.removeAttribute("disabled");
       }
     }, { signal });
     form.addEventListener("reset", () => requestAnimationFrame(() => select?.sync()), { signal });

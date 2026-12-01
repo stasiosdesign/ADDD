@@ -146,6 +146,11 @@ export function initInsightSlider(container) {
       overshootTolerance: 0,
       edgeResistance: 0.9,
       allowContextMenu: true,
+      // A tap is a tap until the pointer has moved this far (px): a
+      // fingertip that rolled 6px as it tapped a card started a drag, and
+      // the card did not open (2026-12-01; Draggable's own is 2). A swipe
+      // or a drag goes well past it.
+      minimumMovement: 10,
       snap: raw => {
         const d = clamp(-raw);
         return -(spacing > 0 ? Math.round(d / spacing) : 0) * spacing;

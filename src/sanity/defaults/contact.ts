@@ -56,3 +56,8 @@ export const contactPage = {
     offerMessage: 'I’m interested in: {offer}.',
   },
 };
+
+// The form's messages that every enquiry form on the site reads (the
+// Contact page's and the Technology Blueprint's, enquiry-form.js), from
+// this document's form section, so they are written once in the Studio
+export const FORM_MESSAGES = ["oneError", "manyErrors", "notConnected", "sending", "sent", "failed"] as const;

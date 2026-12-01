@@ -27,8 +27,8 @@
      highlight states site-wide. One token — nothing declares a red of
      its own. */
   --c-red: #C40000;
-  /* the red itself, for what keeps it on the AEC Tech Partners page (the
-     footer's ground), where --c-red is the blue (below) */
+  /* the red itself, for what keeps it on the AEC Tech Partners page,
+     where --c-red is the blue (below) */
   --c-red-brand: #C40000;
   /* The AEC Tech Partners accent: the same signal, in blue (the statements
      panel's, after the supplied reference). On that page it is the one
@@ -365,7 +365,7 @@ button, input { font: inherit; color: inherit; letter-spacing: inherit; }
   border-radius: var(--radius-sm);
   overflow: clip;
 }
-/* On a block of colour of its own — the footer's red, the field of the
+/* On a block of colour of its own — a footer module, the field of the
    Resources dropdown's newsletter block — the ground already frames the
    control, and the field and the submit stand off it by their own tones,
    so it goes without the outline. */
@@ -2982,12 +2982,21 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   align-items: center;
   gap: 2.5rem;
 }
+/* (2026-12-01, at the user's word) the heading set as the homepage's
+   statement is ("Good technology decisions…", sticky-title.css, .is--wide):
+   the section heading's size, a bare leading, the letters drawn in, a
+   narrow centred block of a few even lines rather than a poster line
+   across the page. Its size follows --t-h2 down the breakpoints, as the
+   statement's does, so no size of its own is set below. */
 .cta__heading {
   max-width: 12em;
-  font-size: 4.75rem;
-  line-height: 1.02;
-  letter-spacing: calc(var(--primary-tracking) - 0.035em);
+  font-size: var(--t-h2);
+  line-height: 1.05;
+  letter-spacing: calc(var(--primary-tracking) - 0.045em);
   text-wrap: balance;
+}
+@media (max-width: 991px) {
+  .cta__heading { line-height: 1.15; letter-spacing: calc(var(--primary-tracking) - 0.03em); }
 }
 .cta__lede { max-width: 32em; margin-top: -1rem; color: rgba(255, 255, 255, 0.68); }
 .cta .btn,
@@ -3019,14 +3028,13 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
      and the margin), so a call with a line under its heading (AEC Tech
      Partners) keeps its tiles too */
   .cta { min-height: 44rem; padding-block: 13rem; }
-  .cta__heading { font-size: 2.75rem; line-height: 1; }
   .cta__body { gap: 2rem; }
   .cta .actions .action-button { min-height: 3.25rem; min-width: min(100%, 15rem); }
 }
 /* A phone on its side (2026-12-01): the tablet's call, its tiles a row
    over and under the words, was two screens tall at 390px (775px), so
    its heading and its button were never on the screen together, and the
-   footer's red came down as soon as its foot was reached. Here it is the
+   footer came up as soon as its foot was reached. Here it is the
    screen's height: the words in the middle, the tiles beside them where
    the width leaves a free cell (cta-tiles.js sets them aside where it
    does not). */
@@ -3073,8 +3081,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 /* The AEC Tech Partners page: its one accent is the blue. Set on the page's
    own container, so it goes with the page; and on the nav (outside the
    container) for as long as that page is the one marked on <html>
-   (markPage, site.js). The footer keeps the red: it is the site's ground,
-   not an accent. */
+   (markPage, site.js). */
 [data-barba="container"][data-page-name="AEC Tech Partners"],
 :root[data-page="aec-tech-partners"] .mega-nav { --c-red: var(--c-blue); }
 /* its buttons in black or white only (2026-11-05): no blue ground, and no
@@ -3188,7 +3195,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 @media (max-width: 479px) {
   :root .hero:not(.hero--split, .hero--centred) .hero__heading,
   :root .br-hero__heading { font-size: 2.25rem; line-height: 1.06; }
-  :root .cta__heading { font-size: 2.75rem; line-height: 1; }
   /* the AEC Tech Partners' statement in its square: three lines, not four
      with a word alone */
   :root .service-tabs__statement { font-size: 1.625rem; }
@@ -3208,7 +3214,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   :root { --t-h1: 3rem; --t-h2: 2.375rem; --t-h3: 2rem; --t-h4: 1.75rem; --sec-lg: 5rem; --sec-md: 4rem; --page-pad: 2rem; }
 
   .hero__heading { font-size: 2.18rem; }
-  .cta__heading { font-size: 3.25rem; }
   .approach__card-mark { width: 2.5rem; }
   .approach__card-p { font-size: 1rem; }
 
@@ -3280,7 +3285,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   /* The split is a desktop composition, as it is in the hero: stacked,
      the label leads and the mark has no gutter left to sit in. */
   .cta__body { gap: 2.5rem; }
-  .cta__heading { max-width: 11em; }
 
   .case__quote-wrap { padding: 3.5rem 2rem 2.5rem; min-height: 0; }
   .quote { font-size: 1.5rem; }
@@ -3296,7 +3300,6 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   .hero__media { height: calc(clamp(9rem, 25svh, 13.5rem) + var(--hero-band-above, 0px)); }
   .hero__heading { font-size: 2.14rem; }
   .hero:not(.hero--split, .hero--centred) .hero__heading { font-size: 2.625rem; }
-  .cta__heading { font-size: 2.5rem; }
   /* the marks' names too small to read on a phone: the marks alone */
   /* Held to a share of the height, as on tablet, for a phone on its side. */
   .approach__card-h { font-size: min(3.0938rem, 15svh); }
@@ -3348,6 +3351,13 @@ html[data-line-reveal]:not([data-draft]) [data-split="heading"][data-scramble-pe
    nothing about the heading's lines changes) */
 .scramble-layer { position: absolute; top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
 .scramble-layer__glyph { position: absolute; top: 0; left: 0; white-space: pre; opacity: 0; }
+/* (2026-12-01) the letters' spans are taken out as the scramble ends, so
+   they never take the pointer: a press on one let go after it had gone
+   made no click, and a card whose title was still coming in did not
+   open. The heading round them, which stays, takes it (as the text
+   links' boxes, nav-link.css). */
+.scramble-char,
+.scramble-run { pointer-events: none; }
 /* A line's mask (SplitText's, for the headings and the testimonial
    quotes) is one line box tall, and clips. The display face's glyphs
    reach past a tight line

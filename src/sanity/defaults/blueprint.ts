@@ -68,7 +68,7 @@ export const blueprintPage = {
     tagline: 'Investment',
     heading: 'Start here',
     lede: 'Eight weeks, tailored to your practice’s scale and complexity.',
-    email: 'hello@addd.studio',
+    email: 'info@addd.io',
     address: 'London, United Kingdom',
     // the form's words
     nameLabel: 'Name',

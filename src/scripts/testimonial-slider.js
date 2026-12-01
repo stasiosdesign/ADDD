@@ -11,7 +11,8 @@
    their masks one after another, each from a line's depth below and
    from nothing, and goes as the same runs backwards, last line first.
    A change runs the one quote out and then the next in, and takes no
-   other change until it has; the controls wrap round. Everything that
+   other change until it has (a press meanwhile is held and played as it
+   ends, 2026-12-01); the controls wrap round. Everything that
    changes with the quote changes the same way, in the same run: the
    count's number and the attribution split into masked lines that rise
    a beat behind the quote's, and the logo rising in a mask of its own
@@ -102,6 +103,11 @@ export function mountTestimonialSlider(root, { reducedMotion = false, still = fa
     quotes.forEach((_, i) => show(i, i === current));
     if (plain) gsap.set(quotes, { clearProps: "opacity" });
     runs.forEach((run, i) => run?.progress(i === current && revealed ? 1 : 0));
+    if (held !== null) {
+      const next = held;
+      held = null;
+      goTo(next);
+    }
   }
 
   if (!plain) {
@@ -206,8 +212,18 @@ export function mountTestimonialSlider(root, { reducedMotion = false, still = fa
     root.style.removeProperty("--slider-spare");
   });
 
-  function goTo(next) {
-    if (change || total < 2) return;
+  // A press that comes while a change is still running is held and
+  // played as that change ends (2026-12-01): it was dropped, so a second
+  // press in quick succession, or one just after the slider had moved on
+  // by itself, did nothing, and the control read as not answering. Only
+  // the latest press is held; the slider still runs one change at a time.
+  let held = null;
+  function goTo(next, { press = false } = {}) {
+    if (total < 2) return;
+    if (change) {
+      if (press) held = next;
+      return;
+    }
     next = (next + total) % total;
     if (next === current) return;
     const from = current;
@@ -324,14 +340,14 @@ export function mountTestimonialSlider(root, { reducedMotion = false, still = fa
     const onFocus = () => button.matches(":focus-visible") && light();
     const onBlur = () => dim();
     const onClick = () => {
-      goTo(current + way);
+      goTo(current + way, { press: true });
       arm();
     };
     const onKey = (e) => {
       const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
       if (!step) return;
       e.preventDefault();
-      goTo(current + step);
+      goTo(current + step, { press: true });
       arm();
     };
     button.addEventListener("pointerenter", onEnter);
@@ -354,6 +370,7 @@ export function mountTestimonialSlider(root, { reducedMotion = false, still = fa
 
   return {
     destroy() {
+      held = null;
       change?.kill();
       change = null;
       runs.forEach((run) => run?.kill());

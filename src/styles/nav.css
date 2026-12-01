@@ -1192,6 +1192,13 @@ a.resource-tile::after {
      drawer unrolls, out once it has rolled back up */
   .mega-nav[data-menu-open="true"] .mega-nav__bar { background-color: var(--nav-bg); transition-delay: 0s; }
   .mega-nav__container { padding: .5em; box-sizing: border-box; }
+  /* (2026-12-01) With the menu shut, the ring round the block passes the
+     pointer to the page showing through it: it took every tap there, a
+     strip round the bar where a link could be seen and not touched. The
+     block (and what the menu opens) still takes its own. */
+  .mega-nav[data-menu-open="false"],
+  .mega-nav[data-menu-open="false"] :is(.mega-nav__bar, .mega-nav__container) { pointer-events: none; }
+  .mega-nav[data-menu-open="false"] .mega-nav__container > * { pointer-events: auto; }
   .mega-nav__bar-start { background-color: #0a0a0a; border-radius: var(--radius); }
   .mega-nav__bar-logo { width: auto; padding: 0 1.25em; background-color: transparent; color: var(--c-white); }
   .mega-nav__bar-logo-mark { width: 3em; }

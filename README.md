@@ -256,6 +256,52 @@ Setting it up (once):
    its signing secret (`whsec_…`) into Vercel as `BEEHIIV_WEBHOOK_SECRET`
    (Production), then redeploy production once so the function has it.
 
+## Forms (enquiries)
+
+The site's conventional forms, the Contact page's enquiry and the
+Technology Blueprint's (the newsletter and report sign-ups are beehiiv's:
+"Newsletter" above), are ready for a form platform that hasn't been chosen
+yet (2026-12-01). Nothing of any platform is in the site:
+
+- **The pages** (`contact.astro`, `technology-blueprint.astro`): plain
+  forms, `action="/api/enquiry"` and `data-form="contact"` /
+  `"blueprint"`, each field with its `name`, label, `required` and an error
+  under it (`data-error-for`), and a hidden field only a bot fills in
+  (`website`). The words (labels, errors, the messages) are in the Studio:
+  the Contact page document's form section serves both forms.
+- **The script** (`src/scripts/enquiry-form.js`): checks every required
+  field by its kind before anything is sent, posts the form as JSON, and
+  says exactly what happened: sending (the button disabled, the form
+  `aria-busy`), sent, not connected yet (nothing sent; the email address
+  to write to instead), fields the server refused (marked as its own are),
+  unconfirmed (no clear answer: it may have arrived), or failed.
+- **The server** (`api/enquiry.js`, a Vercel Function; tests:
+  `test/enquiry.test.mjs`): checks the submission again (`FORMS`: each
+  form's fields and which are required; `LIMITS`), refuses other sites and
+  bots, and hands a plain submission to the platform:
+  `{ form, name, email, topic?, message, consent?, page, site, submittedAt }`.
+  It says "sent" only when the platform answered with success.
+
+**Once a platform is chosen**, in Vercel (Production and Preview):
+
+1. `FORMS_ENDPOINT`: the platform's submission endpoint or webhook address
+   (Formspree, Basin, Getform, a Make or Zapier webhook, a CRM's intake
+   URL...). That alone switches the forms on; until then they say they
+   aren't connected, and nothing is sent.
+2. `FORMS_ENDPOINT_TOKEN` if the platform wants a bearer token, and
+   `FORMS_FORMAT=form` if it takes url-encoded fields rather than JSON.
+3. A platform with an API of its own shape (HubSpot's Forms API, say):
+   change `deliver()` in `api/enquiry.js` to map the submission to it; nothing
+   else changes.
+4. On the platform: the notification email (who receives enquiries), the
+   reply-to as the sender's email, spam filtering, and how long
+   submissions are kept (the privacy policy should name the platform as a
+   processor).
+5. Test one real submission on staging, then on the live site.
+
+A new form: its fields named as above, `data-enquiry-form`, `action` and
+`data-form="<id>"`, and a line for it in `FORMS`.
+
 ## Vercel
 
 - One project, `addd`, connected to `stasiosdesign/ADDD`; production branch
@@ -921,8 +967,7 @@ and the shader disk cache (which the scripts can disable) hides it.
   (#1E6EF3): its container (and the nav while it is the page marked on
   `<html>`) sets `--c-red` to it, so every red accent there, the diagrams'
   highlights included, is the blue, and the wipe into the page is blue. It
-  goes with the page; every other page keeps the red. The footer keeps its
-  red ground (`--c-red-brand`).
+  goes with the page; every other page keeps the red.
 - **Homepage FAQ** — near the foot of the homepage, in place of the old
   fit comparison (`index.astro` "8. FAQ"): a large heading on Grid Columns
   1–5 and the questions on Grid Columns 7–12 (`Accordion.astro`, variant
@@ -1084,25 +1129,27 @@ and the shader disk cache (which the scripts can disable) hides it.
   negative margin, so no label moves; focus adds a ring. With reduced motion
   the line simply shows. Buttons, cards, the logo and the social marks keep
   their own hovers.
-- **Footer** — the nav bar unfolded (2026-11-30): `Footer.astro`, outside
-  the container, after it, so it persists as the nav does;
-  `FooterDock.astro`, the stretch of scroll each page ends in; and
-  `src/scripts/footer-dock.js` (styles: `footer.css`). Over that run the
-  screen goes black round the bar, the bar takes its light state and draws
-  in towards the middle to a compact white card's width, its middle items
-  folding away into it (`--nav-fold`), comes down to where the card
-  stands, and the card unfolds out of its foot with everything the bar's
-  toggles held laid open: the services large, the resources and the
-  studio's pages small beside them, contact and the newsletter under a
-  hairline, and a slim strip under the card with the platforms (text
-  links) and the legal pages. Every step is a function of the run's
-  progress, eased after the scroll, so it runs back exactly; a card taller
-  than the screen (a phone's) is read by the scroll after the run. With
-  reduced motion it fades instead. The card spans eight Grid Columns
-  (ten at 992–1199px, four of six on a tablet, all four on a phone).
-  While it runs the nav is told (`setNavDocked`, nav.js): it stays in view
-  and takes the light state. Without the script it is a plain footer at
-  the end of the document.
+- **Footer** — the nav bar drawn in over the footer (2026-11-30; fifth
+  pass, simpler, 2026-12-01): `Footer.astro`, outside the container,
+  after it, so it persists as the nav does; `FooterDock.astro`, the
+  screen-tall stretch of scroll each page ends in; and
+  `src/scripts/footer-dock.js` (styles: `footer.css`). The footer lies
+  fixed under the page on a light grey ground that never moves, dark
+  modules on it with the Services dropdown's narrow seams: the services
+  large, the resources and the studio's pages beside them, contact and
+  the newsletter under them, the legal pages and the platforms along the
+  foot. Over the run the page slides off it, one for one with the scroll
+  (two transforms: the footer moved down to the page's edge, its frame
+  back up), while the bar, already dark as the black closing call came
+  up (`data-nav-dark-ahead`), draws in over it to the modules' width
+  without moving up or down, its middle items folding away
+  (`--nav-fold`), eased after the scroll so it runs back exactly. A
+  footer taller than the screen (a phone's) is read by the scroll after
+  the run. With reduced motion the bar is set in place at once. The
+  modules span eight Grid Columns (ten at 992–1199px, all four below
+  992px). While it runs the nav is told (`setNavDocked`, nav.js): it
+  stays in view and dark. Without the script it is a plain footer at the
+  end of the document.
 - **12-Column Grid** — the layout reference. Shift + G toggles the overlay
   (`src/components/ColumnGrid.astro`), at once, with no animation; it
   always starts hidden, is faint (a 9% fill a column, half-strength edge

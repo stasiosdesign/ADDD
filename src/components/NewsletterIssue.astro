@@ -11,7 +11,10 @@
       (2026-11-30: it was cropped to a band across the whole window, and
       beehiiv's pictures are mostly banners with words on them, which the
       crop cut through); none at all when the post has no picture of its
-      own, rather than an empty band;
+      own, rather than an empty band; (2026-12-01) across the whole frame,
+      Grid Columns 1–12;
+    - (2026-12-01) where the words open on a picture (the masthead banner),
+      that picture across the rows' whole width over them (post-lead);
     - its content in rows, one per section (src/newsletter/sections.ts): a
       rule across, the section's heading on the left, its words on the
       right, as written in beehiiv in the site's prose styles (pages.css,
@@ -45,6 +48,23 @@ const readTime = post.readTime ? `${post.readTime.replace(/ minutes?$/, " min")}
 // its content in rows, each a heading beside its words; the partner's or
 // sponsor's set apart on a panel (src/newsletter/sections.ts)
 const sections = post.html ? await postSections(post.html) : [];
+// (2026-12-01) the issue's lead picture: where its words open on a picture
+// (beehiiv's masthead banner, most often, in about half the issues), that
+// picture taken out of the words and set across the rows' whole width,
+// Grid Columns 1–9, as the email sets it across its own; in the words it
+// stood at its own small size, an inset in the column's middle. Only an
+// opening section with no heading and no partner's panel: anywhere else a
+// picture belongs to the words around it. Its link, if it had one, kept.
+const LEAD = /^\s*((?:<div>\s*)*)(<a\s[^>]*>)?\s*(<img\s[^>]*>)\s*(<\/a>)?/i;
+const lead = (() => {
+  const first = sections[0];
+  if (!first || first.heading || first.partner) return null;
+  const match = LEAD.exec(first.html);
+  if (!match || Boolean(match[2]) !== Boolean(match[4])) return null;
+  // what is left of its wrappers, emptied, goes with it
+  first.html = (match[1] + first.html.slice(match[0].length)).replace(/<div>\s*<\/div>/g, "");
+  return `${match[2] ?? ""}${match[3]}${match[2] ? "</a>" : ""}`;
+})();
 // the people who write the posts, as their card shows them; anyone else is
 // named alone
 const AUTHORS: Record<string, { photo: string; position: string; line: string }> = {
@@ -105,10 +125,12 @@ const related = given ?? ((await newsletterPosts()) ?? [])
 
     <div class="post-body">
       <div class="post-body__rows">
-        {sections.length ? sections.map((part) => (
-        <section class:list={["post-section", { "is--untitled": !part.heading, "is--partner": part.partner }]}>
+        {sections.length ? sections.map((part, i) => (
+        <section class:list={["post-section", { "is--untitled": !part.heading, "is--partner": part.partner, "has--lead": i === 0 && lead }]}>
           {part.heading ? <h2 class="post-section__title" set:html={part.heading} /> : <span aria-hidden="true"></span>}
-          <div class="prose is--newsletter" set:html={part.html} />
+          {i === 0 && lead && <figure class="post-lead" set:html={lead} />}
+          {/* (no words left beside the lead picture: no empty column under it) */}
+          {(i > 0 || !lead || /<(img|iframe|video|table|svg)\b/i.test(part.html) || part.html.replace(/<[^>]*>|&nbsp;|\s/g, "")) && <div class="prose is--newsletter" set:html={part.html} />}
         </section>
         )) : (
         <section class="post-section is--untitled">

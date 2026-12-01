@@ -146,6 +146,24 @@ export const report = defineType({
       title: 'How to get it',
       type: 'object',
       options: {collapsible: true, collapsed: false},
+      // A way to get it with nothing behind it (2026-12-01, the integrations
+      // audit): the page can only send the reader to the Contact page, which
+      // reads as a broken button ("data-shifts-2026" on staging: beehiiv,
+      // with no form and no automation). A warning, so a draft can be saved.
+      validation: (rule) =>
+        rule
+          .custom((access: {method?: string; beehiivAutomation?: {id?: string}; beehiivForm?: string; hubspotPortal?: string; hubspotForm?: string; href?: string} | undefined) => {
+            const method = access?.method
+            if (!method) return true
+            if (method === 'beehiiv' && !access?.beehiivAutomation?.id && !access?.beehiivForm?.trim())
+              return 'Choose a beehiiv automation or paste beehiiv’s form: without one, the button sends readers to the Contact page.'
+            if (method === 'hubspot' && (!access?.hubspotPortal?.trim() || !access?.hubspotForm?.trim()))
+              return 'Add the HubSpot portal and form IDs: without them, the button sends readers to the Contact page.'
+            if ((method === 'buy' || method === 'link') && !access?.href?.trim())
+              return 'Add the link: without it, the button sends readers to the Contact page.'
+            return true
+          })
+          .warning(),
       fields: [
         defineField({
           name: 'method',
@@ -192,7 +210,7 @@ export const report = defineType({
           // shown again (2026-11-19): reports still use one
           hidden: ({parent}) => parent?.method !== 'beehiiv' && !parent?.beehiivForm,
         }),
-        defineField({name: 'beehiivHeight', title: 'Form height', type: 'number', description: 'Pixels (240 if empty).', hidden: ({parent}) => !parent?.beehiivForm}),
+        defineField({name: 'beehiivHeight', title: 'Form height', type: 'number', description: 'Pixels while the form loads (240 if empty); it then takes the form’s own height.', hidden: ({parent}) => !parent?.beehiivForm}),
         defineField({name: 'hubspotRegion', title: 'HubSpot region', type: 'string', options: {list: ['na1', 'eu1']}, hidden: ({parent}) => parent?.method !== 'hubspot'}),
         defineField({name: 'hubspotPortal', title: 'HubSpot portal ID', type: 'string', hidden: ({parent}) => parent?.method !== 'hubspot'}),
         defineField({name: 'hubspotForm', title: 'HubSpot form ID', type: 'string', hidden: ({parent}) => parent?.method !== 'hubspot'}),

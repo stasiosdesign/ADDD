@@ -779,6 +779,8 @@ window.addEventListener("popstate", event => {
   if (!barba.transitions.isRunning) return;
   event.stopImmediatePropagation();
   heldHistoryStep = event;
+  // (a link held before it gives way to it: heldLink, below)
+  heldLink = null;
 });
 
 function replayHeldHistoryStep() {
@@ -791,6 +793,46 @@ function replayHeldHistoryStep() {
 
 barba.hooks.after(replayHeldHistoryStep);
 barba.hooks.afterOnce(replayHeldHistoryStep);
+
+// A link clicked while a transition is still running is held, likewise,
+// and followed once it has finished (2026-12-01). Barba drops such a click
+// (preventRunning, below), and a transition runs on for a while after
+// its page can be seen and clicked: the wipe lifting off it, and a
+// document load's reveal or intro, a second and more in all. The bar
+// stays clickable all through it. A link clicked then did nothing at all.
+// Registered after the nav (initNav, below), so a link the nav or the
+// glide to a place on the page has already answered is left alone
+// (defaultPrevented), and ahead of barba.init(), so it sees the click
+// before Barba stops it. Only the last such click is kept; a history step
+// taken after it wins, as one taken before it loses.
+let heldLink = null;
+
+function holdLinkClick(event) {
+  if (!barba.transitions.isRunning || event.defaultPrevented) return;
+  const link = event.target.closest?.("a[href]");
+  // one Barba leaves to the browser (a new tab, another site, a download,
+  // the page already open) is no navigation of Barba's to hold
+  if (!link || barba.prevent?.checkLink?.(link, event, link.href)) return;
+  // The wipe takes no pointer of its own (transition.css), so a click on
+  // it reaches the page it hides: that is no link anyone saw. Only what
+  // stands clear of it, as it lifts off the new page, is held.
+  const cover = wipe.panel.getBoundingClientRect();
+  if (getComputedStyle(wipe.panel).visibility !== "hidden" && event.clientY >= cover.top && event.clientY < cover.bottom) return;
+  heldLink = link;
+  heldHistoryStep = null;
+}
+
+function replayHeldLink() {
+  if (!heldLink) return;
+  const link = heldLink;
+  heldLink = null;
+  // (a second click on the link that started this transition: there)
+  if (isSamePage(link.href)) return;
+  setTimeout(() => barba.go(link.href, link));
+}
+
+barba.hooks.after(replayHeldLink);
+barba.hooks.afterOnce(replayHeldLink);
 
 // The nav, the Contact button, the layout grid and the scrollbar live
 // outside the Barba container, so they survive every navigation and are
@@ -805,6 +847,9 @@ initSignupForms(document);
 initSubscribeDialog();
 initColumnGrid();
 initScrollbar();
+// a link clicked mid-transition, held (see heldLink): after the nav's own
+// click handlers, before Barba's
+document.addEventListener("click", holdLinkClick);
 
 barba.init({
   debug: false,

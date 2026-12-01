@@ -68,7 +68,9 @@ const SOCIAL: { name: string; href: string; paths: string[]; viewBox?: string }[
 ];
 ---
 <footer class="site-footer" data-footer data-ground="dark" {...SITE_SCOPE}>
-  <!-- the red round it all -->
+  <!-- the frame: the footer where the page has moved off it, its ground
+       a fixed light grey round the modules (footer-dock.js) -->
+  <div class="site-footer__frame" data-footer-frame>
   <div class="site-footer__ground" data-footer-ground aria-hidden="true">
     <span class="site-footer__dots dot-grid" data-footer-dots></span>
   </div>
@@ -143,5 +145,6 @@ const SOCIAL: { name: string; href: string; paths: string[]; viewBox?: string }[
         ))}
       </ul>
     </div>
+  </div>
   </div>
 </footer>

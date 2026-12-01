@@ -63,6 +63,12 @@
 .nav-scramble__char {
   display: inline-block;
   white-space: pre;
+  /* (2026-12-01) never the pointer's target: the boxes are taken out as
+     the band ends (the label put back as text), and a press that landed
+     on one and was let go after it had gone made no click at all, so a
+     link clicked within half a second of the pointer reaching it often
+     did nothing. The label round them, which stays, takes the press. */
+  pointer-events: none;
 }
 .nav-scramble__char.is--swapped {
   text-align: center;

@@ -237,7 +237,10 @@ export function mountStickyTitle(wrap) {
     const around = [...wrap.querySelectorAll('[data-sticky-title="around"] [data-float-mark]')];
     if (around.length) masterTl.fromTo(around, { opacity: DIM }, { opacity: 1, duration: WORD_IN, ease: WORD_EASE, stagger: { amount: REVEAL, from: "random" } }, 0);
     const after = wrap.querySelector('[data-sticky-title="after"]');
-    if (after) masterTl.fromTo(after, { opacity: DIM }, { opacity: 1, duration: WORD_IN, ease: WORD_EASE }, `-=${WARM_SETTLE}`);
+    // (by autoAlpha, 2026-12-01: what stands there is a button, which,
+    // faded to nothing by opacity alone, still took a click where nothing
+    // showed, ahead of the statement)
+    if (after) masterTl.fromTo(after, { autoAlpha: DIM }, { autoAlpha: 1, duration: WORD_IN, ease: WORD_EASE }, `-=${WARM_SETTLE}`);
     // a run of statements holds the last a moment to be read; a single one
     // is whole a little before it lets go (END_HOLD)
     if (headings.length > 1) masterTl.to({}, { duration: HOLD });
@@ -378,7 +381,7 @@ export function mountStickyTitle(wrap) {
       const marks = wrap.querySelectorAll("[data-sticky-title-mark]");
       if (marks.length) gsap.set(marks, { clearProps: "clipPath,opacity" });
       if (above) gsap.set(above, { clearProps: "opacity" });
-      if (after) gsap.set(after, { clearProps: "opacity" });
+      if (after) gsap.set(after, { clearProps: "opacity,visibility" });
       if (around.length) gsap.set(around, { clearProps: "opacity" });
       if (rule) {
         ScrollTrigger.removeEventListener("refresh", measureLead);
