@@ -1195,8 +1195,11 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   .logo-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 /* from a phone on its side to a tablet, five across as on desktop: two
-   columns made a wall five rows tall, mostly empty band (2026-11-29) */
-@media screen and (min-width: 600px) and (max-width: 991px) {
+   columns made a wall five rows tall, mostly empty band (2026-11-29);
+   from 480px, the phone-on-its-side range's own start (2026-12-01: from
+   600, 480–599 kept the two columns, a wall of 180px cards a screen and
+   a half tall) */
+@media screen and (min-width: 480px) and (max-width: 991px) {
   .logo-wall { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 /* Logo Wall Cycle (logo-wall-cycle.js): every card shows, and two at a
@@ -2079,13 +2082,19 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
    ------------------------------------------------------------ */
 /* Straight after the service deck, in the page's own scroll, with no
    transition between them, on its own ground. Set off from the band
-   above it by a section step and a half, so it reads as its own
-   chapter: room inside the section (--slider-above), not a margin
-   outside it, so the rule can run up through it to the band. */
+   above it and the section after it by a section step and a half, so it
+   reads as its own chapter: room inside the section (--slider-room), not
+   a margin outside it, so the rule can run through it to both edges.
+   The same room above and below (2026-12-01, at the user's word: the
+   foot had only --slider-pad, the top this room as well, so the foot
+   read about half the top, least of all under the longest quote). The
+   content's edges inside it are fixed whatever the quote: the count and
+   the logo at the top, the attribution and the controls at the foot,
+   so the ink stands the same distance from both edges every time. */
 .testimonials {
   /* (2026-11-30, at the user's word) a little less room over and round the
      quote: half a step less above, a fifth less inside */
-  --slider-above: calc(var(--sec-lg) + var(--sec-md) * 0.5);
+  --slider-room: calc(var(--sec-lg) + var(--sec-md) * 0.5);
   /* the section's ground, and its buttons' block a step off it: one
      place, so the ground behind the logo and the controls (opening the
      rule round them) is always the section's own, whatever a page sets it
@@ -2096,7 +2105,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   --slider-ground: var(--c-white);
   --slider-block: var(--c-light-bg);
   position: relative;
-  padding-top: var(--slider-above);
+  padding-block: var(--slider-room);
   background: var(--slider-ground);
 }
 /* the section after it, a step under the page's off-white (its patches
@@ -2138,7 +2147,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   display: grid;
   grid-template-columns: subgrid;
   align-content: start;
-  padding: var(--slider-pad) 0 var(--slider-foot, var(--slider-pad));
+  padding: var(--slider-pad) 0;
 }
 /* a stack: every member in the one cell, the cell the size of the
    largest */
@@ -2189,10 +2198,16 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 .testimonial-slider__credits {
   grid-column: 1 / -1;
   grid-row: 3;
-  /* under it, what the quote showing leaves of the longest quote's
-     height (testimonial-slider.js), so the section keeps one height */
-  margin: 3rem 0 var(--slider-spare, 0px);
+  /* over it, what the quote showing leaves of the longest quote's height
+     (testimonial-slider.js), so the section keeps one height and the
+     attribution one place, at the foot, as it has below 992px: the
+     spare under it left the foot's room growing and shrinking with the
+     quote (2026-12-01) */
+  margin: calc(3rem + var(--slider-spare, 0px)) 0 0;
 }
+/* each on the stack's foot, so a one-line attribution ends where a
+   two-line one does (DMWR's stood a line short of the foot) */
+.testimonial-slider__credits > .testimonial-slider__credit { align-self: end; }
 .testimonial-slider__credit {
   display: flex;
   flex-direction: column;
@@ -2237,15 +2252,15 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   justify-content: flex-start;
   gap: var(--slider-controls-gap, 4.5rem);
   align-items: flex-start;
-  padding: var(--slider-pad) 0 var(--slider-foot, var(--slider-pad));
+  padding: var(--slider-pad) 0;
 }
 /* the site's dotted rule, stood upright on the line, from the section's
    top (the band above) to its foot (the section after) */
 .testimonial-slider__side::before {
   content: "";
   position: absolute;
-  top: calc(-1 * var(--slider-above, 0px));
-  bottom: 0;
+  top: calc(-1 * var(--slider-room, 0px));
+  bottom: calc(-1 * var(--slider-room, 0px));
   left: -1px;
   width: 2px;
   background: var(--dotted-rule-vertical);
@@ -2343,7 +2358,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
    a row of the logo at its start and the controls, side by side, at its
    end, as standing it divides the two sides from 992px. */
 @media screen and (max-width: 991px) {
-  .testimonials { --slider-above: var(--sec-lg); }
+  .testimonials { --slider-room: var(--sec-lg); }
   .testimonial-slider__main { grid-column: 1 / -1; padding-bottom: 0; }
   .testimonial-slider__side {
     grid-column: 1 / -1;
@@ -2352,7 +2367,7 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
     justify-content: space-between;
     align-items: center;
     margin-top: 2.5rem;
-    padding: 2.5rem 0 var(--slider-foot, var(--slider-pad));
+    padding: 2.5rem 0 var(--slider-pad);
   }
   /* the rule across the grid, from Grid Column 1 to the last */
   .testimonial-slider__side::before {
@@ -2837,6 +2852,13 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   pointer-events: auto;
   transition: opacity 0.45s ease, translate 0.6s var(--ease-osmo), visibility 0s;
 }
+/* (2026-12-01, the responsive pass) a phone on its side, or any screen
+   this short: the floating button would cover a large share of every
+   section, so it stays away; the bar's Contact and each page's own
+   booking sections are the way to book there */
+@media (orientation: landscape) and (max-height: 520px) {
+  .book-float.is--shown { opacity: 0; visibility: hidden; pointer-events: none; }
+}
 .book-float .action-button.is--frame {
   /* a few per cent over the site's button (action-button.css), every
      measure of it together */
@@ -3001,6 +3023,16 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   .cta__body { gap: 2rem; }
   .cta .actions .action-button { min-height: 3.25rem; min-width: min(100%, 15rem); }
 }
+/* A phone on its side (2026-12-01): the tablet's call, its tiles a row
+   over and under the words, was two screens tall at 390px (775px), so
+   its heading and its button were never on the screen together, and the
+   footer's red came down as soon as its foot was reached. Here it is the
+   screen's height: the words in the middle, the tiles beside them where
+   the width leaves a free cell (cta-tiles.js sets them aside where it
+   does not). */
+@media (max-width: 991px) and (max-height: 520px) and (orientation: landscape) {
+  .cta { min-height: max(100svh, 22rem); padding-block: 4.5rem; }
+}
 @media (max-width: 991px) {
   .cta .cta__dots.dot-grid { --dot-pitch: 0.868rem; }
 }
@@ -3098,10 +3130,12 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
      choices, the legal pages' contents and the Stack Diagnostic's view
      toggle take a full row each. */
   .mega-nav__bar-end-cta { position: relative; }
+  /* the bar's height, 55–62px, and halfway into the gap to the menu
+     button (it was 40px at 320, the bar's ring left out: 2026-12-01) */
   .mega-nav__bar-end-cta::after {
     content: "";
     position: absolute;
-    inset: -0.375em 0;
+    inset: -0.875em -0.1875em;
   }
   html:root .action-button:not(.is--pill) { --action-button-height: max(2.5rem, 44px); }
   .dots { gap: 1.25rem; }
@@ -3273,6 +3307,14 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
 
 @media (max-width: 479px) {
   .approach__card-h { font-size: min(3rem, 15svh); }
+}
+/* A phone on its side (2026-12-01): the band's floor, 11rem, was nearly
+   half of a 390px screen, and the first screen showed one line of the
+   headline. A quarter of the height here, so the headline is on the
+   first screen with its band. */
+@media (max-width: 991px) and (max-height: 520px) and (orientation: landscape) {
+  .hero__media { height: calc(clamp(5.5rem, 25svh, 20rem) + var(--hero-band-above, 0px)); }
+  .hero__grid { margin-top: 1.75rem; }
 }
 
 /* ============================================================
@@ -3703,6 +3745,49 @@ html[data-line-reveal]:not([data-draft]) [data-split="heading"][data-scramble-pe
   .service-tabs__media {
     aspect-ratio: 9 / 6;
     border-radius: 0 0 var(--radius) var(--radius);
+  }
+}
+/* In the flow (not stuck: below 992px, or a screen too short to hold the
+   panel) the numbers are the only way through the statements, pressed
+   rather than scrolled past (2026-12-01, the responsive pass): drawn at
+   a fingertip's width, a little apart, and as tall as a thumb needs on a
+   touch screen, the same squares a size up. */
+@media not all and (min-width: 992px) and (min-height: 540px) {
+  .service-tabs__nav { gap: 0.375rem; }
+  .service-tabs__pos {
+    width: max(44px, 2.75rem);
+    height: max(34px, 2.125rem);
+    font-size: max(12px, 0.75rem);
+  }
+}
+/* A screen on its side below 992px (wider than 4:3: a phone turned, a
+   small tablet): the two halves side by side again, as from 992px, in the
+   flow, so the panel fits the screen's height rather than standing two
+   screens tall (2026-12-01) */
+@media screen and (max-width: 991px) and (min-aspect-ratio: 4/3) {
+  .service-tabs__panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .service-tabs__copy {
+    margin: 0 -1px 0 0;
+    padding: 2rem 1.5rem 1.5rem;
+    border-radius: var(--radius) 0 0 var(--radius);
+  }
+  .service-tabs__statement { font-size: 1.625rem; }
+  .service-tabs__media {
+    aspect-ratio: 4 / 3;
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+}
+@media (pointer: coarse) and (max-width: 991px), (pointer: coarse) and (max-height: 539px) {
+  .service-tabs__pos { overflow: visible; }
+  .service-tabs__pos-fill { border-radius: inherit; }
+  .service-tabs__pos::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 44px;
+    transform: translateY(-50%);
   }
 }
 @media screen and (max-width: 767px) {

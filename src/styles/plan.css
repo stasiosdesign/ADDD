@@ -14,9 +14,10 @@
    Sizes are the reference's, measured at 1440 (its panels 442px wide),
    scaled to these panels (Grid Columns 2–6 and 7–11, about 560px):
    × 1.26, then rounded to the site's rem steps. The corners are the
-   reference's understated rounding, softer than the site's 2px
-   (--radius), at the user's word for this section: --plan-panel-r and
-   --plan-control-r set them.
+   site's own (styles.css): the panels on --radius, the controls and
+   chips on them on --radius-sm (2026-12-01, at the user's word: the
+   reference's 10px and 5px read as too rounded beside the rest of the
+   site). --plan-panel-r and --plan-control-r name them for this section.
    ============================================================ */
 
 .plan-section {
@@ -26,10 +27,9 @@
   --plan-line: rgba(10, 10, 10, 0.12);
   /* the PlanNext panels' own corners (the Software & Licensing Audit's
      too); under a price card they take the panels' (below) */
-  --plan-r: 4px;
-  --plan-r-sm: 3px;
-  --plan-panel-r: 10px;
-  --plan-control-r: 5px;
+  --plan-r: var(--radius);
+  --plan-panel-r: var(--radius);
+  --plan-control-r: var(--radius-sm);
   background: var(--plan-ground);
 }
 .plan {
@@ -184,7 +184,7 @@
   margin: var(--plan-pad) var(--plan-pad) 0;
   padding: 0.3125rem;
   background: rgba(10, 10, 10, 0.07);
-  border-radius: calc(var(--plan-control-r) + 0.3125rem);
+  border-radius: var(--plan-panel-r);
 }
 .plan__glider {
   position: absolute;
@@ -466,7 +466,7 @@
   height: 1.125rem;
   margin: 0.08em 0 0;
   background: var(--plan-field);
-  border-radius: 3px;
+  border-radius: var(--plan-control-r);
   cursor: pointer;
 }
 .plan-card__signup .rp-form__consent input::after {

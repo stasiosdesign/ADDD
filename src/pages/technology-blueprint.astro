@@ -181,8 +181,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
         <ActionButton href={t("delivery.buttonHref")} variant="secondary"><span data-page-field="delivery.button">{t("delivery.button")}</span></ActionButton>
       </div>
       <div class="roadmap__run">
-        <StageTimeline id="blueprint-stages" timeline={timeline} field="delivery.timeline" dark keyField="delivery"
-          keyLabels={{ addd: t("delivery.keyAddd"), you: t("delivery.keyYou"), optional: t("delivery.keyOptional") }} />
+        <StageTimeline id="blueprint-stages" timeline={timeline} field="delivery.timeline" dark />
       </div>
     </div>
   </section>

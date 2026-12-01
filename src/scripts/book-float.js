@@ -27,9 +27,27 @@ export function initBookFloat(container) {
   container.querySelectorAll("[data-book-float]").forEach((root) => {
     if (root.bookFloat) return;
     const button = root.querySelector("[data-booking-open]");
-    const hero = root.parentElement?.querySelector(":scope > section");
+    // the page's opening: the first thing in <main> that takes room,
+    // whatever it is (the Blueprint's hero is held in a wrapper, so the
+    // first <section> was What We Look At, four screens on, until
+    // 2026-12-01)
+    const hero = [...(root.parentElement?.children ?? [])].find((el) => el !== root && el.offsetHeight > 0);
     const end = container.querySelector(root.dataset.bookFloatUntil || ".faq-call, .book-call, .cta, .footer-dock");
     if (!button || !hero || !document.getElementById(button.dataset.bookingOpen)) return;
+
+    // Where the button stands on the screen, shown: read off its own
+    // stylesheet (its offset from the foot and its height), never off its
+    // box. A fixed element is held to the screen only while nothing round
+    // it is transformed; while a navigation's enter animation moves the
+    // page, it is held to the page instead, and its box reads some
+    // 10,000px down. Measured then (a refresh can fall mid-animation), the
+    // end came out ahead of the start and the call never showed after a
+    // navigation (2026-12-01). Its hidden state's lift is left out too.
+    const place = () => {
+      const height = root.offsetHeight;
+      const top = window.innerHeight - (parseFloat(getComputedStyle(root).bottom) || 0) - height;
+      return { top, height };
+    };
 
     // ---- the ground under it ------------------------------------------
     let grounds = null;
@@ -44,7 +62,7 @@ export function initBookFloat(container) {
       onLine.clear();
       grounds = findGrounds(container);
       // the line: one pixel tall, across the middle of the button
-      const box = button.getBoundingClientRect();
+      const box = place();
       const y = Math.round(box.top + box.height / 2);
       observer = observeLine(y, (entries) => {
         entries.forEach((e) => (e.isIntersecting ? onLine.add(e.target) : onLine.delete(e.target)));
@@ -58,9 +76,12 @@ export function initBookFloat(container) {
       if (on && !grounds) watch();
       root.classList.toggle("is--shown", on);
     };
-    // how far over the screen's foot the end must stay: the button's
-    // height and its room under it, and a little more
-    const clear = () => Math.round(window.innerHeight - button.getBoundingClientRect().top + CLEAR);
+    // how far over the screen's foot the end is when the call goes: CLEAR
+    // under the button's top, so it leaves as the end's edge comes up
+    // under it, never once the end has risen past it (the sign was the
+    // other way round until 2026-12-01, and the call stood over the
+    // closing CTA's top for its own height and more)
+    const clear = () => Math.round(window.innerHeight - place().top - CLEAR);
     const trigger = ScrollTrigger.create({
       trigger: hero,
       start: FROM,

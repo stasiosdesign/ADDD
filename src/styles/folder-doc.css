@@ -61,7 +61,12 @@
   bottom: 0;
   left: 0;
   right: 0;
-  width: min(50rem, 100% - 2 * var(--grid-margin));
+  /* room either side for the close button beside it (its width and its
+     gap), so on a tablet or a phone on its side, where the paper would
+     otherwise run to the margins, the button stays on the screen
+     (2026-12-01: at 768 to 900px it stood half off the right edge) */
+  --doc-close: max(44px, 2.5rem);
+  width: min(50rem, 100% - 2 * var(--grid-margin) - 2 * (var(--doc-close) + 0.75rem));
   margin: 0 auto;
 }
 
@@ -69,7 +74,7 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: 2px 2px 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
   background-color: var(--doc-paper);
   box-shadow: 0 -0.25rem 2.5rem rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(10, 10, 10, 0.04);
   /* drawn up out of the folder from its top (folder-docs.js) */
@@ -106,12 +111,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: var(--doc-close);
+  height: var(--doc-close);
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
   background: var(--doc-paper);
   color: var(--c-text);
   box-shadow: 0 0.375rem 1.25rem rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(10, 10, 10, 0.04);
@@ -277,6 +282,7 @@
      corner, in the room above it */
   .folder-doc { --doc-top: 4.5rem; --doc-pad-x: 1.5rem; --doc-pad-y: 2.5rem; }
   .folder-doc__close { top: auto; left: auto; right: 0; bottom: calc(100% + 0.75rem); }
+  .folder-doc__frame { width: min(50rem, 100% - 2 * var(--grid-margin)); }
   .folder-doc__title { font-size: 2.125rem; }
   .folder-doc__lede { font-size: var(--t-rg); }
 }

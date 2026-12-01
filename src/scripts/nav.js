@@ -24,7 +24,7 @@ CustomEase.create("navTheme", "0.45, 0, 0.25, 1");
 
 // The footer dock (footer-dock.js): while the bar is unfolding into the
 // footer, or is the footer, it stays in view, whatever a held section
-// would ask, and takes the light state, the footer card's white. Set by the
+// would ask, and takes the dark state, the footer's modules. Set by the
 // dock as its run starts and ends; the reveal and the theme each settle
 // again when it changes.
 const dock = { on: false, subs: new Set() };
@@ -1363,8 +1363,27 @@ function initNavTheme(nav) {
   let covered = false;
   function decide() {
     const top = lastInDocument(onLine);
-    apply(dock.on ? "light" : top ? grounds.get(top) : "light", covered);
+    apply(dock.on || ahead.size ? "dark" : top ? grounds.get(top) : "light", covered);
     covered = false;
+  }
+
+  // (2026-12-01, at the user's word) a section marked
+  // data-nav-dark-ahead (the black closing call) takes the bar dark as it
+  // comes up the screen, past the middle, not only once it reaches the
+  // bar, so the bar is dark by the time the call is read and runs on
+  // into the footer (footer-dock.js)
+  const ahead = new Set();
+  let aheadObserver = null;
+  function watchAhead(container) {
+    aheadObserver?.disconnect();
+    ahead.clear();
+    const marked = container.querySelectorAll("[data-nav-dark-ahead]");
+    if (!marked.length) return;
+    aheadObserver = observeLine(Math.round(window.innerHeight * 0.55), (entries) => {
+      entries.forEach((e) => (e.isIntersecting ? ahead.add(e.target) : ahead.delete(e.target)));
+      decide();
+    });
+    marked.forEach((el) => aheadObserver.observe(el));
   }
 
   function watch(underCover = false) {
@@ -1376,6 +1395,7 @@ function initNavTheme(nav) {
     if (!container) return;
 
     grounds = findGrounds(container);
+    watchAhead(container);
 
     // the line: one pixel tall, at the middle of the bar
     const y = Math.round(bar.offsetHeight / 2);

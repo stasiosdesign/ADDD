@@ -209,8 +209,7 @@ const BOOK = { type: "button", "data-booking-open": "book-call", "aria-haspopup"
         <p class="ws-expect__lede" data-page-field="journey.lede">{t("journey.lede")}</p>
       </div>
       <div class="ws-expect__run">
-        <StageTimeline id="workshop-stages" timeline={timeline} field="journey.timeline" dark keyField="journey"
-          keyLabels={{ addd: t("journey.keyAddd"), you: t("journey.keyYou"), optional: t("journey.keyOptional") }} />
+        <StageTimeline id="workshop-stages" timeline={timeline} field="journey.timeline" dark />
       </div>
     </div>
   </section>

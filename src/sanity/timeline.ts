@@ -7,18 +7,21 @@
    Lengths are drawn to scale: the chart is cut into half units (half a
    day, week or step), each stage's box spanning its length in them, so a
    stage of three weeks is three times as long as one of one. A stage with
-   no start begins when the one before it ends. */
+   no start begins when the one before it ends.
 
-export type TimelineBy = 'addd' | 'you' | 'optional';
+   A point is its words alone (2026-12-01): its "who" (ADDD, your team,
+   optional) is no longer read, the timeline showing what each stage
+   delivers; the field is retired in the Studio, its values kept. */
+
 export interface TimelineValue {
   unit?: string;
-  stages?: { _key?: string; title?: string; length?: number; start?: number; when?: string; items?: { _key?: string; label?: string; by?: string }[] }[];
+  stages?: { _key?: string; title?: string; length?: number; start?: number; when?: string; items?: { _key?: string; label?: string }[] }[];
 }
 export interface LaidOutStage {
   key?: string;
   title: string;
   when: string;
-  items: { label: string; by: TimelineBy }[];
+  items: { label: string }[];
   /** grid placement, in half units from 0 */
   start: number;
   span: number;
@@ -29,7 +32,6 @@ const STEPS = 2;
 // (steps since 2026-11-30: a stage with no timing words is "Step 2", as a
 // week's is "Week 2", so every stage has its label over its title)
 const NAMES: Record<string, [string, string]> = { day: ['Day', 'Days'], week: ['Week', 'Weeks'], step: ['Step', 'Steps'] };
-const BY = new Set(['addd', 'you', 'optional']);
 const tidy = (n: number) => String(Math.round(n * 2) / 2).replace(/\.5$/, '½');
 
 export function layoutTimeline(value: TimelineValue | null | undefined): { units: number; stages: LaidOutStage[] } {
@@ -46,7 +48,7 @@ export function layoutTimeline(value: TimelineValue | null | undefined): { units
       key: stage._key,
       title: stage.title ?? '',
       when: stage.when?.trim() || auto,
-      items: (stage.items ?? []).filter((item) => item.label).map((item) => ({ label: item.label ?? '', by: (BY.has(item.by ?? '') ? item.by : 'addd') as TimelineBy })),
+      items: (stage.items ?? []).filter((item) => item.label).map((item) => ({ label: item.label ?? '' })),
       start: Math.round(from * STEPS),
       span: Math.max(1, Math.round(length * STEPS)),
     };

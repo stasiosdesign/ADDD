@@ -99,6 +99,19 @@
   .page--grid .rp-hero__words { grid-column: 1 / 7; }
   .page--grid .rp-hero__cover { grid-column: 8 / 13; justify-self: end; width: 100%; max-width: 30rem; }
 }
+/* (2026-12-01, the responsive pass) a tablet's opening: the words and
+   the cover side by side, as the desktop's, on the tablet's six Grid
+   Columns (the words on 1–4, the cover on 5–6, level with the title),
+   rather than the cover a screen down under the buttons */
+@media screen and (min-width: 768px) and (max-width: 991px) {
+  .rp-hero__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: var(--grid-gutter);
+    align-items: start;
+  }
+  .rp-hero__words { grid-column: 1 / 5; }
+  .rp-hero__cover { grid-column: 5 / 7; width: 100%; margin-top: 2.5rem; }
+}
 
 /* ------------------------------------------------------------
    What is inside: numbered rows on the dotted rule, the number in the
@@ -294,9 +307,12 @@
   .rp-hero__kind { order: 1; margin-bottom: 1.25rem; }
   .rp-hero__title { order: 2; }
   .rp-hero__cover { order: 3; justify-self: start; width: min(62%, 15rem); margin: 2rem 0 0.5rem; }
-  .rp-hero__lede { order: 4; margin-top: 1.75rem; }
-  .rp-facts { order: 5; margin-top: 1.5rem; }
-  .rp-hero__actions { order: 6; margin-top: 1.75rem; }
+  /* (2026-12-01) the way to get it straight under the cover, as a
+     product's page on a phone has it, rather than after the standfirst
+     and the facts, a screen and a half down */
+  .rp-hero__actions { order: 4; margin-top: 1.75rem; }
+  .rp-hero__lede { order: 5; margin-top: 2.25rem; }
+  .rp-facts { order: 6; margin-top: 1.5rem; }
   .rp-hero__title { text-wrap: pretty; }
   .rp-list__item { grid-template-columns: 2.25rem minmax(0, 1fr); }
 }

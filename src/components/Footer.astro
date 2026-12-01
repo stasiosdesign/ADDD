@@ -1,18 +1,14 @@
 ---
 /*
   The footer, the nav bar opened out (2026-11-30, at the user's word; the
-  third pass, after the reference of TTM's open menu). The bar stays where
-  it is at the top of the screen and draws in towards the middle, its
-  middle items folding away into it; under it, a small gap apart, a
-  compact white panel opens downward with everything those items held
-  laid open at once; under the panel a slim strip holds the legal pages.
-  All on a black screen, scrubbed by the scroll, so a turn part-way runs
-  it back (src/scripts/footer-dock.js, footer.css).
-
-  In the panel a clear order: the services large, one to a row under a
-  hairline each, as the primary navigation; beside them, small, the
-  resources and the studio's pages, and how to reach ADDD; along its
-  foot, under a hairline, the newsletter and the platforms' marks.
+  fourth pass, 2026-12-01). The bar stays where it is at the top of the
+  screen and draws in towards the middle, its middle items folding away
+  into it; under it, the dropdown's narrow seam apart, everything those
+  items held opens out as a set of modules: the services, the resources,
+  the studio's pages, contact, the newsletter, the legal pages and the
+  platforms. Dark modules on the site's red, the bar in its dark state,
+  so the black closing call runs on into it. Scrubbed by the scroll, so a
+  turn part-way runs it back (src/scripts/footer-dock.js, footer.css).
 
   It sits outside the Barba container, after it (BaseLayout.astro), so it
   is rendered once per document and survives every navigation, as the
@@ -30,7 +26,11 @@ import { linkTarget, reader, siteDocument, SITE_SCOPE } from "../sanity/content"
 import { homePage as HOME } from "../sanity/defaults/home";
 
 const { t, items } = reader(await siteDocument(Astro.locals), HOME);
-const column = (name: string) => items(`footer.${name}`).map((l, i) => ({ key: l.key, index: i, label: l.t("label"), href: l.t("href") || "/" }));
+// A label's closing arrow ("Software Database ↗") held to the word before
+// it, so a label wrapping in a narrow module never leaves the arrow alone
+// on a line (an upright phone's lists, footer.css)
+const keepArrow = (label: string) => label.replace(/ ([↗→])$/, " $1");
+const column = (name: string) => items(`footer.${name}`).map((l, i) => ({ key: l.key, index: i, label: keepArrow(l.t("label")), href: l.t("href") || "/" }));
 const services = column("servicesLinks");
 const resources = column("resourcesLinks");
 // The Company list holds the legal pages too (Privacy Policy, Terms &
@@ -67,80 +67,79 @@ const SOCIAL: { name: string; href: string; paths: string[]; viewBox?: string }[
   },
 ];
 ---
-<footer class="site-footer" data-footer {...SITE_SCOPE}>
-  <!-- the black round it all, on the closing call's dots -->
+<footer class="site-footer" data-footer data-ground="dark" {...SITE_SCOPE}>
+  <!-- the red round it all -->
   <div class="site-footer__ground" data-footer-ground aria-hidden="true">
     <span class="site-footer__dots dot-grid" data-footer-dots></span>
   </div>
 
   <div class="site-footer__stage" data-footer-stage>
-    <div class="foot-card" data-footer-card>
-      <div class="foot-card__main">
-        <!-- the primary navigation: the services, large -->
-        <nav class="foot-primary" aria-labelledby="foot-services">
-          <h2 class="foot-label" id="foot-services" data-foot-part data-page-field="footer.servicesTitle">{t("footer.servicesTitle")}</h2>
-          <ul class="foot-services" data-page-list="footer.servicesLinks">
-            {services.map((link) => (
-            <li data-page-item={link.key} data-foot-part><a class="nav-link" href={link.href} {...linkTarget(link.href)}><NavLinkLabel data-page-item-field="label">{link.label}</NavLinkLabel></a></li>
-            ))}
-          </ul>
-        </nav>
+    <!-- the primary navigation: the services, large -->
+    <nav class="foot-mod is--services" data-foot-module aria-labelledby="foot-services">
+      <h2 class="foot-label" id="foot-services" data-foot-part data-page-field="footer.servicesTitle">{t("footer.servicesTitle")}</h2>
+      <ul class="foot-services" data-page-list="footer.servicesLinks">
+        {services.map((link) => (
+        <li data-page-item={link.key} data-foot-part><a class="nav-link" href={link.href} {...linkTarget(link.href)}><NavLinkLabel data-page-item-field="label">{link.label}</NavLinkLabel></a></li>
+        ))}
+      </ul>
+    </nav>
 
-        <!-- the secondary: the reading and tools, the studio's pages, and
-             how to reach ADDD -->
-        <div class="foot-secondary">
-          <nav class="foot-group" aria-labelledby="foot-resources">
-            <h2 class="foot-label" id="foot-resources" data-foot-part data-page-field="footer.resourcesTitle">{t("footer.resourcesTitle")}</h2>
-            <ul class="foot-links" data-page-list="footer.resourcesLinks">
-              {resources.map((link) => (
-              <li data-page-item={link.key} data-foot-part><a class="nav-link" href={link.href} {...linkTarget(link.href)}><NavLinkLabel data-page-item-field="label">{link.label}</NavLinkLabel></a></li>
-              ))}
-            </ul>
-          </nav>
-          <nav class="foot-group" aria-labelledby="foot-company" data-page-block="footer.companyLinks">
-            <h2 class="foot-label" id="foot-company" data-foot-part data-page-field="footer.companyTitle">{t("footer.companyTitle")}</h2>
-            <ul class="foot-links">
-              {company.map((link) => (
-              <li data-foot-part><a class="nav-link" href={link.href} {...linkTarget(link.href)}><NavLinkLabel data-page-field={`footer.companyLinks.${link.index}.label`}>{link.label}</NavLinkLabel></a></li>
-              ))}
-            </ul>
-          </nav>
-          <div class="foot-group is--contact">
-            <h2 class="foot-label" data-foot-part data-page-field="footer.contactTitle">{t("footer.contactTitle")}</h2>
-            <ul class="foot-links">
-              {email && <li data-foot-part><a class="nav-link" href={`mailto:${email}`}><NavLinkLabel data-page-field="footer.email">{email}</NavLinkLabel></a></li>}
-              <li data-foot-part><a class="nav-link" href={callHref} {...linkTarget(callHref)}><NavLinkLabel data-page-field="footer.callLabel">{t("footer.callLabel")}</NavLinkLabel></a></li>
-            </ul>
-          </div>
-        </div>
-      </div>
+    <!-- the reading and tools -->
+    <nav class="foot-mod is--resources" data-foot-module aria-labelledby="foot-resources">
+      <h2 class="foot-label" id="foot-resources" data-foot-part data-page-field="footer.resourcesTitle">{t("footer.resourcesTitle")}</h2>
+      <ul class="foot-links" data-page-list="footer.resourcesLinks">
+        {resources.map((link) => (
+        <li data-page-item={link.key} data-foot-part><a class="nav-link" href={link.href} {...linkTarget(link.href)}><NavLinkLabel data-page-item-field="label">{link.label}</NavLinkLabel></a></li>
+        ))}
+      </ul>
+    </nav>
 
-      <!-- the foot: the newsletter, and the platforms' marks -->
-      <div class="foot-card__base">
-        <div class="foot-news">
-          <h2 class="foot-label" data-foot-part data-page-field="footer.signupTagline">{t("footer.signupTagline")}</h2>
-          <!-- sends to beehiiv through /api/subscribe (src/scripts/signup-forms.js) -->
-          <div data-foot-part><NewsletterSignup source="footer" plain /></div>
-        </div>
-        <ul class="foot-social" aria-label="ADDD elsewhere">
-          {SOCIAL.map((social) => (
-          <li data-foot-part>
-            <a class="foot-social__link" href={social.href} {...linkTarget(social.href)} aria-label={social.name}>
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox={social.viewBox ?? "0 0 24 24"} fill="currentColor" aria-hidden="true">
-                {social.paths.map((d) => <path d={d} />)}
-              </svg>
-            </a>
-          </li>
-          ))}
-        </ul>
-      </div>
+    <!-- the studio's own pages (the legal ones have a module of their own) -->
+    <nav class="foot-mod is--company" data-foot-module aria-labelledby="foot-company" data-page-block="footer.companyLinks">
+      <h2 class="foot-label" id="foot-company" data-foot-part data-page-field="footer.companyTitle">{t("footer.companyTitle")}</h2>
+      <ul class="foot-links">
+        {company.map((link) => (
+        <li data-foot-part><a class="nav-link" href={link.href} {...linkTarget(link.href)}><NavLinkLabel data-page-field={`footer.companyLinks.${link.index}.label`}>{link.label}</NavLinkLabel></a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <!-- how to reach ADDD -->
+    <div class="foot-mod is--contact" data-foot-module>
+      <h2 class="foot-label" data-foot-part data-page-field="footer.contactTitle">{t("footer.contactTitle")}</h2>
+      <ul class="foot-links">
+        {email && <li data-foot-part><a class="nav-link foot-email" href={`mailto:${email}`}><NavLinkLabel data-page-field="footer.email">{email}</NavLinkLabel></a></li>}
+        <li data-foot-part><a class="nav-link" href={callHref} {...linkTarget(callHref)}><NavLinkLabel data-page-field="footer.callLabel">{t("footer.callLabel")}</NavLinkLabel></a></li>
+      </ul>
     </div>
 
-    <!-- the strip: the legal pages -->
-    <div class="foot-strip" data-footer-strip>
-      <ul class="foot-strip__list" aria-label="Legal" data-page-block="footer.companyLinks">
+    <!-- the newsletter -->
+    <div class="foot-mod is--news" data-foot-module>
+      <h2 class="foot-label" data-foot-part data-page-field="footer.signupTagline">{t("footer.signupTagline")}</h2>
+      <!-- sends to beehiiv through /api/subscribe (src/scripts/signup-forms.js) -->
+      <div data-foot-part><NewsletterSignup source="footer" plain /></div>
+    </div>
+
+    <!-- the legal pages -->
+    <div class="foot-mod is--legal" data-foot-module>
+      <ul class="foot-legal" aria-label="Legal" data-page-block="footer.companyLinks">
         {legal.map((link) => (
         <li data-foot-part><a class="nav-link" href={link.href} {...linkTarget(link.href)}><NavLinkLabel data-page-field={`footer.companyLinks.${link.index}.label`}>{link.label}</NavLinkLabel></a></li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- the platforms' marks -->
+    <div class="foot-mod is--social" data-foot-module>
+      <ul class="foot-social" aria-label="ADDD elsewhere">
+        {SOCIAL.map((social) => (
+        <li data-foot-part>
+          <a class="foot-social__link" href={social.href} {...linkTarget(social.href)} aria-label={social.name}>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox={social.viewBox ?? "0 0 24 24"} fill="currentColor" aria-hidden="true">
+              {social.paths.map((d) => <path d={d} />)}
+            </svg>
+          </a>
+        </li>
         ))}
       </ul>
     </div>

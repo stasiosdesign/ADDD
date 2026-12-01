@@ -134,13 +134,16 @@ const markAt = (i: number) => {
   const m = MARKS[i % Math.max(1, MARKS.length)] ?? { src: "", width: undefined, height: undefined, mark: true };
   return { src: m.src, width: m.width ?? 600, height: m.height ?? 600, mark: true };
 };
+// (2026-12-01, at the user's word) on a desktop each pair mirrored about
+// the screen's middle, so every row is centred on the statement: they
+// were placed as a half-turn, each row a little off to one side
 const PLACES: Omit<Photo, "src" | "width" | "height">[] = [
   { at: [0.12, 0], atNarrow: [0, 0], col: 2, top: 22, tablet: [1, 20], phone: [1, 12] },
-  { at: [0, 0.4], atNarrow: [0.5, 0.15], atPhone: [1, 0.12], col: 1, top: 48, tablet: [3, 24], phone: [3, 14] },
+  { at: [0, 0.5], atNarrow: [0.5, 0.15], atPhone: [1, 0.12], col: 1, top: 48, tablet: [3, 24], phone: [3, 14] },
   { at: [0.06, 1], atNarrow: [1, 0], col: 2, top: 74, tablet: [6, 18], phone: null },
-  { at: [0.94, 0], atNarrow: [0, 0.85], col: 11, top: 22, tablet: [1, 82], phone: null },
-  { at: [1, 0.6], atNarrow: [0.5, 1], atPhone: [0, 1], col: 12, top: 56, tablet: [3, 88], phone: [2, 86] },
-  { at: [0.88, 1], atNarrow: [1, 0.85], col: 11, top: 74, tablet: [6, 82], phone: [4, 82] },
+  { at: [0.88, 0], atNarrow: [0, 0.85], col: 11, top: 22, tablet: [1, 82], phone: null },
+  { at: [1, 0.5], atNarrow: [0.5, 1], atPhone: [0, 1], col: 12, top: 56, tablet: [3, 88], phone: [2, 86] },
+  { at: [0.94, 1], atNarrow: [1, 0.85], col: 11, top: 74, tablet: [6, 82], phone: [4, 82] },
 ];
 const PHOTOS: Photo[] = PLACES.map((place, i) => ({ ...markAt(i), ...place }));
 const photoStyle = (p: Photo) =>

@@ -85,15 +85,15 @@
 }
 
 /* The testimonials (Testimonials.astro, the homepage's own block): more
-   room round them here than the homepage gives them, most under them,
-   before Investment. The slider's rule runs on through both
-   (styles.css, --slider-above, --slider-foot). */
+   room round them here than the homepage gives them, before Investment,
+   the same above and below (2026-12-01: the foot had its own, smaller
+   room). The slider's rule runs on through both (styles.css,
+   --slider-room). */
 .page--workshop .testimonials {
-  --slider-above: calc(var(--sec-lg) * 1.25 + var(--sec-md));
-  --slider-foot: calc(var(--sec-md) + var(--sec-lg));
+  --slider-room: calc(var(--sec-lg) * 1.25 + var(--sec-md));
 }
 @media screen and (max-width: 991px) {
-  .page--workshop .testimonials { --slider-above: calc(var(--sec-lg) * 1.25); }
+  .page--workshop .testimonials { --slider-room: calc(var(--sec-lg) * 1.25); }
 }
 
 /* ------------------------------------------------------------

@@ -632,6 +632,9 @@
      less room after the last (enough for it to reach the middle) */
   .adv-topics { --topic-size: 1.75rem; }
   .adv-topics__list { padding-bottom: 32vh; }
+  /* each row a fingertip tall (2026-12-01): a tap on a theme lights it,
+     and the rows stay equal, as the scroll's count of them needs */
+  .adv-topic { min-height: 44px; }
   .adv-topics__grid { grid-template-columns: minmax(0, 1fr) 42%; column-gap: 1rem; }
   .adv-topics__caption { font-size: max(12.5px, 0.875rem); margin-top: 0.625rem; }
 }

@@ -296,7 +296,6 @@ function renderTimeline(root: HTMLElement, value: TimelineValue) {
       items.replaceChildren(
         ...stage.items.map((item) => {
           const li = document.createElement('li');
-          li.className = `is--${item.by}`;
           li.textContent = item.label;
           return li;
         }),

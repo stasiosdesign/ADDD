@@ -25,19 +25,27 @@ html { font-size: var(--size-font); }
    text and a phone held sideways 20px and more. Each range's min and max
    are now set so the size stays between a floor and a cap of its own:
 
-     Desktop    992 to 1170: 13px, then as supplied (16px at 1440 and up)
+     Desktop    992 to 1305: 14.5px, then as supplied (16px at 1440)
      Tablet     768: 15.5px, 834: 16px, 912 and up: 17.5px
      Landscape  480 to 550: 16px, 601 and up: 17.5px
      Portrait   320: 14px, 390: 16px, 414 and up: 17px
 
-   so it moves little from range to range, and the desktop experience
-   from 1170 up is exactly as it was. */
+   so it moves little from range to range. The desktop floor was 13px
+   (992 to 1170) until 2026-12-01: an iPad held sideways and a small
+   laptop read 13px body text and 11px labels, a quarter smaller than
+   the tablet's 17.5px a pixel narrower. At 14.5px the 1440 layout
+   still fits 992px (measured at 992, 1024, 1100 and 1180 on every
+   page: no overflow), and from 1305 up the desktop is as it was.
+
+   The top of the range is the page's frame (page-grid.css): from
+   1600px the layout stops growing and stands in the middle, at most
+   1920px wide, so the type stops with it. */
 
 /* Desktop */
 :root {
   --size-unit: 16; /* body font-size in design - no px */
   --size-container-ideal: 1440; /* screen-size in design - no px */
-  --size-container-min: 1170px;
+  --size-container-min: 1305px;
   --size-container-max: 1920px;
   --size-container: clamp(var(--size-container-min), 100vw, var(--size-container-max));
   --size-font: calc(var(--size-container) / (var(--size-container-ideal) / var(--size-unit)));

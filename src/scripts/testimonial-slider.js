@@ -173,10 +173,12 @@ export function mountTestimonialSlider(root, { reducedMotion = false, still = fa
   // The section keeps one height whichever quote shows, the longest
   // quote's, so the page below never moves (2026-11-16, at the user's
   // word: until then, from 992px, the room was eased to the quote showing
-  // and the page grew and shrank with each one). From 992px who said it
-  // still stands a step under the quote showing: the quotes' room is that
-  // quote's height, and what it leaves of the longest's is kept under the
-  // attribution (--slider-spare), so the two always add up to the same.
+  // and the page grew and shrank with each one). From 992px the quotes'
+  // room is the showing quote's height, and what it leaves of the
+  // longest's is kept over the attribution (--slider-spare), so the two
+  // always add up to the same and the attribution keeps one place at the
+  // foot (2026-12-01: kept under it, the foot's room changed with the
+  // quote, and the section's top and foot never matched).
   // Below 992px the controls sit under the quote, so nothing there moves
   // at all: the room is the longest quote's (the stylesheet's stack).
   const box = root.querySelector(".testimonial-slider__quotes");

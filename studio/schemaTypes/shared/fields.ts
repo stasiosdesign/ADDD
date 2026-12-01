@@ -201,8 +201,12 @@ export const stageItemsField = (description?: string, name = 'stageItems', title
  * panel shows the whole of it. Each stage a row: its title, how long it
  * takes (its segment of the bar drawn to that length where there is room),
  * when it starts (after the one before, unless set), the small words over
- * its title, and its points, each marked by who does it. Every field is
- * still drawn by the segmented bar (2026-11-30).
+ * its title, and its points: what the stage delivers. Every field is drawn
+ * by the segmented bar (2026-11-30). A point's "who" (ADDD, your team,
+ * optional) is retired since 2026-12-01, at the user's word: the timeline
+ * shows what ADDD delivers, every point alike, and an optional point says
+ * so in its words. Both datasets still hold its values, so it is hidden,
+ * not deleted.
  */
 export const timelineField = (description?: string) =>
   defineField({
@@ -262,15 +266,16 @@ export const timelineField = (description?: string) =>
                     title: 'Point',
                     fields: [
                       defineField({name: 'label', title: 'Point', type: 'string'}),
-                      defineField({
-                        name: 'by',
-                        title: 'Who',
-                        type: 'string',
-                        options: {list: [{title: 'ADDD', value: 'addd'}, {title: 'Your team', value: 'you'}, {title: 'Optional', value: 'optional'}], layout: 'radio', direction: 'horizontal'},
-                        initialValue: 'addd',
-                      }),
+                      retired(
+                        defineField({
+                          name: 'by',
+                          title: 'Who',
+                          type: 'string',
+                          options: {list: [{title: 'ADDD', value: 'addd'}, {title: 'Your team', value: 'you'}, {title: 'Optional', value: 'optional'}], layout: 'radio', direction: 'horizontal'},
+                        }),
+                      ),
                     ],
-                    preview: {select: {title: 'label', subtitle: 'by'}},
+                    preview: {select: {title: 'label'}},
                   }),
                 ],
               }),
@@ -288,12 +293,16 @@ export const timelineField = (description?: string) =>
     ],
   })
 
-/** The timeline's key under it: the words for who does what */
+/**
+ * The timeline's key under it, the words for who does what: retired
+ * 2026-12-01 with the points' "who" (timelineField). Both datasets still
+ * hold their words, so they are hidden, not deleted.
+ */
 export const timelineKeyFields = () => [
   defineField({name: 'keyAddd', title: 'Key: ADDD', type: 'string'}),
   defineField({name: 'keyYou', title: 'Key: your team', type: 'string'}),
   defineField({name: 'keyOptional', title: 'Key: optional', type: 'string'}),
-]
+].map(retired)
 
 /** A list of lines of text (a check-list, the rows of a comparison side). */
 export const linesField = (name: string, title: string, description?: string) =>

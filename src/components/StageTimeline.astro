@@ -12,10 +12,12 @@
     - a thin line dropping from each segment's start (and one closing the
       last), under it, by the line, the stage's timing words small over
       its title large;
-    - down the line, its points, each a small circle on the line with a
-      short bold label beside it: filled for what ADDD does, grey for what
-      your team does, hollow for what is optional (the key under the
-      chart).
+    - down the line, what the stage delivers: each point a small circle on
+      the line with a short bold label beside it, all alike. (Until
+      2026-12-01 each point was marked by who does it, ADDD, your team or
+      optional, with a key under the chart; at the user's word every stage
+      now says what ADDD delivers, and a point that is optional says so in
+      its words.)
 
   When the stages need more room than the frame has, the chart runs past
   it and is dragged or swiped sideways, with inertia, and a "Drag" circle
@@ -38,18 +40,8 @@ interface Props {
   field?: string;
   /** on a dark ground: white bar, lines and words */
   dark?: boolean;
-  /** the key's words, and the section they come from (its keyAddd,
-      keyYou and keyOptional) */
-  keyLabels?: { addd?: string; you?: string; optional?: string };
-  keyField?: string;
 }
-const { id, timeline, field, dark = false, keyLabels = {}, keyField } = Astro.props;
-const kinds = new Set<string>(timeline.stages.flatMap((s) => s.items.map((item) => item.by)));
-const KEY = [
-  ["addd", keyLabels.addd || "ADDD", "keyAddd"],
-  ["you", keyLabels.you || "Your team", "keyYou"],
-  ["optional", keyLabels.optional || "Optional", "keyOptional"],
-].filter(([k]) => kinds.has(k));
+const { id, timeline, field, dark = false } = Astro.props;
 ---
 <div class:list={["stage-timeline", { "is--dark": dark }]} id={id} data-page-block={field} data-page-timeline={field} data-stage-timeline>
   <div class="stage-timeline__viewport" data-tl-viewport>
@@ -62,15 +54,10 @@ const KEY = [
           <h3 class="stage-timeline__title"><span data-tl-title>{stage.title}</span></h3>
         </div>
         <ul class="stage-timeline__items" role="list" data-tl-items>
-          {stage.items.map((item) => <li class={`is--${item.by}`}>{item.label}</li>)}
+          {stage.items.map((item) => <li>{item.label}</li>)}
         </ul>
       </li>
       ))}
     </ol>
   </div>
-  {KEY.length > 1 && (
-  <ul class="stage-timeline__key" role="list" aria-label="Key">
-    {KEY.map(([k, label, name]) => <li class={`is--${k}`} data-page-field={keyField ? `${keyField}.${name}` : undefined}>{label}</li>)}
-  </ul>
-  )}
 </div>

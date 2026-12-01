@@ -455,8 +455,15 @@ written in `em` (the nav, the loader, the buttons) scale from the body.
   and the hero's patterns (the dots, the Slash Field) and schematic lines,
   which are drawn on a fixed pitch.
 - Each range's min and max are set so the size stays between a floor and a
-  cap (since 2026-11-29): 13px from 992 to 1170 then as supplied, 15.5–17.5px
-  on a tablet, 16–17.5px on a phone on its side, 14–17px upright. The small
+  cap (since 2026-11-29): 14.5px from 992 to 1305 then as supplied (13px to
+  1170 until 2026-12-01), 15.5–17.5px on a tablet, 16–17.5px on a phone on
+  its side, 14–17px upright.
+- The top of the range is the page's frame (`page-grid.css`, every page
+  since 2026-12-01): from 1600px the layout stops growing and stands in the
+  middle, 1600px wide up to a 2133px screen, then three quarters of the
+  screen up to 1920px (a 2560px screen and wider); the room either side
+  goes into the grid's margins (`--grid-frame`), the bands' grounds still
+  run the screen's width. The small
   sizes (0.5625–0.875rem, `--t-xs`, `--t-sm`) take a px floor as well, so a
   label never drops below 9–12.5px where the scale is under 16px.
 

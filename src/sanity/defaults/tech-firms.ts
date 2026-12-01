@@ -249,21 +249,20 @@ export const techFirmsPage = {
     ],
     // the timeline, all of it in one field (2026-11-17): each stage its title,
     // its length in the unit (drawn to scale), its timing words (empty: the
-    // weeks it runs) and its points; the lists above stay for the code on main
+    // weeks it runs) and its points, what the stage delivers (their "who"
+    // and the key's words retired 2026-12-01; an optional point says so in
+    // its words); the lists above stay for the code on main
     timeline: {
       unit: 'step',
       stages: keyed('stage', [
         // (2026-11-30: no timing words, so each is labelled Step 1–4; the
         // old ones only repeated the titles)
-        { title: 'First call', length: 1, items: keyed('point', [{ label: 'Your objective', by: 'you' }, { label: 'Audience fit', by: 'addd' }]) },
-        { title: 'Agree the format', length: 1, items: keyed('point', [{ label: 'Partnership', by: 'addd' }, { label: 'Deliverables', by: 'addd' }, { label: 'Measures', by: 'addd' }]) },
-        { title: 'Produce and deliver', length: 1, items: keyed('point', [{ label: 'Content', by: 'addd' }, { label: 'Distribution', by: 'addd' }, { label: 'Intelligence briefing', by: 'optional' }]) },
-        { title: 'Report', length: 1, items: keyed('point', [{ label: 'Against the agreed measures', by: 'addd' }]) },
+        { title: 'First call', length: 1, items: keyed('point', [{ label: 'Your objective' }, { label: 'Audience fit' }]) },
+        { title: 'Agree the format', length: 1, items: keyed('point', [{ label: 'Partnership' }, { label: 'Deliverables' }, { label: 'Measures' }]) },
+        { title: 'Produce and deliver', length: 1, items: keyed('point', [{ label: 'Content' }, { label: 'Distribution' }, { label: 'Optional intelligence briefing' }]) },
+        { title: 'Report', length: 1, items: keyed('point', [{ label: 'Against the agreed measures' }]) },
       ]),
     },
-    keyAddd: 'ADDD',
-    keyYou: 'Your team',
-    keyOptional: 'Optional',
   },
   closingCta: {
     heading: 'Tell us what you want to achieve with architecture practices',

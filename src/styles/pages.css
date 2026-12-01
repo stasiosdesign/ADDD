@@ -146,8 +146,7 @@
 @media (hover: hover) {
   .filters button:hover { background: var(--c-btn-soft); color: var(--c-text); }
 }
-.filters button:focus-visible { outline: 2px solid var(--c-text); outline-offset: 1px; }
-/* Selected: the ink chip, driven off the state the filter script writes */
+.filters button:focus-visible { outline: 2px solid var(--c-text); outline-offset: 1px; }/* Selected: the ink chip, driven off the state the filter script writes */
 .filters button[data-filter-status="active"]:not(.filters__reset) {
   background: var(--c-text);
   color: var(--c-white);
@@ -237,10 +236,20 @@
   line-height: 1;
   color: color-mix(in srgb, currentColor 70%, transparent);
 }
+/* The name's size (2026-12-01, the responsive pass): the design's
+   (--ex-label), but never larger than lets the section's longest name
+   (--ex-label-em, in ems of itself) stand whole in its row: the row's
+   width (the list is the container) less what else the row holds, its
+   number, its ring, its padding and the chosen row's step in
+   (--ex-chrome). So a long name scales down a little on a narrow laptop
+   rather than being cut short with an ellipsis; the ellipsis stays only
+   as the last resort for a name longer than the section allows for. */
+.examine__list { container-type: inline-size; }
+.examine { --ex-label: 2.5rem; --ex-label-em: 7; --ex-chrome: 9.25rem; }
 .examine__tab-label {
   font-family: var(--font-display);
   font-weight: var(--fw-body);
-  font-size: 2.5rem;
+  font-size: min(var(--ex-label), (100cqi - var(--ex-chrome)) / var(--ex-label-em));
   /* room for the descenders under the clip the ellipsis needs */
   line-height: 1.2;
   letter-spacing: calc(var(--primary-tracking) - 0.03em);
@@ -344,10 +353,12 @@
   gap: 1rem;
   margin: 0;
   font-family: var(--font-mono);
-  font-size: max(10px, 0.625rem);
+  /* the site's smallest label size (the buttons'), never under 11px; a
+     long name may wrap on a phone, so its lines keep their own room */
+  font-size: max(11px, 0.6875rem);
   letter-spacing: var(--label-tracking);
   text-transform: uppercase;
-  line-height: 1;
+  line-height: 1.3;
   color: rgba(255, 255, 255, 0.55);
 }
 /* the drawing, on the right just over the foot's hairline (clear of the
@@ -375,7 +386,7 @@
 @media (max-width: 991px) {
   .examine { grid-template-columns: minmax(0, 1fr); }
   .examine__list { grid-auto-rows: 4.25rem; }
-  .examine__tab-label { font-size: 2rem; }
+  .examine { --ex-label: 2rem; }
   .examine__stage { min-height: 30rem; }
   .examine__media { width: min(11rem, 30%); }
 }
@@ -384,7 +395,8 @@
   .examine__list { grid-auto-rows: 3.5rem; }
   .examine__tab { grid-template-columns: 1.75rem minmax(0, 1fr) auto; padding: 0 1.125rem 0 1rem; }
   .examine__tab-n { margin-top: 0.875rem; font-size: max(11.5px, 0.75rem); }
-  .examine__tab-label { font-size: 1.5rem; }
+  /* the row's chrome here: its padding, the number and the ring, no step in */
+  .examine { --ex-label: 1.5rem; --ex-chrome: 5.75rem; }
   /* (2026-11-29) no step in for the chosen tab here: a long label ran
      into the ring */
   .examine__tab[aria-selected="true"] .examine__tab-label { translate: none; }
@@ -1193,7 +1205,8 @@
 }
 .lanyard__detail dt {
   font-family: var(--font-mono);
-  font-size: 3cqw;
+  /* the site's label floor (2026-12-01): 8.4px on a small laptop */
+  font-size: max(3cqw, 10px);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #6a6a68;
@@ -1403,9 +1416,15 @@
      thirds of it (22rem at most), the rig its height (1.726 of the card):
      172vw made the card the whole screen, wider than the column, and
      pushed the form a screen down */
-  .lanyard__rig { height: calc(min(68vw, 22rem) * 1.726); }
-  .lanyard__detail dt { font-size: max(3cqw, 10px); }
-  .lanyard__detail a { display: inline-block; padding-block: 0.625rem; font-size: max(4.1cqw, 13px); }
+  /* (2026-12-01) and never taller than the screen under the nav: on a
+     phone on its side (390px tall) the 22rem card was 490px tall and the
+     pass took a screen and a half before the form; held to the screen's
+     height it is the size of a 320px phone's card */
+  .lanyard__rig { height: calc(min(68vw, 22rem, (100svh - var(--nav-h) - 2.5rem) / 1.726) * 1.726); }
+  .lanyard__detail a { position: relative; display: inline-block; padding-block: 0.625rem; font-size: max(4.1cqw, 13px); }
+  /* a fingertip's 44px round it (2026-12-01: 36px), without the card
+     changing */
+  .lanyard__detail a::after { content: ""; position: absolute; inset: 50% 0 auto; height: max(100%, 44px); translate: 0 -50%; }
 }
 
 @media screen and (max-width: 767px) {
@@ -1434,7 +1453,7 @@
 .bp-hero {
   --bp-ground: #f7f7f5;
   /* the network's width, a share of the window's */
-  --bp-figure-w: 44%;
+  --bp-figure-w: 0.44;
   /* the words a little in from the grid's margin */
   --bp-inset: 3rem;
   position: relative;
@@ -1494,9 +1513,13 @@
 .bp-hero__figure {
   position: absolute;
   top: var(--bp-fig-y, calc(var(--nav-h) + 3.5rem));
-  right: calc(var(--grid-margin) + 7%);
+  /* shares of the page's frame, not the screen (2026-12-01): on a screen
+     wider than the frame the network grew past the words' proportion
+     and met the heading's first line at 1920px */
+  --bp-frame-w: calc(100% - 2 * var(--grid-frame));
+  right: calc(var(--grid-margin) + var(--bp-frame-w) * 0.07);
   z-index: 1;
-  width: var(--bp-figure-w);
+  width: calc(var(--bp-frame-w) * var(--bp-figure-w));
 }
 
 /* the words: over the hold, in the same cell; only what is read or
@@ -1667,6 +1690,44 @@
   .bp-hero__heading { font-size: calc(var(--t-h1) * 1.05); }
   /* a phone: the statement as plain lines, wrapping where they must */
   .bp-hero__statement { font-size: var(--t-h3); line-height: 1.1; white-space: normal; text-wrap: balance; }
+  .bp-hero__line { display: inline; overflow: visible; padding: 0; margin: 0; font-size: inherit; line-height: inherit; letter-spacing: inherit; white-space: normal; }
+  .bp-hero__line + .bp-hero__line { margin: 0; }
+  .bp-hero__line + .bp-hero__line::before { content: " "; }
+  .bp-hero__ink { display: inline; }
+}
+/* (2026-12-01, the responsive pass) Stacked, the network never takes more
+   than about three quarters of a tall tablet's height before the words.
+   On a screen on its side below 992px (wider than 4:3: a phone turned, a
+   small tablet) it stood two screens tall before the heading: there the
+   words and the network stand side by side, as on a laptop, the network
+   held in the right half while the words scroll. */
+@media screen and (max-width: 991px) {
+  .bp-hero__figure { max-width: 96svh; margin-inline: auto; }
+}
+@media screen and (max-width: 991px) and (min-aspect-ratio: 4/3) {
+  .bp-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .bp-hero__hold {
+    grid-area: 1 / 2;
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100vh;
+    height: 100svh;
+    padding: var(--nav-h) var(--grid-margin) 0 0;
+  }
+  .bp-hero__scene { width: 100%; }
+  .bp-hero__figure { max-width: calc((100svh - var(--nav-h)) * 1.25); margin: 0 auto; }
+  .bp-hero__flow { grid-area: 1 / 1; }
+  .bp-hero__text {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(var(--nav-h) + 1.5rem) 1.5rem 2rem var(--grid-margin);
+  }
+  .bp-hero__heading { font-size: min(3rem, 12svh); }
+  .bp-hero__lede { margin: 1.25rem 0 1.75rem; }
+  .bp-hero__next { padding: 3rem 1.5rem 4rem var(--grid-margin); }
+  .bp-hero__statement { font-size: min(1.75rem, 8svh); line-height: 1.1; white-space: normal; text-wrap: balance; }
   .bp-hero__line { display: inline; overflow: visible; padding: 0; margin: 0; font-size: inherit; line-height: inherit; letter-spacing: inherit; white-space: normal; }
   .bp-hero__line + .bp-hero__line { margin: 0; }
   .bp-hero__line + .bp-hero__line::before { content: " "; }
@@ -1934,7 +1995,12 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: var(--fw-heading-bold);
-  font-size: min(5.25rem, 12svh);
+  /* never more of the window's width than at the 1440 design (5.25rem
+     there is 5.83vw): the drawing is placed in shares of the width, so a
+     larger share ran the heading into it where the type's floor holds it
+     up (2026-12-01: 14.5px from 992 to 1305px put the Workflow Workshop's
+     and the Ongoing Advisory's first lines over the drawing at 992) */
+  font-size: min(5.25rem, 12svh, 5.85vw);
   line-height: 1;
   letter-spacing: calc(var(--primary-tracking) - 0.045em);
 }
@@ -1943,7 +2009,7 @@
 /* a heading with a line longer than Before Revit's (the Ongoing
    Advisory's): a step smaller, so it stays clear of the drawing */
 @media screen and (min-width: 992px) {
-  .br-hero__heading.is--long { font-size: min(4.25rem, 10svh); }
+  .br-hero__heading.is--long { font-size: min(4.25rem, 10svh, 4.75vw); }
 }
 .br-hero__first { display: block; }
 .br-hero__lede {
@@ -2018,6 +2084,49 @@
 @media screen and (max-width: 991px) {
   .br-hero__statement.is--even .br-hero__line,
   .br-hero__statement.is--even .br-hero__ink { display: inline; padding: 0; margin: 0; white-space: normal; }
+}
+/* (2026-12-01, the responsive pass) Stacked, the drawing is as wide as
+   the screen, so on a tall tablet it never takes more than about three
+   quarters of the screen's height before the words begin. On a screen
+   on its side below 992px (a phone turned, a small tablet: wider than
+   4:3) the drawing stood two screens tall before the heading; there the
+   words and the drawing stand side by side, as on a laptop: the words in
+   the left half, the drawing held beside them in the right half while
+   they scroll (sticky; its frame lands once, as below 992px). */
+@media screen and (max-width: 991px) {
+  .br-hero__figure { max-width: 92svh; margin-inline: auto; }
+}
+@media screen and (max-width: 991px) and (min-aspect-ratio: 4/3) {
+  .br-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); }
+  .br-hero__hold {
+    grid-area: 1 / 2;
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100vh;
+    height: 100svh;
+    padding: var(--nav-h) var(--grid-margin) 0 0;
+  }
+  .br-hero__figure { width: 100%; max-width: calc((100svh - var(--nav-h)) * 1.2); }
+  .br-hero__ground {
+    -webkit-mask-image: radial-gradient(62% 56% at 55% 55%, #000 30%, transparent 92%);
+    mask-image: radial-gradient(62% 56% at 55% 55%, #000 30%, transparent 92%);
+  }
+  .br-hero__flow { grid-area: 1 / 1; }
+  .br-hero__screen,
+  .br-hero:not(.has--marks) .br-hero__screen {
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: calc(var(--nav-h) + 1.5rem) 1.5rem 2rem var(--grid-margin);
+  }
+  .br-hero__heading { font-size: min(2.75rem, 12svh); }
+  .br-hero__lede { margin-top: 1.25rem; }
+  .br-hero__actions { margin-top: 1.5rem; }
+  .br-hero__trust { margin-top: 2rem; }
+  .br-hero__next { padding: 3rem 1.5rem 4rem var(--grid-margin); }
+  .br-hero__statement { font-size: min(1.75rem, 8svh); }
 }
 
 /* ------------------------------------------------------------
@@ -2444,6 +2553,10 @@
    the room its drawing needs under the heading (a sentence here, set a
    step smaller than the Blueprint's short titles) */
 .br-scope .examine__list { grid-auto-rows: minmax(7.5rem, 1fr); }
+/* its names longer than the Blueprint's ("Concept and feasibility", 9.1em):
+   they scale down a little from 992 to about 1300px rather than being
+   cut short (2026-12-01) */
+.br-scope .examine { --ex-label-em: 9.3; }
 .br-scope .examine__title { max-width: 15em; font-size: calc(var(--t-h3) * 0.7); line-height: 1.1; text-wrap: pretty; }
 @media screen and (max-width: 991px) {
   .br-scope .examine__list { grid-auto-rows: 4.25rem; }
@@ -2527,30 +2640,64 @@
    their filters, laid out for a phone rather than the desktop's set out
    narrower
    ============================================================ */
-@media screen and (max-width: 767px) {
-  /* A report's or an issue's card (InsightCard.astro, the archives'
-     grids): the picture first, as the sliders' cards have it, then the
-     title and its arrow, the category on the dotted rule, the line held to
-     three, and the date. The desktop's order (the picture last, under up
-     to seven lines) made each card 640px and set every picture right over
-     the next card's title. */
+@media screen and (max-width: 991px) {
+  /* An issue's card in the archive's grid (InsightCard.astro, the
+     Newsletter page). The desktop's order (the picture last, under up to
+     seven lines) made each card 640px on a phone. */
   /* (as heavy as the grid's own rules, :is(.research__head + .insight-slider,
      .insight-grid), whose weight is its heaviest branch's) */
-  .insight-archive .insight-grid .insight-card { --card-pad: 1.25rem; grid-template-rows: auto auto auto auto auto; }
-  .insight-archive .insight-grid .insight-card__img { grid-row: 1; aspect-ratio: 16 / 10; margin: var(--card-pad) var(--card-pad) 0; }
-  .insight-archive .insight-grid .insight-card__h { grid-row: 2; padding: 1.125rem 0.75rem 1rem var(--card-pad); font-size: 1.1875rem; }
-  .insight-archive .insight-grid .insight-card__arrow { grid-row: 2; width: 2.5rem; height: 2.5rem; }
-  .insight-archive .insight-grid .insight-card__label { grid-row: 3; padding-top: 1.125rem; }
-  .insight-archive .insight-grid .insight-card__p {
-    grid-row: 4;
-    font-size: 1rem;
-    line-height: 1.45;
+  /* (2026-12-01, the responsive pass) an entry of a list, not a poster,
+     on a phone and on a tablet (two across there): the picture small on
+     the left beside the title and its date, the description's two lines
+     under both on the dotted rule. At a picture over every title the
+     Newsletter page's 74 issues were 36,800px of scrolling on a phone and
+     26,000px on a tablet; now under half of that. The category
+     ("Newsletter" on every one) and the arrow leave the card, which is
+     the link as a whole. */
+  .insight-archive .insight-grid { --card-span: auto; }
+  .insight-archive .insight-grid .insight-card {
+    --card-pad: 1rem;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 1rem;
+    padding: var(--card-pad);
+  }
+  .insight-archive .insight-grid .insight-card__img { grid-row: 1 / 3; grid-column: 1; width: 100%; margin: 0; align-self: start; }
+  .insight-archive .insight-grid .insight-card__h {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+    padding: 0;
+    font-size: 1.0625rem;
+    line-height: 1.3;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .insight-archive .insight-grid .insight-card__meta { grid-row: 5; padding-bottom: 1.25rem; }
+  .insight-archive .insight-grid :is(.insight-card__arrow, .insight-card__label) { display: none; }
+  .insight-archive .insight-grid .insight-card__meta { grid-row: 2; grid-column: 2; align-self: end; padding: 0.5rem 0 0; font-size: var(--t-sm); }
+  .insight-archive .insight-grid .insight-card__p {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    margin-top: 1rem;
+    padding: 0.875rem 0 0;
+    background: var(--dotted-rule);
+    background-position: top;
+    background-repeat: round no-repeat;
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+@media screen and (min-width: 768px) and (max-width: 991px) {
+  /* a tablet's card, half the width: the picture a little larger */
+  .insight-archive .insight-grid .insight-card { grid-template-columns: 8.5rem minmax(0, 1fr); }
+}
+@media screen and (max-width: 767px) {
   /* the filters one row the reader swipes along, out to the screen's
      edges, rather than four rows of pills ending on one alone */
   /* (2026-11-30) on the page's hairline, which runs out with it; the

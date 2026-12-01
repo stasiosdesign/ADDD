@@ -95,7 +95,7 @@
     max-height: calc(100% - var(--nav-h));
     margin: 0;
     padding: 2.25rem var(--page-pad) calc(1.75rem + env(safe-area-inset-bottom, 0px));
-    border-radius: calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
   }
   .subscribe__form { margin-top: 1.5rem; }
 }

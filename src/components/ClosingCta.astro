@@ -105,7 +105,7 @@ const scope = { "data-page-doc": doc.id, "data-page-type": doc.id };
 // A line under the heading, where the page's section has one
 const lede = t(`${field}.lede`);
 ---
-<section class:list={["cta", { "cta--blue": accent === "blue" }]} data-ground="dark" {...scope} data-cta-tiles={JSON.stringify(LOGOS)}>
+<section class:list={["cta", { "cta--blue": accent === "blue" }]} data-ground="dark" data-nav-dark-ahead {...scope} data-cta-tiles={JSON.stringify(LOGOS)}>
   <!-- the ground: a field of dots the section's whole width and height,
        drawn as a grid of cells inside a margin of plain dots (cta-tiles.js) -->
   <span class="cta__dots dot-grid band-field" aria-hidden="true"></span>

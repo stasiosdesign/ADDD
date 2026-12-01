@@ -26,20 +26,26 @@
    ============================================================ */
 .page--grid { --page-pad: var(--grid-margin); }
 
-/* The homepage's frame: on a screen wider than 1600px its layout stops
-   growing and stands in the middle, so lines stay a comfortable length
-   and the columns don't drift apart under type that has stopped
-   growing. The scaling system's top width comes down to the frame's
-   (scaling.css), so the type stops with it, and the room past it either
-   side goes into the grid's margins (--grid-frame, column-grid.css), so
-   every column, the nav's blocks included, keeps its place in the frame
-   while the bands' grounds still run the width of the screen. Above
-   1600px the page is the 1600px page, centred. The homepage only, for
-   now: named on <html> (data-page, BaseLayout.astro, and site.js on a
-   navigation). */
+/* The page's frame, every page (the homepage's alone until 2026-12-01):
+   on a screen wider than 1600px the layout stops growing and stands in
+   the middle, so lines stay a comfortable length and the columns don't
+   drift apart under type that has stopped growing. The scaling system's
+   top width comes down to the frame's (scaling.css), so the type stops
+   with it, and the room past it either side goes into the grid's
+   margins (--grid-frame, column-grid.css), so every column, the nav's
+   blocks included, keeps its place in the frame while the bands'
+   grounds still run the width of the screen.
+
+   The frame is 1600px up to a 2133px screen, then three quarters of the
+   screen, up to 1920px (a 2560px screen and wider): an ultrawide or a
+   large monitor, read from further away, gets the larger page rather
+   than a 1600px island in the middle of it. One frame for every page,
+   so the nav, which stays on screen between pages, keeps its size and
+   width from page to page (a 1920px screen read the homepage at 17.8px
+   and every other page at 21.3px). */
 @media screen and (min-width: 992px) {
-  :root[data-page="home"] {
-    --size-container-max: 1600px;
+  :root {
+    --size-container-max: clamp(1600px, 75vw, 1920px);
     --grid-frame: max(0px, (100vw - var(--size-container-max)) / 2);
   }
 }
@@ -269,4 +275,15 @@
   .page--grid .insight-slider__item {
     width: calc((100cqw - (var(--slider-cols) - 1) * var(--grid-gutter)) * 4 / var(--slider-cols) + 3 * var(--grid-gutter));
   }
+  /* The homepage's headline (2026-12-01): on Grid Columns 7–12 its two
+     lines, "Better technology decisions" the longer with the turning
+     word at its widest, need some 11 of its ems, and six columns at
+     992–1199 are 8.5 to 10: each line broke in two, a four-line headline
+     with "decisions" alone. Here it starts a column earlier, on Grid
+     Column 6 (its rule on the end of Grid Column 5), at the desktop size
+     where the line fits, a little under it at the narrow end (48px at
+     992), so it keeps its two lines. */
+  .page--grid .hero:not(.hero--split, .hero--centred) .hero__col--heading { grid-column: 6 / -1; }
+  .page--grid .hero:not(.hero--split, .hero--centred) .hero__rule { grid-column: 5; }
+  .page--grid .hero:not(.hero--split, .hero--centred) .hero__heading { font-size: min(3.75rem, 5.2vw - 4px); max-width: none; }
 }

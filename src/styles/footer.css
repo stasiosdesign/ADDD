@@ -1,75 +1,91 @@
 /* ============================================================
-   ADDD footer: the nav bar opened out (2026-11-30, third pass)
+   ADDD footer: the nav bar opened out (fourth pass, 2026-12-01)
    ============================================================
    Footer.astro, outside the Barba container; FooterDock.astro, the
    stretch of scroll at each page's end; footer-dock.js, which runs the
    transformation.
 
-   After the reference of TTM's open menu: the bar stays where it is at
-   the top of the screen, a distinct row, drawn in to the panel's width;
-   a small gap under it, a compact white panel; a slim strip under that.
-   All centred on a black screen (the closing call's dots), on the
-   12-Column Grid's middle eight columns, the rest left open.
-
-   In the panel, the order of what matters: the services large, one to a
-   row under a hairline each (the primary navigation); beside them, in
-   the body's size, the resources, the studio's pages and how to reach
-   ADDD; along the foot, under a hairline, the newsletter and the
-   platforms' small marks. The legal pages in the strip. Labels in the
-   page's own face, small and quiet (no mono); red kept for nothing here.
+   The bar stays where it is at the top of the screen, a distinct row in
+   its dark state, drawn in to the footer's width; under it, a set of
+   dark modules on the site's red, each what one of the bar's items held:
+   the services (large), the resources, the studio's pages, contact, the
+   newsletter, the legal pages and the platforms. Between the bar and the
+   modules, and between each module, the Services dropdown's own narrow
+   seam (a quarter of the floating bar's top margin), so the footer is
+   the dropdown's family. On the 12-Column Grid's middle eight columns.
 
    Without the script the footer is a plain block at the end of the
-   document, the panel in its middle. With it (:root.has-footer-dock),
-   everything is fixed over the screen and drawn by the script, and
-   nothing in it takes the pointer until it is drawn.
+   document. With it (:root.has-footer-dock), everything is fixed over
+   the screen and drawn by the script, and nothing in it takes the
+   pointer until it is drawn.
    ============================================================ */
 
 .site-footer {
-  --fc-ink: var(--c-text);
-  --fc-quiet: rgba(10, 10, 10, 0.5);
-  --fc-line: rgba(10, 10, 10, 0.1);
-  --fc-pad: 2.5rem;
-  --fc-gap: 0.5rem;
-  /* the panel on the grid: so many Grid Columns, centred */
-  --fc-span: 8;
+  /* the modules: the bar's own darks (nav.css), a step apart */
+  --fm-ground: #121212;
+  --fm-raised: #1a1a1a;
+  --fm-ink: var(--c-white);
+  --fm-quiet: rgba(255, 255, 255, 0.55);
+  --fm-line: rgba(255, 255, 255, 0.1);
+  --fm-pad: 1.75rem;
+  /* the dropdown's seam (nav.css, --sc-float-gap): a quarter of the
+     floating bar's 0.75rem from the screen's top */
+  --fm-gap: calc(0.75rem / 4);
+  --fm-span: 8;
   position: relative;
-  background: var(--c-dark-fg);
-  color: var(--fc-ink);
+  background: var(--c-red-brand);
+  color: var(--fm-ink);
   padding: 4rem 0;
 }
 
-/* the black and its dots: the closing call's (styles.css, .cta__dots) */
+/* the red round it all, a faint field of dots on it */
 .site-footer__ground {
   position: absolute;
   inset: 0;
-  background: var(--c-dark-fg);
+  background: var(--c-red-brand);
   pointer-events: none;
 }
 .site-footer__dots.dot-grid {
   --dot-pitch: 0.822rem;
   --dot-x: calc(50% + var(--dot-pitch) / 2);
-  --dot-grid-ink: rgba(255, 255, 255, 0.1);
+  --dot-grid-ink: rgba(10, 10, 10, 0.16);
   position: absolute;
   inset: 0;
 }
 @media (max-width: 991px) { .site-footer__dots.dot-grid { --dot-pitch: 0.868rem; } }
 @media (max-width: 767px) { .site-footer__dots.dot-grid { --dot-pitch: 0.891rem; } }
 
-/* the panel and its strip: so many Grid Columns, centred, so their edges
-   are the columns' lines (and the bar, drawn in, takes the same width) */
+/* The modules, so many Grid Columns, centred (the bar, drawn in, takes
+   the same width): the services the largest, the two short lists beside
+   them; contact under the services, the newsletter under the lists; the
+   legal pages and the platforms along the foot */
 .site-footer__stage {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--fc-gap);
-  width: calc(var(--fc-span) * ((100% - 2 * var(--grid-margin) - (var(--grid-columns) - 1) * var(--grid-gutter)) / var(--grid-columns)) + (var(--fc-span) - 1) * var(--grid-gutter));
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "svc res com"
+    "con new new"
+    "leg leg soc";
+  gap: var(--fm-gap);
+  width: calc(var(--fm-span) * ((100% - 2 * var(--grid-margin) - (var(--grid-columns) - 1) * var(--grid-gutter)) / var(--grid-columns)) + (var(--fm-span) - 1) * var(--grid-gutter));
   margin: 0 auto;
 }
-.foot-card,
-.foot-strip {
-  background: var(--c-white);
+.foot-mod {
+  min-width: 0;
+  padding: var(--fm-pad);
+  background: var(--fm-ground);
   border-radius: 1px;
 }
+.foot-mod.is--services { grid-area: svc; }
+.foot-mod.is--resources { grid-area: res; }
+.foot-mod.is--company { grid-area: com; }
+.foot-mod.is--contact { grid-area: con; }
+.foot-mod.is--news { grid-area: new; }
+.foot-mod.is--legal { grid-area: leg; padding-block: 1rem; }
+.foot-mod.is--social { grid-area: soc; padding: 0.5rem; display: flex; justify-content: flex-end; align-items: center; }
+/* the primary module a step lighter, so it leads */
+.foot-mod.is--services { background: var(--fm-raised); }
 
 /* ---------- docked: fixed over the screen, run by the script ---------- */
 :root.has-footer-dock .site-footer {
@@ -84,58 +100,56 @@
   visibility: hidden;
 }
 :root.has-footer-dock .site-footer.is--live { visibility: visible; }
-/* the panel under the bar, the gap apart (--fc-top: the script's) */
+/* the modules under the bar, the seam apart (--fc-top: the script's) */
 :root.has-footer-dock .site-footer__stage {
   position: absolute;
   left: 0;
   right: 0;
   top: var(--fc-top, 5rem);
 }
-/* only the panel and the strip take the pointer, and only once drawn: a
-   closed one is clipped to nothing, which takes its hit area with it (the
-   stage round them is an empty box over the page, and must take none) */
-:root.has-footer-dock :is(.foot-card, .foot-strip) { pointer-events: auto; }
+/* only the modules take the pointer, and only once drawn: a closed one is
+   clipped to nothing, which takes its hit area with it (the stage round
+   them is an empty box over the page, and must take none) */
+:root.has-footer-dock .foot-mod { pointer-events: auto; }
 /* layers of their own only while the run moves (footer-dock.js) */
-:root.has-footer-dock .site-footer.is--moving :is(.site-footer__ground, .foot-card, .foot-strip, [data-foot-part]) { will-change: transform, opacity; }
-/* the dock's run, the page's last stretch: the footer's black, so what
-   the panel leaves round itself is the same black arriving */
+:root.has-footer-dock .site-footer.is--moving :is(.site-footer__ground, .foot-mod, [data-foot-part]) { will-change: transform, opacity; }
+/* the dock's run, the page's last stretch: the footer's red, so what the
+   modules leave round themselves is the same red arriving */
 .footer-dock { display: none; }
 :root.has-footer-dock .footer-dock {
   display: block;
   height: var(--footer-dock-h, 100svh);
-  background: var(--c-dark-fg);
+  background: var(--c-red-brand);
 }
 
 /* The bar folding up (footer-dock.js sets --nav-fold on the bar, 0 to 1,
    from 992px): its middle, the feature block and the group, fades and
-   gives up its width, so the bar can draw in to the panel's width with
-   the logo and Contact at its ends. Their contents are what the panel
-   lays open. */
+   gives up its width, so the bar can draw in to the footer's width with
+   the logo and Contact at its ends, each its full height. Their contents
+   are what the modules lay open. */
 @media (min-width: 992px) {
+  /* Each item keeps its own width as its place narrows, cut at its end,
+     and is gone a little sooner (2026-12-01): on a narrower desktop
+     (992–1300) the bar has almost no room to spare, so from the run's
+     first pixels the items shrank, a toggle's caret fell under its word
+     and the words were cut at both ends while still at full strength
+     ("Services" over its caret, "ervices", "Sign i"). */
   .mega-nav__bar[style*="--nav-fold"] :is(.mega-nav__feature, .mega-nav__bar-inner > .mega-nav__bar-list > li:not(.mega-nav__bar-action:not(.is--grouped))) {
-    opacity: calc(1 - 1.7 * var(--nav-fold));
+    opacity: calc(1 - 2.5 * var(--nav-fold));
     min-width: 0;
     overflow: hidden;
     flex-shrink: 1;
   }
+  .mega-nav__bar[style*="--nav-fold"] .mega-nav__bar-inner > .mega-nav__bar-list > li:not(.mega-nav__bar-action:not(.is--grouped)) { justify-content: flex-start; }
+  .mega-nav__bar[style*="--nav-fold"] .mega-nav__bar-inner > .mega-nav__bar-list > li > * { flex-shrink: 0; }
   .mega-nav__bar[style*="--nav-fold"] .mega-nav__bar-inner > .mega-nav__bar-list > li:not(.mega-nav__bar-action:not(.is--grouped)) {
     margin-right: calc(var(--nav-item-gap) * (1 - var(--nav-fold)));
   }
   .mega-nav__bar[style*="--nav-fold"] .mega-nav__bar-inner { background-color: color-mix(in oklab, var(--nav-group-bg), transparent calc(var(--nav-fold) * 100%)); }
-  .mega-nav__bar[style*="--nav-fold"] .mega-nav__bar-logo {
-    min-width: calc(var(--nav-fold) * 5rem);
-    /* its ink block clears to the bar's white, the mark turning ink, so
-       the bar keeps a clean edge on the black round it */
-    background-color: color-mix(in oklab, var(--nav-logo-bg), transparent calc(var(--nav-fold) * 100%));
-    color: color-mix(in oklab, var(--nav-logo-fg), var(--c-text) calc(var(--nav-fold) * 100%));
-  }
-  /* Contact stands in from the bar's corner: a button on the bar, not its
-     corner block */
-  .mega-nav__bar[style*="--nav-fold"] .mega-nav__bar-action:not(.is--grouped) { padding: calc(var(--nav-fold) * 0.4375rem); }
+  .mega-nav__bar[style*="--nav-fold"] .mega-nav__bar-logo { min-width: calc(var(--nav-fold) * 5rem); }
 }
-
 /* Below 992px the bar is a dark block in its own ring (nav.css): docked,
-   its red Contact turns to the paper white, so the footer keeps no red */
+   its red Contact turns to the paper white, so it stands off the red */
 @media (max-width: 991px) {
   .mega-nav__bar[style*="--nav-fold"] .mega-nav__bar-end-cta {
     background-color: color-mix(in oklab, var(--c-red), #f3f0e9 calc(var(--nav-fold) * 100%));
@@ -143,18 +157,18 @@
   }
 }
 
-/* ---------- inside the panel ---------- */
+/* ---------- inside the modules ---------- */
 .foot-label {
   margin: 0 0 1rem;
   font-family: var(--font-body);
   font-weight: 400;
   font-size: var(--t-sm);
   line-height: 1.3;
-  color: var(--fc-quiet);
+  color: var(--fm-quiet);
 }
 .foot-services,
 .foot-links,
-.foot-strip__list,
+.foot-legal,
 .foot-social {
   margin: 0;
   padding: 0;
@@ -162,110 +176,105 @@
 }
 .site-footer a { color: inherit; text-decoration: none; }
 
-/* the services and the rest: the services given the room */
-.foot-card__main {
-  display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
-  column-gap: 3rem;
-  padding: var(--fc-pad) var(--fc-pad) 2.25rem;
-}
-/* the primary navigation: the card's largest words, one to a row, a
-   hairline under each */
+/* the services: the footer's largest words, one to a row, a hairline
+   under each */
 .foot-services { display: flex; flex-direction: column; }
-.foot-services > li { border-bottom: 1px solid var(--fc-line); }
+.foot-services > li { border-bottom: 1px solid var(--fm-line); }
+.foot-services > li:last-child { border-bottom: 0; }
 .foot-services a {
   display: block;
   padding: 0.5rem 0 0.625rem;
   font-family: var(--font-display);
   font-weight: var(--fw-heading-medium, 500);
-  font-size: 1.875rem;
+  font-size: 1.75rem;
   line-height: 1.1;
   letter-spacing: calc(var(--primary-tracking) - 0.025em);
 }
 .foot-services .nav-link__text { white-space: normal; }
 
-/* the secondary: two short lists side by side, how to reach ADDD under
-   them across both */
-.foot-secondary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-content: start;
-  gap: 2rem 1.5rem;
-}
-.foot-group.is--contact { grid-column: 1 / -1; }
+/* the short lists, contact among them */
 .foot-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.375rem; }
 .foot-links a { display: inline-block; font-size: var(--t-rg); line-height: 1.35; }
+.foot-email { font-family: var(--font-display); font-size: 1.25rem !important; letter-spacing: calc(var(--primary-tracking) - 0.02em); }
 
-/* the foot: the newsletter on the left, the platforms on the right */
-.foot-card__base {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.5rem 3rem;
-  padding: 1.75rem var(--fc-pad) var(--fc-pad);
-  border-top: 1px solid var(--fc-line);
-}
-.foot-news { flex: 0 1 26rem; min-width: 0; }
-.foot-news .foot-label { margin-bottom: 0.75rem; }
-/* the shared signup (styles.css), compact on the white: the field on the
-   page's pale ground, the submit in ink (no red here) */
-.site-footer .newsletter-form { --signup-h: 2.75rem; max-width: none; background: var(--c-light-bg, #f2f2ef); }
-.site-footer .newsletter-form__submit { background: var(--c-text); color: var(--c-white); }
-.site-footer .newsletter-form__submit:hover { box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.14); }
-.site-footer .newsletter-signup { max-width: none; gap: 0.625rem; }
-.site-footer .signup-note { color: var(--fc-quiet); }
-.site-footer .signup-status[data-tone="error"] { color: var(--c-text); }
-/* the platforms: their marks alone, small, quiet, darkening under the
-   pointer */
+/* the newsletter: the shared signup (styles.css) on the dark, the field a
+   step lighter, the submit in the paper white (no red on the red) */
+.site-footer .newsletter-form { --signup-h: 2.75rem; max-width: none; background: #232323; }
+.site-footer .newsletter-form input { color: var(--c-white); }
+.site-footer .newsletter-form input::placeholder { color: rgba(255, 255, 255, 0.45); }
+.site-footer .newsletter-form__submit { background: #f3f0e9; color: var(--c-text); }
+.site-footer .newsletter-form__submit:hover { box-shadow: inset 0 0 0 100px rgba(10, 10, 10, 0.08); }
+.site-footer .newsletter-form__submit:focus-visible { outline-color: var(--c-text); }
+.site-footer .newsletter-signup { max-width: 30rem; gap: 0.625rem; }
+.site-footer .signup-note { color: var(--fm-quiet); }
+.site-footer .signup-status[data-tone="error"] { color: var(--c-white); }
+
+/* the legal pages, small and quiet, in a row */
+.foot-legal { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.site-footer .foot-legal a { font-size: var(--t-xs); line-height: 1.4; color: var(--fm-quiet); transition: color 0.2s ease; }
+.site-footer .foot-legal a:is(:hover, :focus-visible) { color: var(--fm-ink); }
+
+/* the platforms: their marks alone, small and quiet */
 .foot-social { display: flex; gap: 0.25rem; }
 .foot-social__link {
   display: grid;
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  color: rgba(10, 10, 10, 0.55);
-  transition: color 0.2s ease, background-color 0.2s ease;
   border-radius: 1px;
+  color: var(--fm-quiet);
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 .foot-social__link svg { width: 1.125rem; height: 1.125rem; }
-.foot-social__link:is(:hover, :focus-visible) { color: var(--fc-ink); background: rgba(10, 10, 10, 0.05); }
-
-/* the strip: the legal pages, small and quiet */
-.foot-strip { padding: 0.875rem var(--fc-pad); }
-.foot-strip__list { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
-.site-footer .foot-strip__list a { font-size: var(--t-xs); line-height: 1.4; color: var(--fc-quiet); transition: color 0.2s ease; }
-.site-footer .foot-strip__list a:is(:hover, :focus-visible) { color: var(--fc-ink); }
+.foot-social__link:is(:hover, :focus-visible) { color: var(--fm-ink); background: rgba(255, 255, 255, 0.08); }
 
 /* ---------- a short desktop window: a step tighter ---------- */
 @media (min-width: 992px) and (max-height: 780px) {
-  .site-footer { --fc-pad: 1.875rem; }
-  .foot-services a { font-size: 1.625rem; padding-block: 0.375rem 0.5rem; }
-  .foot-card__main { padding-bottom: 1.75rem; }
-  .foot-card__base { padding-top: 1.375rem; }
+  .site-footer { --fm-pad: 1.375rem; }
+  .foot-services a { font-size: 1.5rem; padding-block: 0.375rem 0.5rem; }
 }
 /* a laptop's narrower desktop: ten Grid Columns */
 @media (min-width: 992px) and (max-width: 1199px) {
-  .site-footer { --fc-span: 10; }
+  .site-footer { --fm-span: 10; }
 }
 
-/* ---------- tablet: four of the six Grid Columns ---------- */
+/* ---------- tablet and phone: the services across, the rest in pairs ---------- */
 @media (max-width: 991px) {
-  .site-footer { --fc-span: 4; --fc-pad: 1.75rem; }
-  .foot-card__main { grid-template-columns: minmax(0, 1fr); row-gap: 2.25rem; }
-  .foot-services a { font-size: 1.625rem; }
-  .foot-card__base { flex-direction: column; align-items: stretch; }
-  .foot-news { flex-basis: auto; }
-  .foot-social { margin-left: -0.5rem; }
-}
-
-/* ---------- phone: the four Grid Columns ---------- */
-@media (max-width: 767px) {
-  .site-footer { --fc-span: 4; --fc-pad: 1.25rem; }
+  .site-footer { --fm-span: 4; --fm-pad: 1.5rem; }
+  .site-footer__stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "svc svc"
+      "res com"
+      "con con"
+      "new new"
+      "leg soc";
+  }
   .foot-services a { font-size: 1.5rem; }
-  .foot-card__main { padding-bottom: 1.75rem; }
+  .foot-legal { flex-direction: column; gap: 0.25rem; }
 }
+@media (max-width: 767px) {
+  .site-footer { --fm-pad: 1.25rem; }
+  .foot-services a { font-size: 1.375rem; }
+}
+/* An upright phone (2026-12-01): two short lists side by side leave each
+   140–200px, and "ADDDitive Newsletter" and "Software Database ↗" ran
+   out past their module's edge at 320–412. The padding a step in, and a
+   label too long for its module wraps inside it rather than running out. */
+@media (max-width: 479px) {
+  .site-footer { --fm-pad: 1.125rem; }
+  .site-footer :is(.foot-links, .foot-legal) .nav-link__text { white-space: normal; }
+}
+/* To a fingertip every link is a 44px row (2026-12-01: 30px rows, 6px
+   apart, before): the room under and over each label makes up the rest,
+   and the lists close their own gaps to make room for it */
 @media (pointer: coarse) {
-  .foot-links a,
-  .foot-strip__list a { padding-block: 0.25rem; }
+  .foot-services a { display: flex; align-items: center; min-height: 44px; }
+  .foot-links { gap: 0; }
+  .foot-links a { padding-block: max(0.25rem, (44px - 1.35em) / 2); }
+  .foot-legal { gap: 0 1.5rem; }
+  .site-footer .foot-legal a { display: inline-block; padding-block: max(0.25rem, (44px - 1.4em) / 2); }
+  .foot-mod.is--legal { padding-block: 0.25rem; }
+  .foot-label { margin-bottom: 0.5rem; }
   .foot-social__link { width: 44px; height: 44px; }
 }
