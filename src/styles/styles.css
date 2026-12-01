@@ -2907,6 +2907,21 @@ form[aria-busy="true"] [type="submit"] { opacity: 0.6; cursor: progress; }
   background: var(--c-dark-fg);
   color: var(--c-white);
 }
+/* (2026-12-01, at the user's word) The call on the white, under the FAQ's
+   field of ink dots, as the FAQ and the Reports & Guides above it stand,
+   so the page's last sections read as one ground; its marks left out for
+   now (ClosingCta.astro, MARKS), so it is no taller than its words need */
+.cta:not(.has--marks) {
+  min-height: clamp(26rem, 62vh, 40rem);
+  padding-block: calc(var(--sec-lg) * 1.5);
+  background: var(--c-white);
+  color: var(--c-text);
+}
+.cta:not(.has--marks) .cta__dots.dot-grid {
+  --dot-pitch: var(--field-dot, 0.8rem);
+  --dot-grid-ink: rgba(10, 10, 10, 0.14);
+}
+.cta:not(.has--marks) .cta__lede { color: rgba(10, 10, 10, 0.64); }
 /* The ground: a field of dots (.dot-grid band-field, the FAQs' pitch and
    ink), its columns either side of the page's middle, drawn as a grid of
    cells inside a margin of plain dots (cta-tiles.js) */

@@ -37,12 +37,16 @@ export const homePage = {
       'Good technology decisions don’t start with software. They start with how a practice works, and how it could improve.',
     button: 'Free Tech Stacks',
     buttonHref: '/stack-diagnostic',
-    // the software marks round the statement, taking turns in its six
-    // places (index.astro, PHOTOS)
-    marks: keyed('mark', [
-      { image: { path: '/assets/logos/software/bluebeam.png', alt: 'Bluebeam', width: 576, height: 376 } },
-      { image: { path: '/assets/logos/software/rhino.svg', alt: 'Rhino', width: 1200, height: 1200 } },
-    ]),
+    // the software marks round the statement, one to each of its six
+    // places (index.astro, PHOTOS; 2026-12-01: six, Bluebeam and Rhino in
+    // turn until the right ones are set in the Studio)
+    marks: keyed('mark', [1, 2, 3, 4, 5, 6].map((n) => (n % 2
+      ? { image: { path: '/assets/logos/software/bluebeam.png', alt: 'Bluebeam', width: 576, height: 376 } }
+      : { image: { path: '/assets/logos/software/rhino.svg', alt: 'Rhino', width: 1200, height: 1200 } }))),
+  },
+  // the steps under the statement (ApproachStack.astro): a section of their
+  // own since 2026-12-01, taken out of the Approach section
+  howWeWork: {
     heading: 'How we work',
     steps: keyed('step', [
       { title: 'Understand', text: 'Map how work, tools, information and decisions actually move through the practice, not how they are supposed to.' },

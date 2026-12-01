@@ -50,6 +50,7 @@ const OMITS: Record<string, string[]> = {
   'workshopPage.pricing.tiles': CARD_EXTRAS,
   // steps
   'homePage.approach.steps': ['label'],
+  'homePage.howWeWork.steps': ['label'],
   // price cards: the pricing panels, and the partnerships' folders
   'workshopPage.pricing.cards': ['audience', 'conditions'],
   'beforeRevitPage.pricing.cards': ['audience', 'conditions'],

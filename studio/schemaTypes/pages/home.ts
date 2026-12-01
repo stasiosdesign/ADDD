@@ -53,21 +53,34 @@ export const homePage = defineType({
       leadField(undefined, 'statement', 'Statement', 4),
       buttonField(),
       hrefField(undefined, 'buttonHref', 'Button link'),
+      // Six logos, one to each of the six places round the statement
+      // (2026-12-01, at the user's word: until then they took turns in the
+      // places): left top, middle and foot, then right top, middle and
+      // foot. A logo left without a picture is a plain dark square.
       defineField({
         name: 'marks',
         title: 'Software logos',
         type: 'array',
-        description: 'Shown round the statement, taking turns in six places.',
+        description: 'Six, one for each place round the statement: the first three down the left (top, middle, foot), the last three down the right. A logo without a picture shows as a plain square.',
         of: [
           defineArrayMember({
             type: 'object',
             name: 'statementMark',
             title: 'Logo',
-            fields: [imageField('Shown on a dark square.')],
-            preview: {select: {media: 'image', title: 'image.alt'}, prepare: ({media, title}) => ({media, title: title || 'Logo'})},
+            fields: [imageField('Shown on a dark square. A white or light logo on a transparent ground reads best.')],
+            preview: {select: {media: 'image', title: 'image.alt'}, prepare: ({media, title}) => ({media, title: title || (media ? 'Logo' : 'Empty square')})},
           }),
         ],
+        validation: (rule) => rule.custom((marks?: unknown[]) => (marks?.length ?? 0) === 6 || 'Six logos, one for each place round the statement.'),
       }),
+      // the steps under the statement, a section of their own since
+      // 2026-12-01 (How we work, below); kept here, hidden, for the code on main
+      retired(headingField()),
+      retired(itemsField('steps', 'Steps', 'step')),
+    ]),
+    // (2026-12-01, at the user's word) the three steps under the statement,
+    // a part of the page of its own, taken out of the Approach section
+    pageSection('howWeWork', 'How we work', '', [
       headingField(),
       itemsField('steps', 'Steps', 'step'),
     ]),
@@ -150,7 +163,7 @@ export const homePage = defineType({
 })
 
 // Lists the page draws in a fixed number of places keep their length
-for (const section of ['approach', 'cost', 'routes']) {
+for (const section of ['howWeWork', 'cost', 'routes']) {
   const field = homePage.fields.find((f) => f.name === section) as {fields?: {name: string; options?: object}[]} | undefined
   const list = field?.fields?.find((f) => f.name === 'steps' || f.name === 'cards')
   if (list) list.options = {...list.options, ...FIXED}

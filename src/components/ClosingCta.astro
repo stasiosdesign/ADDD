@@ -104,15 +104,23 @@ const { t } = doc.id === "homePage" && doc.defaults === (homePage as Doc) ? site
 const scope = { "data-page-doc": doc.id, "data-page-type": doc.id };
 // A line under the heading, where the page's section has one
 const lede = t(`${field}.lede`);
+// The software marks, shown or not (2026-12-01, at the user's word: left out
+// for now, until Allister has set the right pictures). Off, the call is its
+// words and button on the white and its dots, plain, carrying on the field
+// of the section above (data-dot-follow); the marks stay in the Studio
+// (closingCta.marks) and are read as before, so switching this back on is
+// all it takes to show them again.
+const MARKS = false;
 ---
-<section class:list={["cta", { "cta--blue": accent === "blue" }]} data-ground="dark" data-nav-dark-ahead {...scope} data-cta-tiles={JSON.stringify(LOGOS)}>
+<section class:list={["cta", { "cta--blue": accent === "blue", "has--marks": MARKS }]} data-ground="light" {...scope} data-cta-tiles={MARKS ? JSON.stringify(LOGOS) : undefined}>
   <!-- the ground: a field of dots the section's whole width and height,
-       drawn as a grid of cells inside a margin of plain dots (cta-tiles.js) -->
-  <span class="cta__dots dot-grid band-field" aria-hidden="true"></span>
+       drawn as a grid of cells inside a margin of plain dots while the
+       marks are shown (cta-tiles.js), plain dots otherwise -->
+  <span class="cta__dots dot-grid band-field" data-dot-follow aria-hidden="true"></span>
   <!-- the tiles, each in a cell of the grid the dots are drawn as
        (cta-tiles.js), its box over the cell's lines, its mark in the
        middle; a red hairline drawn round it when it changes: decoration -->
-  <div class="cta__tiles" aria-hidden="true">
+  {MARKS && <div class="cta__tiles" aria-hidden="true">
     {TILES.map((tile, i) => (
       <span
         class:list={["cta__tile", { "is--no-tablet": tile.tablet === false, "is--no-phone": tile.phone === null }]}
@@ -128,7 +136,7 @@ const lede = t(`${field}.lede`);
         </span>
       </span>
     ))}
-  </div>
+  </div>}
   <div class="cta__grid">
     <div class="cta__body">
       <h2 class="h1 cta__heading" data-split="heading" data-page-field={`${field}.heading`}>{t(`${field}.heading`)}</h2>

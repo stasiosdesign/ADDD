@@ -14,6 +14,117 @@ const review = (process.env.VERCEL_GIT_COMMIT_REF ?? '').startsWith('review/');
 // The deployments rendered on request
 const staging = preview && !review;
 
+/* The old site's addresses (2026-12-01, the move from beehiiv): addd.io was
+   the newsletter's beehiiv website until this site took the domain over.
+   Each of its pages is sent on, permanently (308, the query kept), to the
+   page that now says the same thing, so links and search results that point
+   at the old addresses still arrive; www.addd.io itself is sent to addd.io
+   by the project's domains (Vercel). Read from beehiiv's sitemap on the day:
+   its 74 issues (/p/<its slug>), each to the issue here (the site's slugs
+   are beehiiv's cut to 80 characters, a repeat ending -2), and its other
+   pages to their match. Nothing here changes as new issues are sent: they
+   only ever have the site's own addresses. */
+const LEGACY_ISSUES: [string, string][] = [
+  ["10-things-architects-actually-took-away-from-the-riba-ai-in-practice-summit-if-you-weren-t-in-the-ro", "10-things-architects-actually-took-away-from-the-riba-ai-in-practice-summit-if-y"],
+  ["10-things-architects-actually-took-away-from-the-riba-ai-in-practice-summit-if-you-weren-t-in-the-ro-9bb1", "10-things-architects-actually-took-away-from-the-riba-ai-in-practice-summit-if-y-2"],
+  ["175m-in-a-week-and-why-architects-don-t-need-sketchup", "175m-in-a-week-and-why-architects-don-t-need-sketchup"],
+  ["2-years-ago-i-bought-a-house-then-quit-my-job-in-the-same-month-what-s-happened-since-has-been-unbel", "2-years-ago-i-bought-a-house-then-quit-my-job-in-the-same-month-what-s-happened-"],
+  ["2-years-ago-i-bought-a-house-then-quit-my-job-in-the-same-month-what-s-happened-since-has-been-unbel-e877", "2-years-ago-i-bought-a-house-then-quit-my-job-in-the-same-month-what-s-happened--2"],
+  ["400-tools-12-months-one-big-insight-software-alone-isn-t-the-answer-workflows-are", "400-tools-12-months-one-big-insight-software-alone-isn-t-the-answer-workflows-ar"],
+  ["5-surprising-numbers-from-the-riba-ai-survey-2026", "5-surprising-numbers-from-the-riba-ai-survey-2026"],
+  ["7-000-messages-about-ai-in-aec-five-things-stand-out-5269", "7-000-messages-about-ai-in-aec-five-things-stand-out-5269"],
+  ["addd-special-i-ll-be-in-chicago-7-11-september-let-s-meet-and-talk-practice-tech", "addd-special-i-ll-be-in-chicago-7-11-september-let-s-meet-and-talk-practice-tech"],
+  ["addditive-building-the-digital-architect", "addditive-building-the-digital-architect"],
+  ["addditive-building-the-digital-architect-107a", "addditive-building-the-digital-architect-107a"],
+  ["addditive-building-the-digital-architect-320b", "addditive-building-the-digital-architect-320b"],
+  ["addditive-building-the-digital-architect-7f2f452413cb871c", "addditive-building-the-digital-architect-7f2f452413cb871c"],
+  ["after-speaking-to-100-architecture-practices-here-s-my-view-software-cost-is-becoming-structurally-u", "after-speaking-to-100-architecture-practices-here-s-my-view-software-cost-is-bec"],
+  ["ai-in-architecture-riba-report-insights-and-a-reality-check-2cca", "ai-in-architecture-riba-report-insights-and-a-reality-check-2cca"],
+  ["ai-in-the-built-environment-free-download", "ai-in-the-built-environment-free-download"],
+  ["ai-relies-on-the-data-structure-that-architects-don-t-have-plus-access-my-database-of-1600-solutions", "ai-relies-on-the-data-structure-that-architects-don-t-have-plus-access-my-databa"],
+  ["ai-relies-on-the-data-structure-that-architects-don-t-have-plus-access-my-database-of-1600-solutions-9c98", "ai-relies-on-the-data-structure-that-architects-don-t-have-plus-access-my-databa-2"],
+  ["an-architect-told-me-my-tool-stack-is-a-waste-of-money-he-is-half-right", "an-architect-told-me-my-tool-stack-is-a-waste-of-money-he-is-half-right"],
+  ["architects-this-is-our-february-2020-moment-for-workflows-ai-won-t-disrupt-design-first-it-will-disr", "architects-this-is-our-february-2020-moment-for-workflows-ai-won-t-disrupt-desig"],
+  ["architecture-firms-sit-on-a-goldmine-of-knowledge-so-why-aren-t-they-using-it", "architecture-firms-sit-on-a-goldmine-of-knowledge-so-why-aren-t-they-using-it"],
+  ["atn-influencer-day-the-new-layer-of-architecture-communication", "atn-influencer-day-the-new-layer-of-architecture-communication"],
+  ["compliance-software-in-aec-19-tools-4-categories", "compliance-software-in-aec-19-tools-4-categories"],
+  ["every-future-aec-tech-shift-in-2026-will-start-at-one-of-these-events-and-no-it-s-not-autodesk-unive", "every-future-aec-tech-shift-in-2026-will-start-at-one-of-these-events-and-no-it-"],
+  ["every-future-aec-tech-shift-in-2026-will-start-at-one-of-these-events-and-no-it-s-not-autodesk-unive-44b3", "every-future-aec-tech-shift-in-2026-will-start-at-one-of-these-events-and-no-it--2"],
+  ["everyone-s-wrong-about-the-ferrari", "everyone-s-wrong-about-the-ferrari"],
+  ["fighting-for-a-future-ready-adept-profession", "fighting-for-a-future-ready-adept-profession"],
+  ["five-new-bim-tools-that-do-your-team-s-work-for-them", "five-new-bim-tools-that-do-your-team-s-work-for-them"],
+  ["four-legacy-tools-one-ai-stack-here-s-what-changed", "four-legacy-tools-one-ai-stack-here-s-what-changed"],
+  ["here-are-my-top-10-ways-to-reduce-your-reliance-on-revit", "here-are-my-top-10-ways-to-reduce-your-reliance-on-revit"],
+  ["hot-take-ai-isn-t-suddenly-arriving-in-aec-we-ve-been-preparing-for-it-for-20-years", "hot-take-ai-isn-t-suddenly-arriving-in-aec-we-ve-been-preparing-for-it-for-20-ye"],
+  ["how-a-free-sketchup-download-became-a-50-000-habit", "how-a-free-sketchup-download-became-a-50-000-habit"],
+  ["how-do-architects-engineers-and-designers-stop-ai-overwhelm", "how-do-architects-engineers-and-designers-stop-ai-overwhelm"],
+  ["how-do-we-make-sense-of-all-the-new-software-for-aec-i-spent-two-days-at-nxtbld-2026-mapping-every-e", "how-do-we-make-sense-of-all-the-new-software-for-aec-i-spent-two-days-at-nxtbld-"],
+  ["how-to-use-linkedin-to-build-your-personal-brand-c77f", "how-to-use-linkedin-to-build-your-personal-brand-c77f"],
+  ["i-asked-five-software-vendors-what-a-practice-needs-none-of-them-said-software", "i-asked-five-software-vendors-what-a-practice-needs-none-of-them-said-software"],
+  ["i-didn-t-follow-a-perfect-career-plan-i-followed-the-problems-no-one-else-wanted-to-solve", "i-didn-t-follow-a-perfect-career-plan-i-followed-the-problems-no-one-else-wanted"],
+  ["if-i-started-an-architecture-practice-today-here-s-the-ai-tech-stack-i-would-use", "if-i-started-an-architecture-practice-today-here-s-the-ai-tech-stack-i-would-use"],
+  ["if-you-re-still-calling-this-role-bim-manager-you-may-be-underestimating-its-impact-on-your-practice", "if-you-re-still-calling-this-role-bim-manager-you-may-be-underestimating-its-imp"],
+  ["if-you-re-still-calling-this-role-bim-manager-you-may-be-underestimating-its-impact-on-your-practice-5534", "if-you-re-still-calling-this-role-bim-manager-you-may-be-underestimating-its-imp-2"],
+  ["most-architecture-directors-think-their-practice-is-behind-in-ai-most-firms-aren-t-behind-on-tools-t", "most-architecture-directors-think-their-practice-is-behind-in-ai-most-firms-aren"],
+  ["most-architecture-directors-think-their-practice-is-behind-in-ai-they-aren-t-they-re-behind-on-strat", "most-architecture-directors-think-their-practice-is-behind-in-ai-they-aren-t-the"],
+  ["most-architecture-firms-using-ai-right-now-are-doing-theatre-not-transformation", "most-architecture-firms-using-ai-right-now-are-doing-theatre-not-transformation"],
+  ["my-2025-ai-tech-stack-for-architects-and-1-600-contech-tools-you-can-explore", "my-2025-ai-tech-stack-for-architects-and-1-600-contech-tools-you-can-explore"],
+  ["my-retrofit-stack-the-bottleneck-that-isn-t-your-tools", "my-retrofit-stack-the-bottleneck-that-isn-t-your-tools"],
+  ["reminder-supercharging-early-stage-feasibility-designs-this-wednesday", "reminder-supercharging-early-stage-feasibility-designs-this-wednesday"],
+  ["revit-is-not-an-early-stage-design-tool-most-practices-use-it-as-one-anyway", "revit-is-not-an-early-stage-design-tool-most-practices-use-it-as-one-anyway"],
+  ["should-we-cap-architects-the-debate-everyone-missed", "should-we-cap-architects-the-debate-everyone-missed"],
+  ["special-edition-atn-summit-what-is-actually-changing-in-architecture", "special-edition-atn-summit-what-is-actually-changing-in-architecture"],
+  ["special-issue-the-knowledge-cliff-why-architecture-companies-are-losing-expertise-and-what-the-most", "special-issue-the-knowledge-cliff-why-architecture-companies-are-losing-expertis"],
+  ["ten-years-of-nxt-bld-and-the-industry-still-has-a-lot-to-prove", "ten-years-of-nxt-bld-and-the-industry-still-has-a-lot-to-prove"],
+  ["the-7-ai-rendering-tools-i-d-actually-pay-for", "the-7-ai-rendering-tools-i-d-actually-pay-for"],
+  ["the-7-ai-rendering-tools-i-d-actually-pay-for-c744", "the-7-ai-rendering-tools-i-d-actually-pay-for-c744"],
+  ["the-architect-s-data-gap-is-the-ai-gap", "the-architect-s-data-gap-is-the-ai-gap"],
+  ["the-architect-s-digital-toolbox-20-categories-8-work-stages-the-gaps-exposed", "the-architect-s-digital-toolbox-20-categories-8-work-stages-the-gaps-exposed"],
+  ["the-architects-who-built-their-own-tools", "the-architects-who-built-their-own-tools"],
+  ["the-bim-2-0-architect-s-report-black-friday-special-49-for-2-weeks-only", "the-bim-2-0-architect-s-report-black-friday-special-49-for-2-weeks-only"],
+  ["the-death-of-the-architect-and-what-comes-next-the-juniors-go-first", "the-death-of-the-architect-and-what-comes-next-the-juniors-go-first"],
+  ["the-hardest-part-of-a-digital-twin-is-not-the-software", "the-hardest-part-of-a-digital-twin-is-not-the-software"],
+  ["the-prediction-i-got-wrong-this-year", "the-prediction-i-got-wrong-this-year"],
+  ["too-many-great-aec-software-fail-because-architects-were-never-in-the-room-so-i-m-building-the-room", "too-many-great-aec-software-fail-because-architects-were-never-in-the-room-so-i-"],
+  ["too-many-great-aec-software-fail-because-architects-were-never-in-the-room-so-i-m-building-the-room-", "too-many-great-aec-software-fail-because-architects-were-never-in-the-room-so-i--2"],
+  ["top-5-signs-your-company-needs-a-growth-ready-tech-plan", "top-5-signs-your-company-needs-a-growth-ready-tech-plan"],
+  ["uk-architects-are-opting-out-and-it-s-costing-them", "uk-architects-are-opting-out-and-it-s-costing-them"],
+  ["what-s-the-fastest-growing-career-path-for-architects-hint-it-s-not-associate", "what-s-the-fastest-growing-career-path-for-architects-hint-it-s-not-associate"],
+  ["what-you-need-to-know-heres-what-planned-for-september", "what-you-need-to-know-heres-what-planned-for-september"],
+  ["where-this-newsletter-is-heading-and-proof-it-works", "where-this-newsletter-is-heading-and-proof-it-works"],
+  ["why-architects-feel-overwhelmed-by-software", "why-architects-feel-overwhelmed-by-software"],
+  ["why-time-saving-software-keeps-making-architecture-harder", "why-time-saving-software-keeps-making-architecture-harder"],
+  ["yesterday-i-discovered-something-new-about-ai-adoption-in-architecture", "yesterday-i-discovered-something-new-about-ai-adoption-in-architecture"],
+  ["you-can-probably-name-6-of-these-16-software-categories", "you-can-probably-name-6-of-these-16-software-categories"],
+  ["you-don-t-control-your-software-cost-they-do", "you-don-t-control-your-software-cost-they-do"],
+  ["your-client-can-now-check-your-drawings-with-ai-have-you-checked-them-first", "your-client-can-now-check-your-drawings-with-ai-have-you-checked-them-first"],
+  ["your-technology-strategy-didn-t-get-designed-it-accumulated", "your-technology-strategy-didn-t-get-designed-it-accumulated"],
+];
+const LEGACY_PAGES: [string, string][] = [
+  ['/addd-privacy-policy', '/privacy-policy'],
+  ['/terms-and-conditions', '/terms'],
+  ['/adddvisory', '/advisory'],
+  ['/services', '/'],
+  ['/resources', '/reports'],
+  ['/archive', '/newsletter'],
+  ['/subscribe', '/newsletter'],
+  ['/upgrade', '/newsletter'],
+  ['/recommendations', '/newsletter'],
+  ['/tags', '/newsletter'],
+  ['/t/:tag', '/newsletter'],
+  ['/authors', '/about'],
+  ['/authors/:author', '/about'],
+  ['/products/gd', '/reports/the-ultimate-bim-2-0-report'],
+  ['/products/addd-workshop', '/workshops-audits'],
+  ['/products/techblueprint', '/technology-blueprint'],
+];
+const legacy = [
+  ...LEGACY_ISSUES.map(([from, to]) => ({ source: `/p/${from}`, destination: `/newsletter/${to}`, permanent: true })),
+  // an issue the list doesn't name: the newsletter's page
+  { source: '/p/:slug*', destination: '/newsletter', permanent: true },
+  ...LEGACY_PAGES.map(([source, destination]) => ({ source, destination, permanent: true })),
+];
+
 export const config: VercelConfig = {
   framework: 'astro',
   buildCommand: 'npm run build',
@@ -39,11 +150,12 @@ export const config: VercelConfig = {
   ...(staging
     ? {
         redirects: [
+          ...legacy,
           { source: '/index.html', destination: '/', permanent: true },
           { source: '/:path*.html', destination: '/:path*', permanent: true },
         ],
       }
-    : { cleanUrls: true }),
+    : { cleanUrls: true, redirects: legacy }),
   headers: [
     // Caching (2026-11-29, the performance audit). The bundled styles and
     // scripts are named by their content (/_astro/name.<hash>.js), so a

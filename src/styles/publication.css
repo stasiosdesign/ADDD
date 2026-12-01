@@ -309,3 +309,16 @@
 @media screen and (max-width: 767px) {
   .pub-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1.5rem; }
 }
+
+/* The homepage's Reports & Guides (2026-12-01, at the user's word): on the
+   white under the FAQ's field of ink dots, carried on from the FAQ's
+   (index.astro, data-dot-follow), as the closing call under it is */
+.section.research { position: relative; isolation: isolate; background: var(--c-white); }
+.research .research__dots.dot-grid {
+  --dot-pitch: var(--field-dot, 0.8rem);
+  --dot-x: calc(50% + var(--dot-pitch) / 2);
+  --dot-grid-ink: rgba(10, 10, 10, 0.14);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}

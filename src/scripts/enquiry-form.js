@@ -249,6 +249,26 @@ export function initEnquiryForm(container) {
       const action = form.getAttribute("action");
       const email = form.dataset.email || document.querySelector('.page--contact a[href^="mailto:"]')?.textContent?.trim() || "allister@addd.io";
       const notConnected = () => say(word("notConnected", "Thank you. The form isn’t connected yet, so nothing has been sent: please email {email} and we’ll reply.", { email }), "note");
+
+      // Until a form platform is connected (src/forms.ts, 2026-12-01): the
+      // visitor's own email app, addressed to ADDD, the subject and the
+      // message written out from the form. The page can't know whether the
+      // app opened or the email was sent, so it says only what it did, and
+      // keeps what was typed in case no app opened.
+      if (form.dataset.delivery === "email") {
+        const value = (name) => form.elements.namedItem(name)?.value?.trim() ?? "";
+        const topic = value("topic");
+        const subject = [form.dataset.subject || "Website enquiry", topic].filter(Boolean).join(": ");
+        // a mail link is kept short enough for every email app to take whole
+        const message = value("message").slice(0, 1500);
+        const lines = [message, "", "—", `Name: ${value("name")}`, `Email: ${value("email")}`];
+        if (topic) lines.push(`About: ${topic}`);
+        lines.push(`Sent from: ${location.origin}${location.pathname}`);
+        const href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\n"))}`;
+        window.location.href = href;
+        say(word("emailOpened", "Your email app should now open with your enquiry written out: press send there to reach us. Nothing is sent from this page. If no email app opens, write to {email}.", { email }), "note");
+        return;
+      }
       if (!action) return notConnected();
 
       // The submission: every named control (a tick box as true or false),

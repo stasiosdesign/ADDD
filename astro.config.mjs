@@ -40,8 +40,13 @@ const onDemand = deployment === "staging" || deployment === "development";
 // custom domain once one is connected, else the vercel.app one), else the
 // vercel.app address. Every deployment names production's, staging too, so
 // a canonical link always points at the live page.
-const { PUBLIC_SITE_URL, VERCEL_PROJECT_PRODUCTION_URL } = process.env;
-const site = (PUBLIC_SITE_URL || (VERCEL_PROJECT_PRODUCTION_URL ? `https://${VERCEL_PROJECT_PRODUCTION_URL}` : "https://addd-io.vercel.app")).replace(/\/+$/, "");
+// (2026-12-01, the move from beehiiv) the live domain, addd.io without www,
+// named outright: Vercel's production address could as well be www.addd.io
+// or the vercel.app one, and the canonical links must name one address only
+// (www.addd.io and addd-io.vercel.app are sent on to it, vercel.ts and the
+// project's domains).
+const { PUBLIC_SITE_URL } = process.env;
+const site = (PUBLIC_SITE_URL || "https://addd.io").replace(/\/+$/, "");
 
 // Production and a review round: robots.txt and, for production, the
 // sitemap, written once the pages are built. The sitemap lists every built

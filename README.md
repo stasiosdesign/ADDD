@@ -25,10 +25,16 @@ npm run studio:deploy  # deploys the hosted Studio
 
 |            | URL                                                   | From                        |
 | ---------- | ----------------------------------------------------- | --------------------------- |
-| Production | https://addd-io.vercel.app              | `main`                      |
+| Production | https://addd.io (www.addd.io and addd-io.vercel.app lead to it) | `main`                      |
 | Staging    | https://addd-staging.vercel.app     | `staging`                   |
 | Studio     | https://addd.sanity.studio                            | `studio/`, deployed by hand |
 | Review round Final Design V1 | https://addd-final-design-v1.vercel.app | `review/final-design-v1` (frozen) |
+
+addd.io moved from beehiiv's website to this one on 2026-12-01 (DNS at
+GoDaddy: the apex A record and the www CNAME point at Vercel; every mail and
+beehiiv sending record was left as it was). The old site's addresses are
+sent on to their pages here (`vercel.ts`, `LEGACY_ISSUES`, `LEGACY_PAGES`);
+the canonical address is `https://addd.io` (`astro.config.mjs`).
 
 Staging's URL is Vercel's alias for the `staging` branch: it always shows the
 branch's latest deployment. The Vercel project is `addd`, in the
@@ -281,6 +287,14 @@ yet (2026-12-01). Nothing of any platform is in the site:
   bots, and hands a plain submission to the platform:
   `{ form, name, email, topic?, message, consent?, page, site, submittedAt }`.
   It says "sent" only when the platform answered with success.
+
+**Until then** (`src/forms.ts`, 2026-12-01) the forms open the visitor's own
+email app instead: "Send enquiry", once the fields are filled in, opens an
+email to the address shown beside the form (the Contact page's, the
+Blueprint's), its subject and message written out from the form, and a line
+beside the button says so. Nothing is sent from the page and no success is
+claimed. Setting `FORMS_ENDPOINT` (below) and rebuilding switches both forms
+back to posting, with nothing else to change.
 
 **Once a platform is chosen**, in Vercel (Production and Preview):
 

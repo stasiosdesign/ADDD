@@ -73,7 +73,11 @@ const TRIES = onDemand ? 2 : 5;
 const TIMEOUT_MS = onDemand ? 12_000 : 20_000;
 // the live site's published list (newsletter.json.ts): the static
 // production site, never this deployment itself
-const SITE_LIST = `${(import.meta.env.SITE ?? "https://addd-io.vercel.app").replace(/\/+$/, "")}/newsletter.json`;
+// at the live domain, else at the project's own vercel.app address, which
+// always serves the production deployment (2026-12-01: while addd.io was
+// still beehiiv's website, the domain had no such list)
+const SITE_LISTS = [...new Set([import.meta.env.SITE ?? "", "https://addd-io.vercel.app"].filter(Boolean).map((origin) => `${origin.replace(/\/+$/, "")}/newsletter.json`))];
+const SITE_LIST = SITE_LISTS.join(" or ");
 
 /** Where the issues come from: beehiiv's API or RSS feed, or, without the keys, the live site's published list */
 export const newsletterSource = (): "api" | "rss" | "site" =>
@@ -318,8 +322,16 @@ async function fromRss(): Promise<NewsletterPost[]> {
 type ListedIssue = { id: string; slug: string; title?: string; subtitle?: string; date: string; readTime?: string; author?: string; image?: string; tags?: string[]; html?: string };
 
 async function fromSite(): Promise<NewsletterPost[]> {
-  const response = await request(SITE_LIST, { headers: { Accept: "application/json" } }, 2);
-  const body = (await response.json()) as { source?: string | null; items?: ListedIssue[] };
+  let body: { source?: string | null; items?: ListedIssue[] } = {};
+  for (const url of SITE_LISTS) {
+    try {
+      const response = await request(url, { headers: { Accept: "application/json" } }, 2);
+      body = (await response.json()) as typeof body;
+      if (body.source === "beehiiv") break;
+    } catch {
+      body = {};
+    }
+  }
   if (body.source !== "beehiiv") throw new Error(`the live site's list (${SITE_LIST}) has no issues from beehiiv`);
   return tidy(
     (body.items ?? []).map((item) => ({

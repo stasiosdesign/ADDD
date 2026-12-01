@@ -1,4 +1,5 @@
 ---
+import { ENQUIRY_BY_EMAIL, EMAIL_NOTE } from "../forms";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import FaqPanel from "../components/FaqPanel.astro";
 import BookCallDialog from "../components/BookCallDialog.astro";
@@ -216,7 +217,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
                and the form says so plainly and gives the email address,
                rather than pretend to send. Its errors and messages are the
                Contact page document's (2026-12-01) -->
-          <form class="form" style="width:100%" action="/api/enquiry" method="post" novalidate data-form="blueprint" data-enquiry-form data-email={enquiryEmail} data-messages={formMessages}>
+          <form class="form" style="width:100%" action="/api/enquiry" method="post" novalidate data-form="blueprint" data-enquiry-form data-delivery={ENQUIRY_BY_EMAIL ? "email" : undefined} data-email={enquiryEmail} data-subject="Technology Blueprint enquiry" data-messages={formMessages}>
             <div class="field"><label for="bp-name" data-page-field="enquiry.nameLabel">{t("enquiry.nameLabel")}</label><input id="bp-name" name="name" type="text" autocomplete="name" required aria-describedby="bp-name-error"><p class="cf-field__error" id="bp-name-error" data-error-for="bp-name" hidden data-page-field="form.nameError" {...CONTACT_DOC}>{contact.t("form.nameError")}</p></div>
             <div class="field"><label for="bp-email" data-page-field="enquiry.emailLabel">{t("enquiry.emailLabel")}</label><input id="bp-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="bp-email-error"><p class="cf-field__error" id="bp-email-error" data-error-for="bp-email" hidden data-page-field="form.emailError" {...CONTACT_DOC}>{contact.t("form.emailError")}</p></div>
             <div class="field"><label for="bp-msg" data-page-field="enquiry.messageLabel">{t("enquiry.messageLabel")}</label><textarea id="bp-msg" name="message" rows="4" placeholder={t("enquiry.messagePlaceholder")} required aria-describedby="bp-msg-error"></textarea><p class="cf-field__error" id="bp-msg-error" data-error-for="bp-msg" hidden data-page-field="form.messageError" {...CONTACT_DOC}>{contact.t("form.messageError")}</p></div>
@@ -225,6 +226,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
             <input class="signup-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
             <ActionButton type="submit" style="align-self:flex-start"><span data-page-field="enquiry.button">{t("enquiry.button")}</span></ActionButton>
             <p class="contact-form__status" data-form-status role="status" aria-live="polite"></p>
+            {ENQUIRY_BY_EMAIL && <p class="contact-form__note">{EMAIL_NOTE}</p>}
           </form>
         </div>
       </div>

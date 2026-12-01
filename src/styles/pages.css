@@ -2742,3 +2742,16 @@
   .filters::-webkit-scrollbar { display: none; }
   .filters button { flex: none; white-space: nowrap; padding: 0.75rem 0.875rem; }
 }
+
+/* While the enquiry forms open an email (src/forms.ts, 2026-12-01): one
+   quiet line under the button and its answer, saying so before anything is
+   pressed, so nobody expects the page itself to send */
+.contact-form__note {
+  flex-basis: 100%;
+  max-width: 32rem;
+  margin: 0;
+  font-size: var(--t-xs, 0.75rem);
+  line-height: 1.45;
+  color: color-mix(in srgb, currentColor 60%, transparent);
+}
+.contact-form__status:empty { display: none; }

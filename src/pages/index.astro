@@ -127,12 +127,14 @@ type Photo = {
 // bands over and under them. col/top place each otherwise (reduced
 // motion).
 // Since 2026-11-16 the marks are the Approach section's (approach.marks in
-// Sanity, in order), taking turns in the six places: the first, the
-// second, the first again… (Bluebeam and Rhino, as built).
+// Sanity, in order). Since 2026-12-01 there are six, one to each place in
+// PLACES' order (the Studio holds the list to six); a logo without a
+// picture is the cell's plain square. Fewer than six (a dataset not yet
+// published since) take turns in the places, as they did.
 const MARKS = items("approach.marks").map((m) => ({ ...m.img("image", 600), mark: true }));
 const markAt = (i: number) => {
-  const m = MARKS[i % Math.max(1, MARKS.length)] ?? { src: "", width: undefined, height: undefined, mark: true };
-  return { src: m.src, width: m.width ?? 600, height: m.height ?? 600, mark: true };
+  const m = (MARKS.length >= 6 ? MARKS[i] : MARKS[i % Math.max(1, MARKS.length)]) ?? { src: "", width: undefined, height: undefined, mark: true };
+  return { src: m.src || "", width: m.width ?? 600, height: m.height ?? 600, mark: true };
 };
 // (2026-12-01, at the user's word) on a desktop each pair mirrored about
 // the screen's middle, so every row is centred on the statement: they
@@ -167,9 +169,9 @@ const logos: Logo[] = await Promise.all(
   }),
 );
 
-const steps = list<{ _key: string; title?: string; text?: string }>("approach.steps").map((step, i) => ({
-  title: step.title || D.approach.steps[i]?.title || "",
-  text: step.text || D.approach.steps[i]?.text || "",
+const steps = list<{ _key: string; title?: string; text?: string }>("howWeWork.steps").map((step, i) => ({
+  title: step.title || D.howWeWork.steps[i]?.title || "",
+  text: step.text || D.howWeWork.steps[i]?.text || "",
 }));
 const costCards = list<{ _key: string; title?: string; text?: string; image?: unknown }>("cost.cards");
 const routeCards = items("routes.cards").map((card) => ({
@@ -255,7 +257,7 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
           <span class="sticky-title__cell-lines"><span class="sticky-title__cell-line is--top"></span><span class="sticky-title__cell-line is--right"></span><span class="sticky-title__cell-line is--bottom"></span><span class="sticky-title__cell-line is--left"></span></span>
           <div class="sticky-title__cell-win">
             <figure class:list={["sticky-title__photo", { "is--mark": p.mark }]}>
-              <span class="sticky-title__photo-pic"><Img image={sized(p.src.startsWith("/") || p.src.startsWith("http") ? p.src : `/assets/images/${p.src}`, "stickyMark")} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" draggable="false" /></span>
+              <span class="sticky-title__photo-pic">{p.src && <Img image={sized(p.src.startsWith("/") || p.src.startsWith("http") ? p.src : `/assets/images/${p.src}`, "stickyMark")} width={p.width} height={p.height} alt="" loading="lazy" decoding="async" draggable="false" />}</span>
               {p.caption && <figcaption class="sticky-title__photo-cap">{p.caption}</figcaption>}
             </figure>
           </div>
@@ -283,7 +285,7 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
   </StickyTitle>
 
   <!-- ========== 4. APPROACH STEPS ========== -->
-  <ApproachStack steps={steps} heading={t("approach.heading")} />
+  <ApproachStack steps={steps} heading={t("howWeWork.heading")} headingField="howWeWork.heading" field="howWeWork.steps" />
 
   </div>
 
@@ -397,6 +399,10 @@ const routeHrefs = ["/workshops-audits", "/before-revit", "/technology-blueprint
        (Footer.astro), so the closing call to action that follows
        stands on its own. -->
   <section class="section research">
+    <!-- (2026-12-01, at the user's word) on the white under the FAQ's
+         field of dots, carried on from the FAQ's (data-dot-follow), so the
+         FAQ, this and the closing call read as one ground -->
+    <span class="research__dots dot-grid band-field" data-dot-follow aria-hidden="true"></span>
     <div class="container">
       <!-- the heading on its two lines (2026-11-05: the standfirst is no
            longer shown) with the way to every report at the row's end

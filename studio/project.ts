@@ -121,7 +121,7 @@ export const project: CmsProjectConfig = {
 
   // The Page editor's list: its order, its names, and each page's card on the overview
   pageEditor: [
-    {type: 'homePage', title: 'Home', description: 'Opening, logo strip, approach, what costs you time, services, testimonials, credentials, questions and answers, and reports & guides. Also what every page shares: the closing section, navigation, newsletter signup, footer and free call booking.'},
+    {type: 'homePage', title: 'Home', description: 'Opening, logo strip, approach, how we work, what costs you time, services, testimonials, credentials, questions and answers, and reports & guides. Also what every page shares: the closing section, navigation, newsletter signup, footer and free call booking.'},
     {type: 'workshopPage', title: 'Workflow Workshop', description: 'Opening, problems, inside the Workshop, the Workshop process, pricing, common questions and the closing section.'},
     {type: 'beforeRevitPage', title: 'Early Stage Design', description: 'Opening, the challenge, scope, method, output, why ADDD, investment, common questions and the closing section.'},
     {type: 'blueprintPage', title: 'Technology Blueprint', description: 'Opening, benefits, what we look at, delivery, the enquiry and common questions.'},

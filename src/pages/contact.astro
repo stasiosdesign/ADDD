@@ -1,4 +1,5 @@
 ---
+import { ENQUIRY_BY_EMAIL, EMAIL_NOTE } from "../forms";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ActionButton from "../components/ActionButton.astro";
 import BookCallDialog from "../components/BookCallDialog.astro";
@@ -119,7 +120,7 @@ const year = new Date().getFullYear();
                says so in place rather than pretend to send
                (enquiry-form.js) -->
           <section class="contact-enquiry" aria-label="Contact form">
-            <form class="contact-form" action="/api/enquiry" method="post" novalidate data-form="contact" data-enquiry-form data-enquiry-offer data-messages={messages} data-offer-topic={t("form.partnerTopic")} data-offer-general={t("form.partnerMessage")} data-offer-named={t("form.offerMessage")}>
+            <form class="contact-form" action="/api/enquiry" method="post" novalidate data-form="contact" data-enquiry-form data-delivery={ENQUIRY_BY_EMAIL ? "email" : undefined} data-email={email} data-subject="Website enquiry" data-enquiry-offer data-messages={messages} data-offer-topic={t("form.partnerTopic")} data-offer-general={t("form.partnerMessage")} data-offer-named={t("form.offerMessage")}>
               <div class="contact-form__row">
                 <div class="cf-field">
                   <label class="cf-field__label" for="cf-name" data-page-field="form.nameLabel">{t("form.nameLabel")}</label>
@@ -171,6 +172,7 @@ const year = new Date().getFullYear();
               <div class="contact-form__foot">
                 <ActionButton type="submit"><span data-page-field="hero.button">{t("hero.button")}</span></ActionButton>
                 <p class="contact-form__status" data-form-status role="status" aria-live="polite"></p>
+                {ENQUIRY_BY_EMAIL && <p class="contact-form__note">{EMAIL_NOTE}</p>}
               </div>
             </form>
           </section>

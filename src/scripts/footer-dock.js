@@ -45,7 +45,14 @@ const SCRUB = 0.8;
 const SCRUB_EASE = "power2.out";
 // where the bar's two steps fall in the run (0–1): its middle folds away
 // first, then its sides draw in, settling as the page leaves
-const AT = { fold: [0.12, 0.55], draw: [0.2, 1] };
+const AT = { fold: [0.05, 0.45], draw: [0.1, 0.75] };
+// (2026-12-01, at the user's word: the footer must come out of the bar,
+// never be there before it) The panel, hidden until the bar has drawn in,
+// then slid down out from under the bar's foot, as a drawer from its slot,
+// in its own time once the bar is drawn in (the run's progress past
+// OPEN.at), and back in under it on the way up (below OPEN.close, a
+// margin under, so a pause at the line never flickers it)
+const OPEN = { at: 0.8, close: 0.66, in: 0.95, out: 0.45 };
 // the fold at which the middle items are gone to the eye (footer.css:
 // their opacity, 1 − 2.5 × fold, is nothing from 0.4), and so hidden
 const FOLDED = 0.4;
@@ -87,8 +94,14 @@ export function initFooterDock() {
   let easing = null;
   let past = 0;
   let isFolded = false;
+  // the panel's drawer: how far out (0 shut under the bar, 1 out), and
+  // what is in it, each part with where it comes in (measured)
+  const drawer = { v: 0 };
+  let opened = false;
+  let drawerTween = null;
+  let parts = [];
   // measured on refresh
-  const geo = { vw: 0, vh: 0, run: 0, over: 0, rest: { top: 0, side: 0, h: 0, r: 0, inner: 0 }, to: { top: 0, left: 0, right: 0 } };
+  const geo = { H: 0, vw: 0, vh: 0, run: 0, over: 0, rest: { top: 0, side: 0, h: 0, r: 0, inner: 0 }, to: { top: 0, left: 0, right: 0 } };
   const written = new Map();
   const write = (el, prop, value) => {
     let own = written.get(el);
@@ -143,6 +156,17 @@ export function initFooterDock() {
     const r = stage.getBoundingClientRect();
     geo.to = { top, left: r.left - ring, right: geo.vw - r.right - ring };
     geo.over = Math.max(0, Math.ceil(top + total + EDGE - geo.vh));
+    // the drawer's travel: the panel's height on the screen
+    geo.H = Math.max(1, Math.min(total, geo.vh - top));
+    // its parts come in as they come out from under the bar: the lowest
+    // (out first) first, the services' last, each a short fade and settle
+    stage.style.clipPath = "";
+    parts = [...stage.querySelectorAll("[data-foot-part]")].map((el) => {
+      el.style.opacity = "";
+      el.style.transform = "";
+      const y = el.getBoundingClientRect().top - r.top;
+      return { el, at: 0.12 + 0.42 * (1 - Math.min(1, Math.max(0, y / geo.H))) };
+    });
 
     geo.run = Math.round(geo.vh * RUN);
     // The run's height, on the root, not on a page's spacer: it is the
@@ -165,7 +189,49 @@ export function initFooterDock() {
     footer.classList.toggle("is--moving", edge > 0 && !hidden);
     write(footer, "transform", hidden ? "translate3d(0, 100%, 0)" : edge ? `translate3d(0, ${edge.toFixed(2)}px, 0)` : "");
     write(frame, "transform", !hidden && edge ? `translate3d(0, ${(-edge).toFixed(2)}px, 0)` : "");
-    write(stage, "transform", past ? `translate3d(0, ${(-past).toFixed(2)}px, 0)` : "");
+    paintStage();
+  }
+
+  // The panel where the drawer has it: slid up under the bar by what is
+  // still in (and, past the run, up with the scroll), and cut at the
+  // bar's foot (the clip, in the panel's own frame, moves with it), so it
+  // comes out of the bar's foot and nowhere else; shut, it is cut to
+  // nothing, which takes its hit area with it. Each part fades and
+  // settles in as it has come out.
+  function paintStage() {
+    const v = drawer.v;
+    const hide = (1 - v) * geo.H;
+    const lift = hide + past;
+    write(stage, "transform", lift ? `translate3d(0, ${(-lift).toFixed(2)}px, 0)` : "");
+    write(stage, "clipPath", v >= 1 ? "none" : `inset(${Math.min(geo.H + 400, hide + (v <= 0 ? 400 : 0)).toFixed(1)}px 0px 0px 0px)`);
+    if (motion.reduced) return;
+    parts.forEach(({ el, at }) => {
+      const t = clamp01((v - at) / 0.4);
+      const k = 1 - (1 - t) * (1 - t) * (1 - t);
+      write(el, "opacity", k >= 1 ? "" : k.toFixed(3));
+      write(el, "transform", k >= 1 ? "" : `translate3d(0, ${(-8 * (1 - k)).toFixed(2)}px, 0)`);
+    });
+  }
+
+  // the drawer out or in, in its own time (at once with reduced motion)
+  function openDrawer(on, now = false) {
+    if (on === opened && !now) return;
+    opened = on;
+    drawerTween?.kill();
+    drawerTween = null;
+    if (now || motion.reduced) {
+      drawer.v = on ? 1 : 0;
+      paintStage();
+      return;
+    }
+    stage.style.willChange = "transform, clip-path";
+    drawerTween = gsap.to(drawer, {
+      v: on ? 1 : 0,
+      duration: on ? OPEN.in : OPEN.out,
+      ease: on ? "power3.out" : "power2.in",
+      onUpdate: paintStage,
+      onComplete: () => (stage.style.willChange = ""),
+    });
   }
 
   // the bar at draw (sides) and fold, where it always is; past the run
@@ -191,6 +257,7 @@ export function initFooterDock() {
   function paint() {
     const p = state.p;
     if (p <= 0.0005) {
+      if (opened) openDrawer(false, true);
       if (docked) {
         docked = false;
         setNavDocked(false);
@@ -204,9 +271,13 @@ export function initFooterDock() {
     }
     if (motion.reduced) {
       const on = p >= 0.5 ? 1 : 0;
-      return paintBar(on, on);
+      paintBar(on, on);
+    } else {
+      paintBar(seg(p, ...AT.draw, ease.draw), seg(p, ...AT.fold, ease.fade));
     }
-    paintBar(seg(p, ...AT.draw, ease.draw), seg(p, ...AT.fold, ease.fade));
+    // the bar drawn in: the panel comes out of it; back up: in again
+    if (!opened && p >= OPEN.at) openDrawer(true);
+    else if (opened && p < OPEN.close) openDrawer(false);
   }
 
   // the scroll into the run: the footer uncovered with it, one for one;
