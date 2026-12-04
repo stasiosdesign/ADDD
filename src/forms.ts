@@ -1,6 +1,7 @@
 /*
-  How the enquiry forms are sent (2026-12-01, until a form platform is
-  chosen). With no platform set (FORMS_ENDPOINT, api/enquiry.js), "Send
+  How the enquiry forms are sent. Since 2026-12-04 FORMS_ENDPOINT is set in
+  Vercel (Formspark), so deployed builds post to /api/enquiry. With no
+  platform set (FORMS_ENDPOINT, api/enquiry.js: a local copy), "Send
   enquiry" opens the visitor's own email app, addressed to ADDD, with what
   they wrote filled in (enquiry-form.js, data-delivery="email"), and the form
   says so beside its button. Once FORMS_ENDPOINT is set in Vercel and the

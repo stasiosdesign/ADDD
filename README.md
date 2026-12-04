@@ -266,8 +266,8 @@ Setting it up (once):
 
 The site's conventional forms, the Contact page's enquiry and the
 Technology Blueprint's (the newsletter and report sign-ups are beehiiv's:
-"Newsletter" above), are ready for a form platform that hasn't been chosen
-yet (2026-12-01). Nothing of any platform is in the site:
+"Newsletter" above), send their enquiries to Formspark (since 4 Dec 2026).
+Nothing of Formspark is in the site's code, only its address in Vercel:
 
 - **The pages** (`contact.astro`, `technology-blueprint.astro`): plain
   forms, `action="/api/enquiry"` and `data-form="contact"` /
@@ -288,15 +288,27 @@ yet (2026-12-01). Nothing of any platform is in the site:
   `{ form, name, email, topic?, message, consent?, page, site, submittedAt }`.
   It says "sent" only when the platform answered with success.
 
-**Until then** (`src/forms.ts`, 2026-12-01) the forms open the visitor's own
-email app instead: "Send enquiry", once the fields are filled in, opens an
-email to the address shown beside the form (the Contact page's, the
-Blueprint's), its subject and message written out from the form, and a line
-beside the button says so. Nothing is sent from the page and no success is
-claimed. Setting `FORMS_ENDPOINT` (below) and rebuilding switches both forms
-back to posting, with nothing else to change.
+**Formspark** (connected 4 Dec 2026): one form, "ADDD website enquiries"
+(id `5mH7W2tJ4`), in the client's Formspark workspace (members: Allister
+and Stasios Design, both admins), serves both forms; each submission's
+`form` field says which. Notifications go to allister@addd.io. Spam
+screening is Formspark's default; "Allowed domains" must stay unset, since
+the submissions come from Vercel's server, not a browser on addd.io. The
+free plan holds 250 submissions in all (the sidebar counts down), then
+needs buying more. `FORMS_ENDPOINT` is
+`https://submit-form.com/5mH7W2tJ4` in Vercel, Production and Preview
+(JSON, no token). The first test reached the Formspark inbox from staging
+on 4 Dec 2026.
 
-**Once a platform is chosen**, in Vercel (Production and Preview):
+**Without `FORMS_ENDPOINT`** (`src/forms.ts`, a local copy or a deployment
+without it) the forms open the visitor's own email app instead: "Send
+enquiry", once the fields are filled in, opens an email to the address
+shown beside the form (the Contact page's, the Blueprint's), its subject and
+message written out from the form, and a line beside the button says so.
+Nothing is sent from the page and no success is claimed. The choice is made
+when the site is built, so a change to the variable needs a rebuild.
+
+**To change platform**, in Vercel (Production and Preview):
 
 1. `FORMS_ENDPOINT`: the platform's submission endpoint or webhook address
    (Formspree, Basin, Getform, a Make or Zapier webhook, a CRM's intake
