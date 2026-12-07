@@ -110,6 +110,15 @@ export const project: CmsProjectConfig = {
     rebuildHelp: 'check VERCEL_DEPLOY_HOOK_URL in the Vercel project’s Preview environment variables (README)',
   },
 
+  // Content's Analytics section (CMS 1.23, 7 Dec 2026, at the user's word):
+  // the live site's visitors from Vercel Web Analytics (free on Hobby: 30
+  // days kept, no UTM breakdowns), read through the staging site's
+  // src/sanity/analytics.ts, which holds the Vercel token
+  analytics: {
+    route: '/sanity/analytics',
+    dashboard: {label: 'Open in Vercel', href: 'https://vercel.com/stasiosdesign/addd/analytics'},
+  },
+
   schema: {
     types: schemaTypes,
     // Clients are edited from the Home page's logo strip, never made from the menu
