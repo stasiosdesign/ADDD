@@ -309,6 +309,14 @@ const jsonLd = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
 {/* Bundled as a module, so it runs once the document has parsed — after the
     classic CDN scripts above have defined barba, Lenis and gsap. */}
 <script src="../scripts/site.js"></script>
+{/* Vercel Web Analytics (7 Dec 2026, Hobby, free): production only, so
+    staging and review rounds never spend the account's 50,000 monthly
+    events. Cookieless, no personal data. Vercel's own script, served from
+    this domain once Analytics is on for the project; it follows Barba's
+    page changes through the History API. To switch it off: delete these two lines and turn
+    Analytics off in the project's Vercel settings. */}
+{!staging && <script is:inline>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>}
+{!staging && <script is:inline defer src="/_vercel/insights/script.js"></script>}
 {/* Staging and development only: inside the Studio's Visual editor, the
     click-to-edit layer and live drafts (src/sanity/live-preview.ts), loaded
     on demand so visitors never download it. Production builds leave it out,
