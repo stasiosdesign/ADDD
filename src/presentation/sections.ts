@@ -127,6 +127,10 @@ export interface Section {
   lists?: { platform?: PlatformKey; title: string; items: string[] }[];
   /** "Good to know": short points in a box of their own */
   notes?: string[];
+  /** big figures in a row (the post-launch review, 2026-12-07): the number, what it counts, a line under it */
+  stats?: { value: string; label: string; note?: string }[];
+  /** a list of things with where each stands (2026-12-07): when, what, a line, and a status chip */
+  checklist?: { when?: string; title: string; text?: string; status: "done" | "you" | "next" }[];
 }
 
 /* The timeline to launch (1.2) */

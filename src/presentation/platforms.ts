@@ -36,6 +36,15 @@ export const PLATFORMS = {
     logo: "https://www.google.com/s2/favicons?domain=softr.io&sz=128",
     role: "The ADDD app",
   },
+  // the post-launch review's (2026-12-07)
+  formspark: {
+    name: "Formspark",
+    logo: "https://www.google.com/s2/favicons?domain=formspark.io&sz=128",
+    role: "Enquiry forms",
+  },
+  analytics: { name: "Vercel Analytics", logo: simple("vercel/000000"), role: "Visitor numbers" },
+  searchconsole: { name: "Google Search Console", logo: simple("googlesearchconsole"), role: "How Google sees the site" },
+  gmail: { name: "Your inbox", logo: simple("gmail"), role: "allister@addd.io" },
 } satisfies Record<string, Platform>;
 
 export type PlatformKey = keyof typeof PLATFORMS;

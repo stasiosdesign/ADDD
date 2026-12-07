@@ -472,3 +472,28 @@ details[open] .arch__task-icon::after { rotate: 0deg; }
 .arch__next-title { display: inline-flex; align-items: center; }
 .arch__next-n { display: inline-grid; place-items: center; flex: none; width: 1.75rem; height: 1.75rem; margin-right: 0.75rem; border-radius: 50%; background: var(--red); color: #fff; font-size: 0.8125rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .arch__next-arrow { font-size: 1.125rem; color: var(--quiet); }
+
+/* ---------- the post-launch review's blocks (2026-12-07) ----------
+   Figures: a row of pale tiles, each a big number set like the titles,
+   what it counts, and a quiet line. A checklist: a ruled list as the
+   tasks', each row its date, what was done and a line, and a chip saying
+   where it stands (done in the timeline's green, with you in red). */
+.arch__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr)); gap: 0.75rem; margin-top: 2.75rem; }
+.arch__stat { display: flex; flex-direction: column; padding: 1.5rem 1.5rem 1.625rem; border-radius: 0.75rem; background: var(--panel); }
+.arch__stat-value { font-size: clamp(2.5rem, 4vw, 3.5rem); line-height: 1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.arch__stat-label { margin-top: 1rem; font-size: 0.9375rem; line-height: 1.35; color: var(--ink); }
+.arch__stat-note { margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.4; color: var(--quiet); }
+
+.arch__checks { max-width: 56rem; margin-top: 2.5rem; border-top: 1px solid var(--faint); }
+.arch__check { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; align-items: baseline; gap: 1.25rem; padding: 1.125rem 0; border-bottom: 1px solid var(--faint); }
+.arch__check-when { font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--quiet); }
+.arch__check-body { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.arch__check-title { font-size: 1.0625rem; letter-spacing: -0.01em; }
+.arch__check-text { font-size: 0.9375rem; line-height: 1.5; color: var(--quiet); }
+.arch__chip { padding: 0.1875rem 0.625rem; border-radius: 999px; background: rgba(10, 10, 10, 0.06); color: var(--quiet); font-size: 0.75rem; white-space: nowrap; }
+.arch__chip.is--done { background: rgba(31, 143, 78, 0.12); color: #1f8f4e; }
+.arch__chip.is--you { background: rgba(196, 0, 0, 0.08); color: var(--red); }
+@media (max-width: 860px) {
+  .arch__check { grid-template-columns: minmax(0, 1fr) auto; gap: 0.25rem 1rem; }
+  .arch__check-when { grid-column: 1 / -1; }
+}
