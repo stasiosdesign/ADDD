@@ -326,7 +326,25 @@ when the site is built, so a change to the variable needs a rebuild.
 5. Test one real submission on staging, then on the live site.
 
 A new form: its fields named as above, `data-enquiry-form`, `action` and
-`data-form="<id>"`, and a line for it in `FORMS`.
+`data-form="<id>"`, and a line for it in `FORMS`, and in `FORMS` in
+`src/sanity/submissions-map.ts` (its name in the Studio).
+
+**In the Studio** (Content, Submissions; CMS 1.24, built 7 Dec 2026): the
+enquiries, newest first, to read and answer by email, through
+`/sanity/submissions` on staging (`src/sanity/submissions.ts`, read-only;
+the reading and the fields' labels: `src/sanity/submissions-map.ts`, tests
+`test/submissions.test.mjs`). It reads Formspark's API, which answers only
+for an upgraded workspace (a one-off payment, checked 7 Dec 2026: $25 with
+50,000 submissions). Until then the section says it isn't connected. To
+switch it on:
+
+1. Upgrade the ADDD workspace in Formspark.
+2. Formspark → Account → API tokens: a token with "Read submissions" only.
+3. Vercel → Environment Variables: `FORMSPARK_API_TOKEN`, **Preview only**,
+   branch `staging`, type Secret; then redeploy staging.
+
+The route checks the editor's Sanity session, keeps answers a minute and
+logs no one's details; the Studio keeps nothing once the section closes.
 
 ## Vercel
 

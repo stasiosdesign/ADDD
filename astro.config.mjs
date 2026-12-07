@@ -99,6 +99,8 @@ const sanityRoutes = () => ({
       injectRoute({ pattern: "/sanity/beehiiv/automations", entrypoint: "./src/sanity/beehiiv/automations.ts", prerender: false });
       // the live site's visitors, read-only, for the Studio's Analytics section (src/sanity/analytics.ts)
       injectRoute({ pattern: "/sanity/analytics", entrypoint: "./src/sanity/analytics.ts", prerender: false });
+      // the enquiry forms' submissions, read-only, for the Studio's Submissions section (src/sanity/submissions.ts)
+      injectRoute({ pattern: "/sanity/submissions", entrypoint: "./src/sanity/submissions.ts", prerender: false });
     },
   },
 });
@@ -174,6 +176,9 @@ export default defineConfig({
       // A Vercel access token (team scope) for /sanity/analytics: reads Web
       // Analytics for the Studio. Secret, server-side, staging (Preview) only.
       VERCEL_ANALYTICS_TOKEN: envField.string({ context: "server", access: "secret", optional: true }),
+      // A Formspark API key (Read submissions only) for /sanity/submissions:
+      // reads the enquiries for the Studio. Secret, server-side, staging (Preview) only.
+      FORMSPARK_API_TOKEN: envField.string({ context: "server", access: "secret", optional: true }),
     },
   },
 
