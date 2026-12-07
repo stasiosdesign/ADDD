@@ -9,14 +9,15 @@ import ArrowIcon from "../components/ArrowIcon.astro";
 import Img from "../components/Img.astro";
 import { sized } from "../images/responsive";
 import { SLOTS, needOf } from "../images/slots";
-import { isExternal, linkTarget, pageDocument, reader, siteDocument, type Doc } from "../sanity/content";
+import { isExternal, linkTarget, pageDocument, reader } from "../sanity/content";
 import { aboutPage as D } from "../sanity/defaults/about";
-import { homePage as homeDefaults } from "../sanity/defaults/home";
 
 /*
   The About page (2026-11-30, redesigned around Allister's copy of 26 Nov
   2026): who ADDD is, the person behind it, why it exists, what it does and
-  how it stays independent, then the newsletter. One narrative, his
+  how it stays independent, then the newsletter. (2026-12-07, at the
+  user's word: the services named under the paths and the "Independent by
+  design" box after them are gone; the paths end the section.) One narrative, his
   experience its thread: the opening names the business and shows him at
   work; the founder's story is why ADDD began; the dark band states the
   conviction that came out of it; what ADDD does follows from it, and how
@@ -27,14 +28,12 @@ import { homePage as homeDefaults } from "../sanity/defaults/home";
 
   Every word is the About page document's in Sanity
   (studio/schemaTypes/pages/about.ts), each falling back to its own
-  (src/sanity/defaults/about.ts). The services the practices' path lists,
-  the sign-up's words and the testimonials are the Home page document's
-  (the footer, the newsletter sign-up, the testimonials), so one edit
+  (src/sanity/defaults/about.ts). The sign-up's words and the
+  testimonials are the Home page document's, so one edit
   changes every page; they name that document for the Visual editor.
   Styles: about.css.
 */
 const { t, lines, img, items } = reader(await pageDocument(Astro.locals.sanity, "aboutPage"), D);
-const site = reader(await siteDocument(Astro.locals), homeDefaults as Doc);
 
 const heroImage = img("hero.image", needOf(SLOTS.aboutPhoto));
 const portrait = img("founder.image", needOf(SLOTS.aboutPortrait));
@@ -46,8 +45,6 @@ const facts = lines("founder.facts").map((line) => {
   return rest.length ? { label, value: rest.join(" — ") } : { label: "", value: line };
 });
 const paths = items("work.paths");
-const services = site.list<{ _key: string; label?: string; href?: string }>("footer.servicesLinks").filter((link) => link.label && link.href);
-const principles = lines("work.principles");
 const hrefOf = (href: string) => ({ href, ...linkTarget(href) });
 ---
 <BaseLayout
@@ -127,9 +124,7 @@ const hrefOf = (href: string) => ({ href, ...linkTarget(href) });
     </div>
   </section>
 
-  <!-- What ADDD does, by who it is for, each with its way in; the
-       practices' path names the services; then how the advice stays
-       independent -->
+  <!-- What ADDD does, by who it is for, each with its way in -->
   <section class="section ab-work">
     <div class="container">
       <div class="ab-work__head">
@@ -148,30 +143,6 @@ const hrefOf = (href: string) => ({ href, ...linkTarget(href) });
           </article>
         ))}
       </div>
-      {/* the services by name, under the paths (the footer's list, the Home page's) */}
-      {services.length > 0 && (
-        <div class="ab-services" data-page-doc="homePage" data-page-type="homePage">
-          <p class="meta ab-services__label" data-page-field="footer.servicesTitle">{site.t("footer.servicesTitle")}</p>
-          <ul class="ab-services__list" role="list" data-page-block="footer.servicesLinks">
-            {services.map((service) => (
-              <li><a class="nav-link" {...hrefOf(service.href!)}><NavLinkLabel>{service.label!.replace(/\s*↗$/, "")}</NavLinkLabel></a></li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {principles.length > 0 && (
-        <div class="ab-principles">
-          <p class="tagline ab-principles__tagline" data-page-field="work.principlesTagline">{t("work.principlesTagline")}</p>
-          <ol class="ab-principles__list" role="list">
-            {principles.map((principle, i) => (
-              <li>
-                <span class="tagline tagline--sm ab-principles__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-                <p data-page-field={`work.principles.${i}`}>{principle}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
     </div>
   </section>
 

@@ -48,9 +48,11 @@ export const aboutPage = defineType({
     pageSection('work', 'What we do', '', [
       taglineField(),
       headingField(),
-      itemsField('paths', 'Who it is for', 'tile', 'One card each: who it is for (tagline), what ADDD does for them, and where its link leads. The practices’ card lists the services too.'),
-      taglineField(undefined, 'principlesTagline', 'Independence: tagline'),
-      linesField('principles', 'Independence', 'One principle per line.'),
+      itemsField('paths', 'Who it is for', 'tile', 'One card each: who it is for (tagline), what ADDD does for them, and where its link leads.'),
+      // (2026-12-07) the "Independent by design" box, taken off the page
+      // at the user's word: hidden, its words kept in the datasets
+      retired(taglineField(undefined, 'principlesTagline', 'Independence: tagline')),
+      retired(linesField('principles', 'Independence', 'One principle per line.')),
     ]),
     pageSection('stay', 'Stay in touch', '', [taglineField(), headingField(), textField(undefined, 'text', 'Text', 2)]),
 
