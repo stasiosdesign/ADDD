@@ -119,6 +119,8 @@ export interface Section {
   timeline?: Timeline;
   /** the call's agenda (the introduction): each part or section, its number and a few words */
   agenda?: { n: string; title: string; text: string; href: string }[];
+  /** the label over this section's agenda, in place of the page's (e.g. a list of pages to open) */
+  agendaLabel?: string;
   /** tasks as numbered drop-downs: a title, a line and points */
   tasks?: { title: string; text: string; items?: string[]; image?: { src: ImageMetadata; alt: string }; done?: boolean }[];
   compare?: Compare;
@@ -127,10 +129,10 @@ export interface Section {
   lists?: { platform?: PlatformKey; title: string; items: string[] }[];
   /** "Good to know": short points in a box of their own */
   notes?: string[];
-  /** big figures in a row (the post-launch review, 2026-12-07): the number, what it counts, a line under it */
-  stats?: { value: string; label: string; note?: string }[];
-  /** a list of things with where each stands (2026-12-07): when, what, a line, and a status chip */
-  checklist?: { when?: string; title: string; text?: string; status: "done" | "you" | "next" }[];
+  /** the screenshot's parts, numbered in order (the post-launch walkthrough,
+     2026-12-07): each pinned on the picture at "at" (its left and top, in per
+     cent of the picture), then listed under it with a line on what it does */
+  callouts?: { at: [number, number]; title: string; text: string }[];
 }
 
 /* The timeline to launch (1.2) */

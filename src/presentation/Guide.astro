@@ -36,8 +36,6 @@ const { title, groups: GROUPS, sections: SECTIONS, agendaLabel = "In this guide"
 // numbered in reading order: parts 1, 2, 3…, sections 1.1, 3.2…
 const place = new Map(GROUPS.flatMap((g, gi) => g.sections.map((id, k) => [id, { group: g, part: gi + 1, n: `${gi + 1}.${k + 1}`, first: k === 0 }] as const)));
 const pad = (n: number) => String(n).padStart(2, "0");
-// a checklist row's chip
-const STATUS = { done: "Done", you: "With you", next: "Next" } as const;
 // how much of a timeline phase comes before the first weekend it crosses (1: none crossed),
 // so Allister's words stay clear of the blocked-out weekend
 const beforeWeekend = (p: { from: number; to: number }) => {
@@ -119,46 +117,29 @@ const nextPart = (id: string) => {
 
         {s.agenda && (
           <div class="arch__agenda">
-            <p class="arch__agenda-label">{agendaLabel}</p>
+            <p class="arch__agenda-label">{s.agendaLabel ?? agendaLabel}</p>
             <ol>
               {s.agenda.map((a) => (
-                <li><a href={a.href}><span class="arch__agenda-n">{a.n}</span><span class="arch__agenda-title">{a.title}</span><span class="arch__agenda-text">{a.text}</span></a></li>
+                <li><a href={a.href} {...(a.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}><span class="arch__agenda-n">{a.n}</span><span class="arch__agenda-title">{a.title}</span><span class="arch__agenda-text">{a.text}</span></a></li>
               ))}
             </ol>
           </div>
         )}
 
-        {s.stats && (
-          <ul class="arch__stats">
-            {s.stats.map((st) => (
-              <li class="arch__stat">
-                <span class="arch__stat-value">{st.value}</span>
-                <span class="arch__stat-label">{st.label}</span>
-                {st.note && <span class="arch__stat-note">{st.note}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {s.checklist && (
-          <ul class="arch__checks">
-            {s.checklist.map((c) => (
-              <li class="arch__check">
-                {c.when && <span class="arch__check-when">{c.when}</span>}
-                <span class="arch__check-body">
-                  <span class="arch__check-title">{c.title}</span>
-                  {c.text && <span class="arch__check-text">{c.text}</span>}
-                </span>
-                <span class:list={["arch__chip", `is--${c.status}`]}>{STATUS[c.status]}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-
         {s.image && (
           <figure class="arch__shot">
             <Image src={s.image.src} alt={s.image.alt} widths={[960, 1400, s.image.src.width]} sizes="(min-width: 860px) min(68rem, 100vw - 23rem), 100vw" loading="lazy" />
+            {/* the call-outs' numbers, pinned where each part is on the screen */}
+            {s.callouts?.map((c, k) => <span class="arch__mark" style={`left:${c.at[0]}%;top:${c.at[1]}%`} aria-hidden="true">{k + 1}</span>)}
           </figure>
+        )}
+
+        {s.callouts && (
+          <ol class="arch__callouts">
+            {s.callouts.map((c, k) => (
+              <li><span class="arch__mark is--key" aria-hidden="true">{k + 1}</span><span class="arch__callout-title">{c.title}</span><span class="arch__callout-text">{c.text}</span></li>
+            ))}
+          </ol>
         )}
 
         {s.tasks && (

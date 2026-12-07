@@ -1,147 +1,212 @@
-/* TEMPORARY (2026-12-07, at the user's word): the post-launch review at
-   /post-launch, for a call with Allister a week after addd.io moved to the
-   new site. The same page as the backend guide (Guide.astro), with its own
-   words.
+/* TEMPORARY (2026-12-07, at the user's word): the post-launch call at
+   /post-launch, a page to share on a call with Allister after addd.io moved
+   to the new site. The same page as the backend guide (Guide.astro), with
+   its own words.
 
-   Second pass (the same day, at the user's word: "way better, clearer,
-   cleaner"): built round what a post-launch call is for, in five parts:
-   the launch went cleanly (figures, then what was done since); the first
-   results and what to expect of them; running the site day to day; the
-   decisions only Allister can make, the heart of the call; and what
-   happens next. Plain words: the services are named only where Allister
-   has to act in them.
+   Fourth pass (the same day): in the four parts of the post-launch call
+   agenda the user pasted: (1) the launch, what's new and a tour of the
+   live site; (2) tracking and essentials, Analytics, Google, security and
+   backups; (3) handover and training, the accounts, the dashboard,
+   everyday tasks, enquiries; (4) support and next steps. The third pass's
+   walkthrough (screenshots with numbered call-outs) is kept in it; the
+   status report (figures, decisions) stays out, at the user's choice.
 
-   Only what is known: nothing here claims a test that wasn't run. Left out
-   on purpose: new newsletter issues reaching the site by themselves (the
-   rebuild from beehiiv waits on a fix to the deploy hook's value in Vercel,
-   7 Dec), a real end-to-end beehiiv sign-up (never tested, the standing
-   rule) and visitor figures (counting only began this week). The figures:
-   the live sitemap (99 pages), build.json (75 issues, 10 reports),
-   vercel.ts (103 redirect rules). "What happens next" is a suggestion for
-   the user to confirm. */
+   Screenshots: the hosted Studio and Search Console, 7 Dec, cropped (no
+   account details). Nothing about support terms (response times, a free
+   period) is said: the user hasn't set them. "The site shows each issue"
+   is how the newsletter is built; it waits on the deploy hook's value in
+   Vercel being fixed (7 Dec). */
 import type { Group, Section } from "./sections";
 import studioOverview from "./studio-overview.png";
+import studioAnalytics from "./studio-analytics.png";
+import searchConsole from "./search-console.png";
 
 export const GROUPS: Group[] = [
-  { id: "launch-group", tab: "The Launch", sections: ["overview", "launch", "since-launch"] },
-  { id: "results-group", tab: "Early Results", sections: ["visitors", "google"] },
-  { id: "running-group", tab: "Running the Site", sections: ["dashboard", "enquiries"] },
-  { id: "decisions-group", tab: "Your Decisions", sections: ["needed", "later"] },
-  { id: "next-group", tab: "What’s Next", sections: ["next"] },
+  { id: "launch-group", tab: "The Launch", sections: ["overview", "whats-new", "tour"] },
+  { id: "tracking-group", tab: "Tracking and Essentials", sections: ["analytics", "google", "safety"] },
+  { id: "handover-group", tab: "Handover and Training", sections: ["accounts", "dashboard", "everyday", "enquiries"] },
+  { id: "support-group", tab: "Support and Next Steps", sections: ["help", "sharing", "after"] },
 ];
+
+const step = (id: string, n: number, title: string, x: number, text?: string) => ({ id, kind: "step" as const, n, title, text, x, y: 65, w: 210, h: 110 });
+const fourSteps = (ids: string[], titles: [string, string?][]) => ({
+  w: 1000,
+  h: 130,
+  nodes: titles.map(([title, text], k) => step(ids[k], k + 1, title, [115, 372, 628, 885][k], text)),
+  edges: ids.slice(1).map((id, k) => ({ from: ids[k], to: id })),
+});
 
 export const SECTIONS: Section[] = [
   {
     id: "overview",
     tab: "Introduction",
-    title: "Post-launch review",
-    lede: "A week after addd.io moved to the new website: how the launch went, what the first results say, how to run the site, and the few decisions we need from you.",
+    title: "addd.io is live",
+    lede: "A tour of the new site, what keeps track of it, everything you need to run it yourself, and how support works from here.",
     agenda: [
-      { n: "1", title: "The launch", text: "What moved, and what’s been done since", href: "#launch" },
-      { n: "2", title: "Early results", text: "Visitors and Google, and what to expect", href: "#visitors" },
-      { n: "3", title: "Running the site", text: "Your Sanity dashboard and enquiries", href: "#dashboard" },
-      { n: "4", title: "Your decisions", text: "What we need from you", href: "#needed" },
-      { n: "5", title: "What’s next", text: "The next few weeks", href: "#next" },
+      { n: "1", title: "The launch", text: "What’s new, and a tour of the live site", href: "#whats-new" },
+      { n: "2", title: "Tracking and essentials", text: "Visitors, Google, security and backups", href: "#analytics" },
+      { n: "3", title: "Handover and training", text: "Your accounts and everyday tasks", href: "#accounts" },
+      { n: "4", title: "Support and next steps", text: "Getting help, and sharing the new site", href: "#help" },
     ],
   },
 
   {
-    id: "launch",
-    tab: "At a glance",
-    title: "The launch went cleanly",
-    lede: "addd.io moved to the new website on Tuesday 1 December. Everything came across, and nothing else was disturbed.",
-    stats: [
-      { value: "75", label: "newsletter issues", note: "Each on its own page" },
-      { value: "10", label: "reports", note: "Edited in Sanity" },
-      { value: "100+", label: "old links redirected", note: "To the page that replaced them" },
-      { value: "0", label: "email settings changed", note: "Your email and newsletter sending untouched" },
-    ],
-  },
-
-  {
-    id: "since-launch",
-    tab: "Since launch",
-    title: "Done since launch",
-    lede: "The first week’s fixes and additions.",
-    checklist: [
-      { when: "1 Dec", title: "Google set up", text: "addd.io verified with Google, and the list of all 99 pages sent and accepted.", status: "done" },
-      { when: "1–7 Dec", title: "Old links redirected", text: "Links to the old site, in past emails, posts and Google, lead to the page that replaced them.", status: "done" },
-      { when: "4 Dec", title: "Enquiry forms connected", text: "Every enquiry is emailed to allister@addd.io as it arrives.", status: "done" },
-      { when: "4 Dec", title: "Privacy Policy corrected", text: "It now names the services the site actually uses.", status: "done" },
-      { when: "7 Dec", title: "Newsletter pages tidied", text: "Each issue has its own title and summary in Google, and its broken email and shop links are fixed.", status: "done" },
-      { when: "7 Dec", title: "New Sanity dashboard", text: "Enquiries, visitors and changes waiting to publish, on one screen.", status: "done" },
-    ],
-  },
-
-  {
-    id: "visitors",
-    tab: "Visitors",
-    title: "Visitors",
-    lede: "Visitor numbers are now in Sanity, under Analytics. Counting only began this week, so it’s too early to read much into them yet.",
-    link: { label: "Open Sanity", href: "https://addd.sanity.studio" },
+    id: "whats-new",
+    tab: "What’s new",
+    title: "What’s new",
+    lede: "addd.io is now your own website rather than a page on beehiiv, and every word on it is yours to change.",
     lists: [
       {
-        title: "What you can see",
-        items: ["Visitors and page views, day by day", "The most-read pages", "Where visitors came from", "Countries and devices"],
+        title: "On the site",
+        items: [
+          "A page for each service: Workflow Workshop, Early Stage Design, Technology Blueprint, Ongoing Advisory, AEC Tech Partners and Software & Licensing Audit",
+          "Reports & Guides, each report with its own page and sign-up",
+          "Every past newsletter issue, in the site’s design",
+          "Free Tech Stacks",
+          "Built for phones and tablets as well as computers",
+        ],
       },
       {
-        title: "Worth watching over the next month",
-        items: ["Which reports people open", "Visits from LinkedIn and the newsletter", "Which service pages are read most"],
+        title: "Behind it",
+        items: [
+          "Every word, picture and link editable in Sanity",
+          "Report sign-ups start their own beehiiv automation",
+          "Enquiries emailed straight to you",
+          "Visitor numbers inside Sanity",
+          "Old links still lead to the right page",
+        ],
       },
     ],
-    notes: ["Pick any period, or click a page to see only its visitors. It uses no cookies."],
+  },
+
+  {
+    id: "tour",
+    tab: "A tour of the site",
+    title: "A tour of the live site",
+    lede: "Open each one, on a computer and then on your phone, and note anything that looks off.",
+    agendaLabel: "Open on the call",
+    agenda: [
+      { n: "1", title: "Home", text: "The first impression", href: "https://addd.io" },
+      { n: "2", title: "A service page", text: "Technology Blueprint, for example", href: "https://addd.io/technology-blueprint" },
+      { n: "3", title: "Reports & Guides", text: "Every report in one place", href: "https://addd.io/reports" },
+      { n: "4", title: "A report", text: "Its page and sign-up form", href: "https://addd.io/reports/ai-in-the-built-environment" },
+      { n: "5", title: "Newsletter", text: "Every past issue", href: "https://addd.io/newsletter" },
+      { n: "6", title: "Contact", text: "Send a test enquiry together", href: "https://addd.io/contact" },
+    ],
+    notes: ["Small fixes I’ll sort straight away. Bigger ideas go on a list for a later round."],
+  },
+
+  {
+    id: "analytics",
+    tab: "Visitors",
+    title: "Visitors",
+    lede: "Who visits addd.io, how they find it and what they read, in Sanity under Analytics.",
+    link: { label: "Open Sanity", href: "https://addd.sanity.studio" },
+    image: { src: studioAnalytics, alt: "Sanity’s Analytics: periods to choose from, visitors and page views, a chart of visitors per day, then the most-read pages and where visitors came from." },
+    callouts: [
+      { at: [46.5, 19.7], title: "The period", text: "The last 24 hours, 7 days or 30 days, or any dates you choose." },
+      { at: [28.6, 23.5], title: "Visitors and page views", text: "The totals for the period, compared with the period before." },
+      { at: [28.6, 36], title: "Day by day", text: "How visits rise and fall. “Show as a table” gives the exact numbers." },
+      { at: [28.6, 67.3], title: "Pages", text: "The most-read pages. Click one to see only its visitors." },
+      { at: [59.9, 67.3], title: "Referrers", text: "Where visitors came from: Google, LinkedIn, the newsletter. Further down: countries and devices." },
+      { at: [75.9, 13.7], title: "Refresh", text: "Fetches the latest numbers." },
+    ],
+    notes: [
+      "Counting began this week, so the numbers grow from here.",
+      "Visits are counted without cookies or personal data, so there’s nothing for visitors to accept.",
+    ],
   },
 
   {
     id: "google",
     tab: "Google",
     title: "Google",
-    lede: "Google has the full list of pages and is working through it. After a move this takes a few weeks, and that’s normal.",
-    diagram: {
-      w: 1000,
-      h: 130,
-      nodes: [
-        { id: "g1", kind: "step", n: 1, title: "Site verified", text: "Done", x: 115, y: 65, w: 210, h: 110 },
-        { id: "g2", kind: "step", n: 2, title: "All 99 pages sent", text: "Done", x: 372, y: 65, w: 210, h: 110 },
-        { id: "g3", kind: "step", n: 3, title: "Google reads them", text: "Now", x: 628, y: 65, w: 210, h: 110 },
-        { id: "g4", kind: "step", n: 4, title: "Pages show in search", text: "Over the coming weeks", x: 885, y: 65, w: 210, h: 110, muted: true },
-      ],
-      edges: [
-        { from: "g1", to: "g2" },
-        { from: "g2", to: "g3" },
-        { from: "g3", to: "g4" },
-      ],
-    },
-    notes: [
-      "The home page already shows in Google, at the right address.",
-      "Old pages from the previous site show as “not found” for a while, then drop out by themselves.",
+    lede: "Google Search Console shows how addd.io appears in Google: what people search for, and which pages Google has.",
+    link: { label: "Open Search Console", href: "https://search.google.com/search-console?resource_id=sc-domain:addd.io" },
+    image: { src: searchConsole, alt: "Google Search Console’s Overview for addd.io: the menu on the left, a search bar at the top, and a chart of clicks from Google search." },
+    callouts: [
+      { at: [39.2, 39.3], title: "Performance", text: "Clicks from Google over time. The full report shows the searches people made." },
+      { at: [16.5, 62.4], title: "Pages", text: "Which pages are in Google, and why any aren’t." },
+      { at: [24.7, 5.3], title: "Inspect a page", text: "Paste any addd.io address to check it’s in Google, or ask Google to look at a new page sooner." },
+      { at: [16.5, 76], title: "Sitemaps", text: "The list of every page, sent to Google. It updates by itself." },
     ],
+    notes: [
+      "After a move, Google takes a few weeks to catch up. Old pages from the previous site show as “not found” for a while, then drop out by themselves.",
+      "Published a new report? Inspect its address and request indexing to get it into Google sooner.",
+    ],
+  },
+
+  {
+    id: "safety",
+    tab: "Security and backups",
+    title: "Security and backups",
+    lede: "The essentials are in place, with nothing for you to maintain.",
+    lists: [
+      {
+        title: "Security",
+        items: ["A secure connection (https) on addd.io, renewed automatically", "Sanity needs your login; the website itself has nothing to log into", "Enquiries only ever go to allister@addd.io"],
+      },
+      {
+        title: "Backups",
+        items: ["Every version of the website is kept, so any change can be undone", "Edits in Sanity reach the live site only when you publish", "Your email and newsletter were untouched by the move"],
+      },
+    ],
+  },
+
+  {
+    id: "accounts",
+    tab: "Your accounts",
+    title: "Your accounts",
+    lede: "Where each part of the site lives, and who holds the login.",
+    lists: [
+      { title: "Sanity", items: ["addd.sanity.studio", "Your login", "Pages, reports, visitors"] },
+      { title: "beehiiv", items: ["As before", "Newsletter, subscribers and automations"] },
+      { title: "Formspark", items: ["Your workspace", "Sends enquiries to your inbox"] },
+      { title: "The domain (GoDaddy)", items: ["Your account, as before", "Email settings untouched"] },
+      { title: "Google Search Console", items: ["Set up under my account", "I can add yours"] },
+      { title: "Hosting (Vercel)", items: ["Looked after by me", "Nothing for you to do"] },
+    ],
+    notes: ["Two guides to keep: this page, and the backend guide at addd.io/backend."],
   },
 
   {
     id: "dashboard",
     tab: "Your dashboard",
-    title: "Your Sanity dashboard",
-    lede: "The first screen in Sanity now shows what needs your attention. Editing and publishing work as before.",
+    title: "Your dashboard",
+    lede: "The first screen in Sanity shows what needs your attention, all in one place.",
     link: { label: "Open Sanity", href: "https://addd.sanity.studio" },
-    image: { src: studioOverview, alt: "Sanity’s Overview: new enquiries, visitors in the last 7 days, changes waiting to publish and unread replies across the top; the latest enquiries, changes waiting to publish and this week’s visitors underneath; the menu on the left." },
-    lists: [
-      {
-        title: "On the Overview",
-        items: ["New enquiries", "Visitors this week", "Changes waiting to publish", "Replies in Site Review"],
-      },
-      {
-        title: "The menu, in order",
-        items: ["Overview", "Page Editor: every page", "CMS Collections: reports and newsletter", "Form Submissions: enquiries", "Analytics: visitors", "Site Review: design comments"],
-      },
+    image: { src: studioOverview, alt: "Sanity’s Overview: the menu on the left; four figures across the top; the latest enquiries and changes waiting to publish on the left; this week’s visitors on the right." },
+    callouts: [
+      { at: [17, 10], title: "The menu", text: "Overview, Page Editor, CMS Collections, Form Submissions, Analytics and Site Review, in the order you’ll use them." },
+      { at: [28.6, 24.2], title: "The four figures", text: "New enquiries, visitors this week, changes waiting to publish, and unread replies. Each one leads to its details." },
+      { at: [28.6, 41.6], title: "Latest enquiries", text: "The newest messages from the website’s forms. Click one to read it in full." },
+      { at: [28.6, 64], title: "Waiting to publish", text: "Anything edited but not live yet. Empty means the website is up to date." },
+      { at: [59.9, 41.6], title: "This week’s visitors", text: "Visitors day by day and the most-read pages. Open Analytics for more." },
+      { at: [81, 16.8], title: "Shortcuts", text: "Open the website, or go straight to the Page Editor." },
     ],
   },
 
   {
+    id: "everyday",
+    tab: "Everyday tasks",
+    title: "Everyday tasks",
+    lede: "The things you’ll do most often. Open each one for the steps.",
+    tasks: [
+      { title: "Check what’s new", text: "Open Sanity. The Overview shows new enquiries, this week’s visitors, changes waiting to publish and replies." },
+      { title: "Change words or pictures on a page", text: "In the Page Editor:", items: ["Open the page", "Click the part to change", "Change its words or picture in the panel", "Publish"] },
+      { title: "Add a report", text: "In CMS Collections, under Reports:", items: ["Create the report", "Add its title, text and images", "Choose how it’s accessed", "Choose its beehiiv automation", "Publish"] },
+      { title: "Read and answer enquiries", text: "They arrive at allister@addd.io: reply as usual. Once the Formspark workspace is upgraded, they also show in Sanity, under Form Submissions." },
+      { title: "Send a newsletter", text: "Write and send it in beehiiv as you always have. The website shows each issue on its own page." },
+      { title: "See how the site is doing", text: "Analytics in Sanity for visitors, and Google Search Console for how the site shows in Google." },
+    ],
+    notes: ["Every step in detail: the backend guide, addd.io/backend."],
+  },
+
+  {
     id: "enquiries",
-    tab: "Enquiries",
-    title: "Enquiries",
-    lede: "Every enquiry from the contact and enquiry forms goes straight to your inbox.",
+    tab: "Where enquiries go",
+    title: "Where enquiries go",
+    lede: "Every message from the contact and enquiry forms is emailed straight to you.",
     diagram: {
       w: 1000,
       h: 300,
@@ -157,60 +222,33 @@ export const SECTIONS: Section[] = [
         { from: "formspark", to: "sanity", dashed: true, straight: true },
       ],
     },
-    notes: ["To read them in Sanity too, Formspark needs one upgrade on your side (4.1). Nothing is lost meanwhile."],
+    notes: ["Newsletter and report sign-ups go to beehiiv instead, where your subscribers already are."],
   },
 
   {
-    id: "needed",
-    tab: "Needed soon",
-    title: "What we need from you",
-    lede: "Three things that only you can decide or write. Open each one for the details.",
-    tasks: [
-      {
-        title: "Upgrade Formspark",
-        text: "This lets you read enquiries in Sanity, next to everything else. It’s a one-off upgrade of your Formspark workspace, then an API key that can only read submissions. I’ll do the rest.",
-      },
-      {
-        title: "Details for the Software Licensing Audit",
-        text: "The page is live, but leaves out anything we haven’t confirmed. A few lines on each of these would complete it:",
-        items: ["Price, and how it’s structured", "How long it takes, and the steps", "What you need from the client", "What they receive at the end", "Results from audits you’ve done"],
-      },
-      {
-        title: "A look at privacy and consent",
-        text: "Worth checking with whoever looks after your legal wording:",
-        items: [
-          "The Privacy Policy mentions a cookie banner and Google Analytics, which addd.io doesn’t use",
-          "Reports still on HubSpot forms may set HubSpot’s cookies",
-          "Some report forms make newsletter sign-up a condition of getting the report",
-          "Co-branded report forms share details with a partner the policy doesn’t name",
-        ],
-      },
+    id: "help",
+    tab: "Getting help",
+    title: "Getting help",
+    lede: "Spotted something, or want something changed? Send it over.",
+    diagram: fourSteps(["h1", "h2", "h3", "h4"], [["Send a link and a sentence", "By email"], ["I take a look"], ["Small fixes go live", "As soon as they’re ready"], ["Bigger ideas", "Listed for a later round"]]),
+    notes: ["A screenshot helps, but isn’t needed."],
+  },
+
+  {
+    id: "sharing",
+    tab: "Sharing the new site",
+    title: "Sharing the new site",
+    lede: "A few places worth pointing at the new addd.io.",
+    lists: [
+      { title: "Worth doing", items: ["Announce it in the next ADDDitive", "A LinkedIn post, linking to a report", "Your LinkedIn profile and email signature", "Anywhere that still links to the old site"] },
     ],
   },
 
   {
-    id: "later",
-    tab: "When you can",
-    title: "When you have a moment",
-    lede: "Smaller choices. Nothing is broken in the meantime.",
-    tasks: [
-      { title: "Newsletter issues sent twice", text: "A few issues were sent twice in beehiiv, so they appear twice on the site. Keep both, or send the second to the first?" },
-      { title: "Newsletter covers", text: "About half the issue covers are animated GIFs, some over 40 MB, which makes the Newsletter page slow to load. Show a still frame instead?" },
-      { title: "Page titles for Google", text: "Each page’s title and summary in Google results can be edited in Sanity. A few are longer or shorter than Google shows, so they’re worth a read." },
-      { title: "Your own access to Google’s reports", text: "Google Search Console is set up under my account. I can add your Google account too, if you’d like to see it." },
-    ],
-  },
-
-  {
-    id: "next",
-    tab: "The next few weeks",
-    title: "What happens next",
-    lede: "A suggested plan for the next month.",
-    checklist: [
-      { when: "This week", title: "Your decisions", text: "The three things in 4.1, and any of 4.2.", status: "you" },
-      { when: "Ongoing", title: "I put them live", text: "Each change goes on the site as soon as it’s ready.", status: "next" },
-      { when: "In a month", title: "A short check-in", text: "The first real visitor numbers, and how the site is doing in Google.", status: "next" },
-    ],
-    notes: ["Spotted something that looks wrong? Send it over: a link and a sentence is plenty."],
+    id: "after",
+    tab: "After the call",
+    title: "After the call",
+    lede: "What happens once we’ve been through it all.",
+    diagram: fourSteps(["a1", "a2", "a3", "a4"], [["A short recap", "By email, after the call"], ["Anything you spotted", "Fixed or listed"], ["What we agreed", "Who does what, and when"], ["A check-in", "In a month or so"]]),
   },
 ];
