@@ -119,7 +119,9 @@ const LEGACY_PAGES: [string, string][] = [
   ['/products/techblueprint', '/technology-blueprint'],
   // The old WordPress site's addresses that beehiiv's automation emails still
   // link to (checked 7 Dec 2026), and its terms. The rest of its shop
-  // (/product/, /product-tag/, /market/...) has no page here and stays a 404.
+  // (/product/, /product-tag/, /market/...) has no page here and stays a 404;
+  // the issues' own links to it are taken off where they are shown
+  // (src/newsletter/beehiiv.ts, repair: keep its list in step with these).
   ['/gd-report', '/reports/the-ultimate-bim-2-0-report'],
   ['/gd-report-taster', '/reports/the-ultimate-bim-2-0-report'],
   ['/product/gd-report', '/reports/the-ultimate-bim-2-0-report'],
@@ -129,6 +131,13 @@ const LEGACY_PAGES: [string, string][] = [
   ['/product/visoid', '/reports/the-ultimate-bim-2-0-report'],
   ['/services-architects', '/technology-blueprint'],
   ['/tcs', '/terms'],
+  // Found by the crawl of 7 Dec 2026: the report's short address, which eight
+  // issues link to; beehiiv's sign-in; the old blog's categories, still
+  // visited, and its about page (Search Console's 404s)
+  ['/gd', '/reports/the-ultimate-bim-2-0-report'],
+  ['/login', '/newsletter'],
+  ['/category/:slug*', '/newsletter'],
+  ['/about-2', '/about'],
 ];
 const legacy = [
   ...LEGACY_ISSUES.map(([from, to]) => ({ source: `/p/${from}`, destination: `/newsletter/${to}`, permanent: true })),
@@ -175,6 +184,17 @@ export const config: VercelConfig = {
       }
     : { cleanUrls: true, redirects: legacy }),
   headers: [
+    // Every response (7 Dec 2026, the live-site audit): a browser never
+    // guesses a file's type, and other sites are told only the origin a
+    // visitor came from. No frame rule here: the Studio's Visual editor
+    // shows staging in a frame.
+    {
+      source: '/(.*)',
+      headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+      ],
+    },
     // Caching (2026-11-29, the performance audit). The bundled styles and
     // scripts are named by their content (/_astro/name.<hash>.js), so a
     // browser keeps them for good: a change is a new name. The library

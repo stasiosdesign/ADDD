@@ -44,6 +44,7 @@
 import { BEEHIIV_API_KEY, BEEHIIV_PUBLICATION_ID, BEEHIIV_RSS_URL } from "astro:env/server";
 import { transform } from "ultrahtml";
 import sanitize from "ultrahtml/transformers/sanitize";
+import { openingWords, repair } from "./repair";
 
 export type NewsletterPost = {
   id: string;
@@ -62,6 +63,8 @@ export type NewsletterPost = {
   html: string;
   /** how long it takes to read, where known (e.g. "6 minutes") */
   readTime?: string;
+  /** another issue has the same title: its page's title names its date too */
+  sharedTitle?: boolean;
 };
 
 const API = "https://api.beehiiv.com/v2";
@@ -169,7 +172,7 @@ async function clean(html: string): Promise<string> {
       allowComments: false,
     }),
   ]);
-  return out
+  const cleaned = out
     // only these attributes, each on its own elements: no class, style, id
     // or handler of beehiiv's (the sanitizer's own attribute list keeps them)
     .replace(/<([a-z][a-z0-9]*)(\s[^>]*?)?(\/?)>/gi, (_, tag: string, attrs = "", end: string) => {
@@ -192,13 +195,26 @@ async function clean(html: string): Promise<string> {
     // the embeds back, as the site's own players
     .replace(/<p>@@embed-(\d+)@@<\/p>/g, (_, n: string) => embeds[Number(n)] ?? "")
     .trim();
+  // the links that lead nowhere, mended (below)
+  return repair(cleaned);
 }
 
 const slugify = (text: string) =>
   text.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80) || "issue";
 
-/** Newest first, and one per id and per slug */
+/** Newest first, and one per id and per slug; a description several share made the issue's own, a title several share marked */
 function tidy(posts: NewsletterPost[]): NewsletterPost[] {
+  const counter = (key: (post: NewsletterPost) => string) => {
+    const counts = new Map<string, number>();
+    for (const post of posts) counts.set(key(post), (counts.get(key(post)) ?? 0) + 1);
+    return (post: NewsletterPost) => counts.get(key(post)) ?? 0;
+  };
+  const sameDescription = counter((post) => post.description.trim().toLowerCase());
+  const sameTitle = counter((post) => post.title.trim().toLowerCase());
+  for (const post of posts) {
+    if (!post.description.trim() || sameDescription(post) > 1) post.description = openingWords(post.html) || post.description;
+    post.sharedTitle = sameTitle(post) > 1;
+  }
   const ids = new Set<string>();
   const slugs = new Set<string>();
   return posts
@@ -344,7 +360,7 @@ async function fromSite(): Promise<NewsletterPost[]> {
       imageIsOwn: Boolean(item.image),
       tags: item.tags ?? [],
       authors: item.author ? item.author.split(", ").filter(Boolean) : [],
-      html: item.html ?? "",
+      html: repair(item.html ?? ""),
       readTime: item.readTime,
     })),
   );

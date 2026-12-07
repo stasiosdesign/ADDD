@@ -85,7 +85,7 @@ const related = given ?? ((await newsletterPosts()) ?? [])
   .map((other) => ({ href: `/newsletter/${other.slug}`, image: other.image, category: other.tags[0] ?? "Newsletter", title: other.title, meta: [newsletterDate(other.date)] }));
 ---
 <BaseLayout
-  title={`${post.title} — ADDDitive — ADDD`}
+  title={`${post.title}${post.sharedTitle ? `, ${date}` : ""} — ADDD`}
   description={post.description || `${post.title}: an issue of ADDDitive, the ADDD newsletter.`}
   pageName={post.title}
   share={{ image: post.imageIsOwn ? post.image : undefined, article: true, published: post.date }}
