@@ -55,6 +55,20 @@
         "SANITY_STUDIO_PREVIEW_ORIGIN": "https://addd-staging.vercel.app"
       },
       "port": 3333
+    },
+    {
+      "name": "addd-studio-linked-local-site",
+      "runtimeExecutable": "C:\\Users\\Anast\\AppData\\Local\\Programs\\nodejs-portable\\node-v22.23.3-win-x64\\node.exe",
+      "runtimeArgs": [
+        "node_modules/sanity/bin/sanity",
+        "dev"
+      ],
+      "cwd": "studio",
+      "env": {
+        "npm_lifecycle_event": "dev:linked",
+        "SANITY_STUDIO_PREVIEW_ORIGIN": "http://localhost:4321"
+      },
+      "port": 3333
     }
   ]
 }

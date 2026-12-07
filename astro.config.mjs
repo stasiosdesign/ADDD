@@ -97,6 +97,8 @@ const sanityRoutes = () => ({
       injectRoute({ pattern: "/sanity/publish", entrypoint: "./src/sanity/publish/index.ts", prerender: false });
       // beehiiv's automations, read-only, for the Studio's report form (src/sanity/beehiiv/)
       injectRoute({ pattern: "/sanity/beehiiv/automations", entrypoint: "./src/sanity/beehiiv/automations.ts", prerender: false });
+      // the live site's visitors, read-only, for the Studio's Analytics section (src/sanity/analytics.ts)
+      injectRoute({ pattern: "/sanity/analytics", entrypoint: "./src/sanity/analytics.ts", prerender: false });
     },
   },
 });
@@ -169,6 +171,9 @@ export default defineConfig({
       BEEHIIV_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       BEEHIIV_PUBLICATION_ID: envField.string({ context: "server", access: "secret", optional: true }),
       BEEHIIV_RSS_URL: envField.string({ context: "server", access: "secret", optional: true }),
+      // A Vercel access token (team scope) for /sanity/analytics: reads Web
+      // Analytics for the Studio. Secret, server-side, staging (Preview) only.
+      VERCEL_ANALYTICS_TOKEN: envField.string({ context: "server", access: "secret", optional: true }),
     },
   },
 
