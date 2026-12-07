@@ -68,22 +68,23 @@ async function vercel(path: string, params: Record<string, string>): Promise<unk
 }
 
 const num = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : Number(value) || 0);
-const countsOf = (body: unknown): Counts => {
-  const data = ((body as { data?: Record<string, unknown> })?.data ?? {}) as Record<string, unknown>;
-  return { visitors: num(data.visitors), pageviews: num(data.pageviews) };
-};
 const rowsOf = (body: unknown): Record<string, unknown>[] => {
   const data = (body as { data?: unknown })?.data;
   return Array.isArray(data) ? (data as Record<string, unknown>[]) : [];
 };
+/* A period's totals: the aggregate grouped by environment, which (production
+   only, Vercel's default) is one row for the whole period. Not visits/count:
+   on 7 Dec 2026 it answered 0 for a period whose aggregates had visits. */
+const totalsOf = (body: unknown): Counts =>
+  rowsOf(body).reduce<Counts>((sum, row) => ({ visitors: sum.visitors + num(row.visitors), pageviews: sum.pageviews + num(row.pageviews) }), { visitors: 0, pageviews: 0 });
 
 async function report(query: URLSearchParams) {
   const { since, until, step, previous } = periodOf(query);
   const filter = filterOf(query);
   const range = (from: number, to: number) => ({ since: new Date(from).toISOString(), until: new Date(to).toISOString(), ...(filter ? { filter } : {}) });
   const [totals, before, series, ...breakdowns] = await Promise.all([
-    vercel('count', range(since, until)).then(countsOf),
-    previous ? vercel('count', range(previous.since, previous.until)).then(countsOf) : Promise.resolve(null),
+    vercel('aggregate', { ...range(since, until), by: 'environment', limit: '10' }).then(totalsOf),
+    previous ? vercel('aggregate', { ...range(previous.since, previous.until), by: 'environment', limit: '10' }).then(totalsOf) : Promise.resolve(null),
     vercel('aggregate', { ...range(since, until), by: step, limit: '100' }).then(rowsOf),
     ...Object.values(DIMENSIONS).map((field) => vercel('aggregate', { ...range(since, until), by: field, limit: String(ROWS) }).then(rowsOf)),
   ]);
