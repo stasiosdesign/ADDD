@@ -117,6 +117,18 @@ const LEGACY_PAGES: [string, string][] = [
   ['/products/gd', '/reports/the-ultimate-bim-2-0-report'],
   ['/products/addd-workshop', '/workshops-audits'],
   ['/products/techblueprint', '/technology-blueprint'],
+  // The old WordPress site's addresses that beehiiv's automation emails still
+  // link to (checked 7 Dec 2026), and its terms. The rest of its shop
+  // (/product/, /product-tag/, /market/...) has no page here and stays a 404.
+  ['/gd-report', '/reports/the-ultimate-bim-2-0-report'],
+  ['/gd-report-taster', '/reports/the-ultimate-bim-2-0-report'],
+  ['/product/gd-report', '/reports/the-ultimate-bim-2-0-report'],
+  ['/product/gd-report-taster', '/reports/the-ultimate-bim-2-0-report'],
+  ['/product/optimising-early-stage-design-workflows-for-architects-the-ultimate-generative-design-report-taster', '/reports/the-ultimate-bim-2-0-report'],
+  ['/product/spacio', '/reports/the-ultimate-bim-2-0-report'],
+  ['/product/visoid', '/reports/the-ultimate-bim-2-0-report'],
+  ['/services-architects', '/technology-blueprint'],
+  ['/tcs', '/terms'],
 ];
 const legacy = [
   ...LEGACY_ISSUES.map(([from, to]) => ({ source: `/p/${from}`, destination: `/newsletter/${to}`, permanent: true })),
@@ -138,6 +150,12 @@ export const config: VercelConfig = {
   // the user's word): work reaches Vercel only when merged into staging or
   // main. Exit 0 skips the build, anything else builds.
   ignoreCommand: 'case "$VERCEL_GIT_COMMIT_REF" in claude/*) exit 0;; esac; exit 1',
+
+  // One address per page (7 Dec 2026): /about/ is sent to /about (308), so a
+  // trailing slash never serves a second copy of a page, and old links
+  // written with one (/archive/, /product/gd-report/) reach the redirects
+  // below, which match the address without it.
+  trailingSlash: false,
 
   // Clean addresses (/about, not /about.html), since 9 Nov 2026. Production is
   // built as files (about.html, astro.config.mjs): Vercel serves each at its

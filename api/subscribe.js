@@ -133,7 +133,10 @@ export async function handle(input, env, fetchImpl = fetch) {
   // someone who unsubscribed stays unsubscribed: nothing more is done for them
   if (status === "inactive" || status === "unsubscribed") return json(200, { ok: false, code: "unsubscribed", access, subscribed: false, emailed: false });
   if (status === "invalid") return json(400, { ok: false, code: "invalid-email", access, subscribed: false, emailed: false });
-  const subscribed = status === "pending" || status === "validating" ? "pending" : "active";
+  // "pending" waits for the reader to confirm (double opt-in). "validating" is
+  // only beehiiv checking the address: with double opt-in off it turns active
+  // by itself (7 Dec 2026, a footer sign-up), so it is not "check your inbox".
+  const subscribed = status === "pending" ? "pending" : "active";
   if (kind === "newsletter") return json(200, { ok: true, code: "subscribed", subscribed });
 
   // the report's own automation

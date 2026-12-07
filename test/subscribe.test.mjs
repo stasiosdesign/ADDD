@@ -68,9 +68,15 @@ test("newsletter: one subscription, welcome email on, never an automation, never
 });
 
 test("newsletter: double opt-in is reported as pending, not as done", async () => {
-  const f = fake({ subscription: { status: 201, body: { data: { status: "validating" } } } });
+  const f = fake({ subscription: { status: 201, body: { data: { status: "pending" } } } });
   const { body } = await read(await handle({ kind: "newsletter", email: "a@b.co" }, ON, f.fetchImpl));
   assert.equal(body.subscribed, "pending");
+});
+
+test("newsletter: beehiiv still checking the address is subscribed, not 'check your inbox'", async () => {
+  const f = fake({ subscription: { status: 201, body: { data: { status: "validating" } } } });
+  const { body } = await read(await handle({ kind: "newsletter", email: "a@b.co" }, ON, f.fetchImpl));
+  assert.deepEqual([body.ok, body.code, body.subscribed], [true, "subscribed", "active"]);
 });
 
 test("someone who unsubscribed stays unsubscribed: no automation, told plainly", async () => {
