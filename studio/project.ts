@@ -119,6 +119,15 @@ export const project: CmsProjectConfig = {
     dashboard: {label: 'Open in Vercel', href: 'https://vercel.com/stasiosdesign/addd/analytics'},
   },
 
+  // Content's Submissions section (CMS 1.24, 7 Dec 2026, at the user's word):
+  // the enquiry forms' submissions from Formspark, read through the staging
+  // site's src/sanity/submissions.ts, which holds the Formspark key (Formspark
+  // reads submissions only for an upgraded workspace)
+  submissions: {
+    route: '/sanity/submissions',
+    dashboard: {label: 'Open in Formspark', href: 'https://dashboard.formspark.io/workspaces/p3fY2i2lD/forms/5mH7W2tJ4/submissions'},
+  },
+
   schema: {
     types: schemaTypes,
     // Clients are edited from the Home page's logo strip, never made from the menu
