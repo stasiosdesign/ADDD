@@ -5,7 +5,10 @@ import NewsletterSignup from "./NewsletterSignup.astro";
   It sits outside the Barba container, so it is rendered once per document
   and survives every navigation. On desktop the Services and Resources
   toggles open their panels on hover or from the keyboard; below 992px the
-  burger opens a drawer and the same panels slide over it.
+  burger opens a drawer, in which each toggle opens a plain list of its
+  links in place, under its own row (2026-12-07, at the user's word: the
+  panels sliding over the drawer, with a Back in place of the logo, read
+  as confusing, and the services as five boxes).
 
   The bar is built from blocks, left to right: the logo, the Tech Firms
   feature block, the group of links with Sign in, and the Contact button.
@@ -92,6 +95,14 @@ const featured = await collectionItem<{ title?: string; slug?: string; cover?: S
 const reportName = featured?.title || t("nav.reportTile.name");
 const reportHref = featured?.slug ? `/reports/${featured.slug}` : t("nav.reportTile.href");
 const reportCover = featured && hasImage(featured.cover) ? { ...imageAttrs(featured.cover, needOf(SLOTS.navTile)), report: true } : { ...img("nav.reportTile.image", needOf(SLOTS.navTile)), report: false };
+// The drawer's Resources list: the tiles' names, in the tiles' order
+const resourceLinks = [
+  { key: "stacks", name: stacksTile.name, href: stacksTile.href },
+  { key: "database", name: databaseTile.name, href: databaseTile.href },
+  { key: "report", name: reportName, href: reportHref, label: t("nav.reportTile.label") },
+  { key: "reports", name: reportsTile.name, href: reportsTile.href },
+  { key: "newsletter", name: newsletterTile.name, href: newsletterTile.href },
+];
 const firstGrid = gridOf(services);
 const gridRatio = firstGrid ? +lineGridRatio(firstGrid).toFixed(5) : undefined;
 ---
@@ -124,15 +135,29 @@ const gridRatio = firstGrid ? +lineGridRatio(firstGrid).toFixed(5) : undefined;
               <button type="button" data-dropdown-toggle="services" aria-expanded="false" aria-controls="mega-nav-services" class="mega-nav__bar-link is--dropdown nav-link">
                 <NavLinkLabel class="mega-nav__bar-link-label" data-page-field="nav.servicesLabel">{t("nav.servicesLabel")}</NavLinkLabel>
                 <ArrowIcon kind="caret" aria-hidden="true" class="mega-nav__bar-link-icon is--dropdown icon-x" />
-                <ArrowIcon aria-hidden="true" class="mega-nav__bar-link-icon is--drawer icon-x" />
+                <span class="mega-nav__bar-link-plus" aria-hidden="true"></span>
               </button>
+              <div data-mobile-sub="services" id="mega-nav-sub-services" class="mega-nav__sub">
+                <ul class="mega-nav__sub-list">
+                  {services.map((s) => (
+                  <li><a href={s.href} {...linkTarget(s.href)} class="mega-nav__sub-link">{s.name}</a></li>
+                  ))}
+                </ul>
+              </div>
             </li>
             <li data-nav-list-item>
               <button type="button" data-dropdown-toggle="resources" aria-expanded="false" aria-controls="mega-nav-resources" class="mega-nav__bar-link is--dropdown nav-link">
                 <NavLinkLabel class="mega-nav__bar-link-label" data-page-field="nav.resourcesLabel">{t("nav.resourcesLabel")}</NavLinkLabel>
                 <ArrowIcon kind="caret" aria-hidden="true" class="mega-nav__bar-link-icon is--dropdown icon-x" />
-                <ArrowIcon aria-hidden="true" class="mega-nav__bar-link-icon is--drawer icon-x" />
+                <span class="mega-nav__bar-link-plus" aria-hidden="true"></span>
               </button>
+              <div data-mobile-sub="resources" id="mega-nav-sub-resources" class="mega-nav__sub">
+                <ul class="mega-nav__sub-list">
+                  {resourceLinks.map((r) => (
+                  <li><a href={r.href} {...linkTarget(r.href)} class="mega-nav__sub-link">{r.label && <span class="mega-nav__sub-label">{r.label}</span>}{r.name}</a></li>
+                  ))}
+                </ul>
+              </div>
             </li>
             {navLinks.map((link, i) => (
             <li data-nav-list-item>
@@ -144,7 +169,7 @@ const gridRatio = firstGrid ? +lineGridRatio(firstGrid).toFixed(5) : undefined;
             <li class="mega-nav__bar-action is--grouped">
               <a href={signInHref} {...linkTarget(signInHref)} class="mega-nav__bar-cta nav-link"><NavLinkLabel class="mega-nav__bar-link-label" data-page-field="nav.signIn.label">{t("nav.signIn.label")}</NavLinkLabel></a>
             </li>
-            <li class="mega-nav__bar-action">
+            <li class="mega-nav__bar-action is--contact">
               <a href={contactHref} {...linkTarget(contactHref)} class="contact-button nav-link"><NavLinkLabel class="contact-button__text" data-page-field="nav.contact.label">{t("nav.contact.label")}</NavLinkLabel></a>
             </li>
           </ul>
@@ -159,12 +184,6 @@ const gridRatio = firstGrid ? +lineGridRatio(firstGrid).toFixed(5) : undefined;
                mark and the button's state can never disagree. -->
           <button type="button" data-burger-toggle aria-label="Open menu" aria-expanded="false" aria-controls="mega-nav-menu" class="mega-nav__burger">
             <span class="mega-nav__burger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
-          </button>
-        </div>
-        <div data-mobile-back class="mega-nav__back">
-          <button type="button" aria-label="Back to menu" class="mega-nav__bar-link is--back">
-            <ArrowIcon aria-hidden="true" class="mega-nav__bar-link-icon icon-x" />
-            <span class="mega-nav__bar-link-label">Back</span>
           </button>
         </div>
       </div>

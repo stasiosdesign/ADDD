@@ -43,7 +43,8 @@ export function initNav() {
 }
 
 /* ============================================================
-   Mega nav — directional hover dropdowns, mobile slide-over panels.
+   Mega nav — directional hover dropdowns; on phones a drawer whose
+   toggles open their lists in place.
    Lives outside the Barba container, so this runs once per document.
    ============================================================ */
 function initMegaNav() {
@@ -92,8 +93,8 @@ function initMegaNav() {
   const toggles = [...document.querySelectorAll("[data-dropdown-toggle]")];
   const panels = [...document.querySelectorAll("[data-nav-content]")];
   const burger = document.querySelector("[data-burger-toggle]");
-  const backBtn = document.querySelector("[data-mobile-back]");
-  const logo = document.querySelector("[data-menu-logo]");
+  // the drawer's own lists, one under each toggle (Nav.astro, 2026-12-07)
+  const subs = new Map([...document.querySelectorAll("[data-mobile-sub]")].map((s) => [s.dataset.mobileSub, s]));
   // The menu button's three lines are drawn by nav.css from its
   // aria-expanded (2026-11-29); setBurger keeps that and its label in step.
   const setBurger = (open) => {
@@ -135,7 +136,6 @@ function initMegaNav() {
     leaveTimer: null,
     tl: null,
     mobileTl: null,
-    mobilePanelTl: null,
     // from a navigation's click until the page wipe covers the screen
     navigating: false,
   };
@@ -172,13 +172,20 @@ function initMegaNav() {
   function killMobile() {
     killTl("mobileTl");
     gsap.killTweensOf(navList);
+    gsap.killTweensOf(navItems);
   }
 
   function killMobilePanel() {
-    killTl("mobilePanelTl");
-    gsap.killTweensOf(navItems);
-    gsap.killTweensOf([backBtn, logo]);
-    panels.forEach((p) => { gsap.killTweensOf(p); gsap.killTweensOf(getFade(p)); });
+    subs.forEach((s) => { gsap.killTweensOf(s); gsap.killTweensOf(s.querySelectorAll("a")); });
+  }
+
+  // each toggle names what it opens: its panel on desktop, its list in the
+  // drawer
+  function pointToggles(mobile) {
+    toggles.forEach((t) => {
+      const name = t.dataset.dropdownToggle;
+      t.setAttribute("aria-controls", mobile && subs.has(name) ? `mega-nav-sub-${name}` : `mega-nav-${name}`);
+    });
   }
 
   function resetToggles() {
@@ -206,19 +213,23 @@ function initMegaNav() {
 
     menuWrap.setAttribute("data-menu-open", "false");
     resetToggles();
+    pointToggles(false);
   }
 
   function setupMobile() {
     panels.forEach((p) => {
       // hidden, not only transparent: a panel at rest is out of the
-      // keyboard's way too (2026-11-29: Tab stopped on both, unseen)
+      // keyboard's way too (2026-11-29: Tab stopped on both, unseen).
+      // The drawer no longer shows them (nav.css hides the dropdown).
       gsap.set(p, { autoAlpha: 0, xPercent: 0, pointerEvents: "none", clearProps: "position,zIndex" });
-      gsap.set(getFade(p), { xPercent: 20, yPercent: 0, autoAlpha: 0 });
+      gsap.set(getFade(p), { xPercent: 0, yPercent: 0, autoAlpha: 0 });
     });
     gsap.set(navItems, { xPercent: 0, y: 0, autoAlpha: 1 });
-    gsap.set(navList, { autoAlpha: 0, x: 0, clearProps: "clipPath" });
-    gsap.set(backBtn, { autoAlpha: 0 });
-    gsap.set(logo, { autoAlpha: 1 });
+    gsap.set(navList, { autoAlpha: 0, x: 0, y: 0, clearProps: "clipPath" });
+    // every list shut, out of the keyboard's way
+    subs.forEach((s) => { gsap.set(s, { height: 0, autoAlpha: 0 }); gsap.set(s.querySelectorAll("a"), { autoAlpha: 1, y: 0 }); });
+    resetToggles();
+    pointToggles(true);
     gsap.set(dropContainer, { clearProps: "height" });
     gsap.set(backdrop, { autoAlpha: 0 });
   }
@@ -502,8 +513,7 @@ function initMegaNav() {
   function handleEscape(e) {
     if (e.key !== "Escape") return;
     if (state.isMobile) {
-      if (state.mobilePanelActive) closeMobilePanel();
-      else if (state.mobileMenuOpen) { closeMobileMenu(); burger.focus({ preventScroll: true }); }
+      if (state.mobileMenuOpen) { closeMobileMenu(); burger.focus({ preventScroll: true }); }
       return;
     }
     if (state.isOpen) {
@@ -625,6 +635,12 @@ function initMegaNav() {
   }
 
   // MOBILE — open/close menu
+  // (2026-12-07, at the user's word: the drawer unrolled under the bar by a
+  // clip, the bar's Contact stepped out, and the toggles slid panels over
+  // it with a Back in the logo's place, which read as confusing.) The bar
+  // now stays exactly as it is, the button turning into a cross; the
+  // drawer comes down a step as it fades in, its rows rising after it;
+  // Services and Resources open their lists in place, under their rows.
   function openMobileMenu() {
     killMobile();
     state.mobileMenuOpen = true;
@@ -634,21 +650,18 @@ function initMegaNav() {
     lockPageScroll();
     setPageInert(true);
 
-    // The drawer unrolls down from the bar (its clip opening from the top
-    // edge), and its rows rise into it one after the next (2026-11-29: it
-    // faded up whole). A clip and transforms only: nothing laid out again.
     const tl = gsap.timeline();
     state.mobileTl = tl;
     tl.fromTo(navList,
-      { autoAlpha: 1, clipPath: "inset(0% 0% 100% 0%)" },
-      { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.out" },
+      { autoAlpha: 0, y: -12 },
+      { autoAlpha: 1, y: 0, duration: 0.35, ease: "power3.out" },
       0
     );
     if (navItems.length) {
       tl.fromTo(navItems,
-        { autoAlpha: 0, y: 16 },
-        { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.045, ease: "power3.out" },
-        0.12
+        { autoAlpha: 0, y: 12 },
+        { autoAlpha: 1, y: 0, duration: 0.4, stagger: 0.04, ease: "power3.out" },
+        0.06
       );
     }
     // focus into the drawer, on its first link, once it is there
@@ -659,16 +672,12 @@ function initMegaNav() {
   }
 
   function closeMobileMenu() {
-    const hadPanel = state.mobilePanelActive;
-    const panelEl = hadPanel ? getPanel(hadPanel) : null;
-
     killMobile();
     killMobilePanel();
 
     menuWrap.setAttribute("data-menu-open", "false");
     state.mobileMenuOpen = false;
     state.mobilePanelActive = null;
-    if (hadPanel) getToggle(hadPanel)?.setAttribute("aria-expanded", "false");
     setBurger(false);
     setPageInert(false);
     // focus that was in the menu comes back to the button that opened it
@@ -683,91 +692,48 @@ function initMegaNav() {
       },
     });
     state.mobileTl = tl;
-
-    if (hadPanel && panelEl) {
-      tl.to(panelEl, { autoAlpha: 0, duration: 0.25, ease: "power2.inOut" }, 0);
-      tl.to(backBtn, { autoAlpha: 0, duration: 0.2, ease: "power2.in" }, 0);
-      tl.to(logo, { autoAlpha: 1, duration: 0.25, ease: "power2.out" }, 0.1);
-    }
-
-    // the rows settle out, and the drawer rolls back up under the bar
-    if (navItems.length) tl.to(navItems, { autoAlpha: 0, y: -8, duration: 0.2, stagger: 0.02, ease: "power2.in" }, 0);
-    tl.to(navList, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.4, ease: "power3.inOut" }, 0.08);
-    tl.set(navList, { autoAlpha: 0 });
+    // the drawer lifts the same step as it fades; its lists shut unseen
+    tl.to(navList, { autoAlpha: 0, y: -8, duration: 0.25, ease: "power2.in" }, 0);
     return tl;
   }
 
-  // MOBILE — slide-over panels
-  function openMobilePanel(panelName) {
-    const el = getPanel(panelName);
-    if (!el) return;
-    killMobilePanel();
-    state.mobilePanelActive = panelName;
-    getToggle(panelName)?.setAttribute("aria-expanded", "true");
+  // MOBILE — the lists in place: one open at a time, a second tap on its
+  // toggle shuts it. The drawer scrolls (and holds Lenis off) while an
+  // open list makes it taller than the screen.
+  function fitDrawer() {
+    if (pageScrollLocked) navList.toggleAttribute("data-lenis-prevent", navList.scrollHeight > navList.clientHeight);
+  }
 
-    const panelFade = getFade(el);
+  function shutSub(name) {
+    const sub = subs.get(name);
+    getToggle(name)?.setAttribute("aria-expanded", "false");
+    if (!sub) return;
+    gsap.killTweensOf(sub);
+    gsap.to(sub, { height: 0, autoAlpha: 0, duration: 0.3, ease: "power2.inOut", onComplete: fitDrawer });
+  }
 
-    const tl = gsap.timeline();
-    state.mobilePanelTl = tl;
+  function openMobilePanel(name) {
+    const sub = subs.get(name);
+    if (!sub) return;
+    if (state.mobilePanelActive === name) return closeMobilePanel();
+    if (state.mobilePanelActive) shutSub(state.mobilePanelActive);
+    state.mobilePanelActive = name;
+    getToggle(name)?.setAttribute("aria-expanded", "true");
 
-    if (navItems.length) {
-      tl.to(navItems, {
-        xPercent: -10, autoAlpha: 0,
-        duration: 0.35, stagger: 0.03, ease: "power2.in",
-      }, 0);
-    }
-
-    tl.to(logo, { autoAlpha: 0, duration: 0.2, ease: "power2.in" }, 0);
-    tl.to(backBtn, { autoAlpha: 1, duration: 0.25, ease: "power2.inOut" }, 0.15);
-
-    tl.set(el, { autoAlpha: 1, xPercent: 0, pointerEvents: "auto" }, 0.2);
-    if (panelFade.length) {
-      tl.fromTo(panelFade,
-        { xPercent: 8, autoAlpha: 0 },
-        { xPercent: 0, autoAlpha: 1, duration: 0.3, stagger: stagger(panelFade.length), ease: "power3.out" },
-        0.25
-      );
-    }
-    // focus on Back, the panel's way out, once it is shown
-    tl.add(() => backBtn?.querySelector("button")?.focus({ preventScroll: true }), 0.3);
+    const links = sub.querySelectorAll("a");
+    gsap.killTweensOf(sub);
+    gsap.killTweensOf(links);
+    gsap.to(sub, { height: "auto", autoAlpha: 1, duration: 0.4, ease: "power3.out", onComplete: fitDrawer });
+    gsap.fromTo(links,
+      { autoAlpha: 0, y: 8 },
+      { autoAlpha: 1, y: 0, duration: 0.3, stagger: 0.035, ease: "power3.out", delay: 0.08 }
+    );
   }
 
   function closeMobilePanel() {
     if (!state.mobilePanelActive) return;
-    const el = getPanel(state.mobilePanelActive);
-    if (!el) return;
-    killMobilePanel();
-    const toggle = getToggle(state.mobilePanelActive);
-    toggle?.setAttribute("aria-expanded", "false");
-
-    const panelFade = getFade(el);
-
-    const tl = gsap.timeline({
-      onComplete() { state.mobilePanelActive = null; state.mobilePanelTl = null; },
-    });
-    state.mobilePanelTl = tl;
-
-    if (panelFade.length) {
-      tl.to(el, {
-        xPercent: 20, autoAlpha: 0,
-        duration: 0.3, stagger: 0.02, ease: "power2.in",
-      }, 0);
-    }
-
-    tl.set(el, { autoAlpha: 0, pointerEvents: "none" }, 0.25);
-
-    tl.to(backBtn, { autoAlpha: 0, duration: 0.2, ease: "power2.in" }, 0);
-    tl.to(logo, { autoAlpha: 1, duration: 0.25, ease: "power2.out" }, 0.15);
-
-    if (navItems.length) {
-      tl.fromTo(navItems,
-        { xPercent: -20, autoAlpha: 0 },
-        { xPercent: 0, autoAlpha: 1, duration: 0.35, stagger: 0.03, ease: "power3.out" },
-        0.25
-      );
-    }
-    // focus back on the toggle that opened the panel
-    tl.add(() => toggle?.focus({ preventScroll: true }), 0.3);
+    shutSub(state.mobilePanelActive);
+    state.mobilePanelActive = null;
   }
 
   function handleToggleClick(e) {
@@ -841,8 +807,6 @@ function initMegaNav() {
         killMobile(); killMobilePanel();
         gsap.set(navList, { clearProps: "all" });
         gsap.set(navItems, { clearProps: "all" });
-        gsap.set(backBtn, { autoAlpha: 0 });
-        gsap.set(logo, { clearProps: "all" });
 
         panels.forEach((p) => {
           gsap.set(p, { clearProps: "all" });
@@ -905,8 +869,6 @@ function initMegaNav() {
   document.addEventListener("click", handleSamePageClick);
 
   burger.addEventListener("click", () => state.mobileMenuOpen ? closeMobileMenu() : openMobileMenu());
-
-  backBtn.addEventListener("click", closeMobilePanel);
 
   window.addEventListener("resize", handleResize);
 

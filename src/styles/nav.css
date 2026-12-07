@@ -293,9 +293,8 @@
    the menu opens, it is no way to go (ArrowIcon.astro, kind="caret"). At
    this size the full triangle reads as a portrait wedge, so the caret is
    the same form shortened along the way it points (--nav-mark-depth of
-   its length), the base kept. Back, and a toggle in the phone's drawer
-   (which slides its panel over from the right), carry the site's arrow:
-   there they are a way to go (2026-11-30). */
+   its length), the base kept. In the phone's drawer the same caret turns
+   up while its list is open (2026-12-07). */
 .mega-nav__bar-link-icon {
   --icon-size: 0.875em;
   --nav-mark-turn: 0deg;
@@ -310,8 +309,10 @@
   --nav-mark-depth: .6;
   transform: rotate(var(--nav-mark-turn)) scaleX(var(--nav-mark-depth));
 }
-.mega-nav__bar-link-icon.is--drawer { display: none; }
-.mega-nav__bar-link.is--back .mega-nav__bar-link-icon { --nav-mark-turn: 180deg; }
+
+/* the drawer's own lists and their toggles' plus (below 992px only) */
+.mega-nav__sub,
+.mega-nav__bar-link-plus { display: none; }
 
 .mega-nav__bar-end {
   grid-column-gap: .75em;
@@ -393,17 +394,6 @@
   .mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span { transition-duration: .01s; transition-delay: 0s; }
 }
 
-/* Stands in for the logo block while a drawer panel is open, inset by
-   the bar's gutter. */
-.mega-nav__back {
-  z-index: 2;
-  opacity: 0;
-  visibility: hidden;
-  position: absolute;
-  left: 1.25em;
-  align-self: center;
-}
-.mega-nav__back button { background: none; border: 0; cursor: pointer; }
 
 /* Sits at z-index 0 inside the nav, under the bar (3) and the dropdown (2),
    so it dims and blurs the page while both stay sharp. The blur rides on the
@@ -922,20 +912,6 @@ a.resource-tile::after {
 @media (prefers-reduced-motion: reduce) {
   .resource-tile__thumb-card.is--lift { transition: none; }
 }
-/* In the drawer, where the box is narrow: the row a band under the words,
-   the box's width, clipped by it */
-@media screen and (max-width: 991px) {
-  .resource-tile.is--stacks { min-height: 0; }
-  .resource-tile__thumb {
-    position: relative;
-    inset: auto;
-    /* the box's whole width (an svg, it does not stretch to it) */
-    width: calc(100% + 2 * var(--sc-pad));
-    max-width: none;
-    height: calc(7 * var(--sc-step));
-    margin: calc(.5 * var(--sc-step)) calc(-1 * var(--sc-pad)) calc(-1 * var(--sc-step));
-  }
-}
 
 /* Blocks — the bar from 992px up. Every functional area is a block of
    its own, full bar height and flush to the next: the logo, the feature
@@ -1162,13 +1138,55 @@ a.resource-tile::after {
     height: 2px;
     background: var(--dotted-rule);
   }
-  .mega-nav__bar-link.is--dropdown { justify-content: space-between; flex-wrap: nowrap; }
-  .mega-nav__bar-link.is--back::after { content: none; }
+  .mega-nav__bar-link.is--dropdown { justify-content: space-between; align-items: center; flex-wrap: nowrap; }
   .mega-nav__bar-link-icon { --icon-size: 0.64em; }
-  /* in the drawer a toggle slides its panel over from the right, so it
-     carries the arrow, pointing on, in place of the caret */
+  /* a toggle carries a plus, which closes to a minus while its list is
+     open, in place of the bar's caret: 14px of 2px lines, on whole pixels */
   .mega-nav__bar-link-icon.is--dropdown { display: none; }
-  .mega-nav__bar-link-icon.is--drawer { display: block; }
+  .mega-nav__bar-link-plus { position: relative; flex: none; width: 14px; height: 14px; margin-right: .25rem; }
+  .mega-nav__bar-link-plus::before,
+  .mega-nav__bar-link-plus::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    width: 14px;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transition: transform .3s cubic-bezier(.4, 0, .2, 1);
+  }
+  .mega-nav__bar-link-plus::after { transform: rotate(90deg); }
+  .mega-nav__bar-link[aria-expanded="true"] .mega-nav__bar-link-plus::after { transform: rotate(0deg); }
+
+  /* (2026-12-07, at the user's word) Services and Resources open in place,
+     under their rows: a plain list of names, a size under the rows, on the
+     same left edge. Shut, each is no height and hidden (nav.js). */
+  .mega-nav__sub { display: block; overflow: hidden; height: 0; visibility: hidden; }
+  .mega-nav__bar-link-plus { display: block; }
+  .mega-nav__sub-list { margin: 0; padding: .5rem 0 1rem; list-style: none; }
+  .mega-nav__sub-link {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 2.875rem;
+    padding: .375rem 0;
+    color: var(--nav-fg);
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    line-height: 1.3;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mega-nav__sub-link:active { opacity: .6; }
+  /* the featured report's word over its title */
+  .mega-nav__sub-label {
+    margin-bottom: .125rem;
+    color: color-mix(in oklab, var(--nav-fg), transparent 45%);
+    font-size: .75rem;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+  }
 
   /* The feature block leads the drawer: the same block as a full-width
      row. */
@@ -1191,6 +1209,9 @@ a.resource-tile::after {
      words no longer showing over and under the bar; in quickly as the
      drawer unrolls, out once it has rolled back up */
   .mega-nav[data-menu-open="true"] .mega-nav__bar { background-color: var(--nav-bg); transition-delay: 0s; }
+  /* (2026-12-07) the block 3.25rem tall, so Contact and the menu button
+     in it are a full 2.75rem (44px) to the touch */
+  .mega-nav { --nav-height: calc(1em + 3.25rem); }
   .mega-nav__container { padding: .5em; box-sizing: border-box; }
   /* (2026-12-01) With the menu shut, the ring round the block passes the
      pointer to the page showing through it: it took every tap there, a
@@ -1202,35 +1223,40 @@ a.resource-tile::after {
   .mega-nav__bar-start { background-color: #0a0a0a; border-radius: var(--radius); }
   .mega-nav__bar-logo { width: auto; padding: 0 1.25em; background-color: transparent; color: var(--c-white); }
   .mega-nav__bar-logo-mark { width: 3em; }
-  .mega-nav__back .mega-nav__bar-link { color: var(--c-white); }
 
   .mega-nav__bar-end {
     display: flex;
     align-self: stretch;
     align-items: stretch;
-    gap: .375em;
-    padding: .375em;
+    gap: .25rem;
+    padding: .25rem;
   }
   .mega-nav__bar-end-cta {
     display: flex;
     align-items: center;
-    padding: 0 1.125em;
+    padding: 0 1.25rem;
     border-radius: var(--radius);
     background-color: var(--c-red);
     color: var(--c-white);
     font-family: var(--font-body);
-    font-size: .9375rem;
+    font-size: 1rem;
     line-height: 1;
     text-decoration: none;
     white-space: nowrap;
   }
+  /* a true square, Contact's height, its lines a size up on whole pixels */
   .mega-nav__burger {
-    width: auto;
+    flex: none;
+    width: 2.75rem;
     height: auto;
-    aspect-ratio: 1;
     background-color: #262626;
     color: var(--c-white);
   }
+  .mega-nav__burger-lines { width: 20px; height: 14px; }
+  .mega-nav__burger-lines > span:nth-child(2) { top: 6px; }
+  .mega-nav__burger-lines > span:nth-child(3) { top: 12px; }
+  .mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span:nth-child(1),
+  .mega-nav__burger[aria-expanded="true"] .mega-nav__burger-lines > span:nth-child(3) { top: 6px; }
   .mega-nav__bar-action { flex: 1; }
   .mega-nav__bar-cta {
     background-color: var(--nav-alt-bg);
@@ -1272,45 +1298,22 @@ a.resource-tile::after {
     overscroll-behavior: contain;
   }
   .mega-nav__backdrop { display: none; }
-
-  .mega-nav__dropdown-wrapper {
-    z-index: 4;
-    bottom: 0;
-    top: var(--nav-height);
-    position: fixed;
-  }
-  .mega-nav__dropdown-container { height: 100%; overflow: auto; }
-  .mega-nav__dropdown-panel { background-color: var(--nav-panel-bg); bottom: 0; overflow: auto; overscroll-behavior: contain; }
-
-  /* Stacked, one card or block under the next, each the grid's full
-     width (a card nine steps tall, its own minimum), the name a size
-     down, on one line where it fits. */
-  .service-card__title { font-size: 1.5rem; }
-  .service-card { row-gap: .5rem; }
-  .service-card { --sc-card-bg: var(--nav-bg); --sc-bleed: 0 1px 0 var(--sc-card-bg); }
-  /* (2026-11-30, the mobile pass) the five on one screen together: each
-     card six steps tall rather than nine, its name and line closer */
-  .is--services > .service-card { min-height: calc(6 * var(--sc-step)); padding-block: calc(1.25 * var(--sc-step)); row-gap: .375rem; }
-  .is--services .service-card__title { font-size: 1.375rem; }
+  /* the drawer opens its lists in place (.mega-nav__sub), so the
+     dropdown's panels are not shown here at all */
+  .mega-nav__dropdown-wrapper { display: none; }
 
   /* The drawer, refined (2026-11-29, the responsive pass, at the user's
      word): the links a size up, each row a comfortable 56px or more, on
      the logo's left edge (the bar's inset and the logo block's padding);
-     the foot clear of a phone's home indicator. While the menu is open
-     the bar's own Contact steps aside, so the close button stands alone
-     at the bar's end and the drawer's foot is the one Contact. */
+     the foot clear of a phone's home indicator. (2026-12-07) The bar
+     stays as it is while the menu is open, its Contact with it, so the
+     drawer's foot is Sign in alone. */
   .mega-nav { --nav-text-size: 1.75em; }
   .mega-nav__bar-inner { padding: 1.5em 1.75em max(1.25em, env(safe-area-inset-bottom)); }
   .mega-nav__bar-link { padding: .5em 0; min-height: 3.5rem; letter-spacing: calc(var(--primary-tracking) - .02em); }
   .mega-nav__feature { margin-bottom: .75em; padding: .75em 1em; }
   .mega-nav__bar-list.is--actions { padding-top: 1.5em; }
-  .mega-nav__bar-end-cta { transition: opacity .2s ease, visibility 0s linear .2s; }
-  .mega-nav[data-menu-open="true"] .mega-nav__bar-end-cta {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .mega-nav[data-menu-open="false"] .mega-nav__bar-end-cta { transition: opacity .25s ease .15s, visibility 0s; }
+  .mega-nav__bar-action.is--contact { display: none; }
 }
 
 @media screen and (max-width: 479px) {
@@ -1318,9 +1321,4 @@ a.resource-tile::after {
   .mega-nav__bar-link-icon { width: 1.125em; }
 }
 
-/* a tablet's drawer: the five two by two, the last across, rather than
-   five cards the screen's whole width (2026-11-30) */
-@media screen and (min-width: 768px) and (max-width: 991px) {
-  .mega-nav__dropdown-inner.is--services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .is--services > .service-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
+
