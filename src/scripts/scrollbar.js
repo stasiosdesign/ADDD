@@ -5,7 +5,8 @@
    own scroll event (the site's one scroll pipeline, scroll.js), as a
    transform; the track's length is read on resize, never on the scroll.
    It shows once someone scrolls, and goes a moment after they stop; and
-   while it is hovered or dragged.
+   stays while it is hovered or dragged. Hidden, it takes no pointer at
+   all (scrollbar.css), so it is reached while it shows.
 
    Dragged, the thumb takes the page with it, a thumb's travel for the
    page's whole length; a press on the track sends the page to that

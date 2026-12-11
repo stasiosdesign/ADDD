@@ -262,6 +262,26 @@ Setting it up (once):
    its signing secret (`whsec_…`) into Vercel as `BEEHIIV_WEBHOOK_SECRET`
    (Production), then redeploy production once so the function has it.
 
+**Fixed 11 Dec 2026, and how to check it.** Edits made in beehiiv after an
+issue was sent never reached the site, for two reasons at once:
+
+- The webhook still pointed at `https://addd-io.vercel.app/api/beehiiv`.
+  Since addd.io went live (1 Dec) that address answers with a redirect
+  (308), which beehiiv counts as a failure. After every delivery failed,
+  beehiiv disabled the endpoint (2 Dec). It now points at
+  **`https://addd.io/api/beehiiv`** (events `post.sent`, `post.updated`).
+  If the site's address ever changes again, change the endpoint too.
+- Production's `VERCEL_DEPLOY_HOOK_URL` had its own name pasted in front of
+  the URL, so the function could not start a build, from beehiiv or the
+  daily cron (no rebuild from 7 to 11 Dec). Its value must be the hook's
+  URL alone; the variable's note in Vercel says so.
+
+To check: beehiiv → Settings → Webhooks → the endpoint should be Active, and
+its "Message attempts" should say Succeeded; "Send Test" (post.updated)
+starts a production build within seconds (Vercel → Deployments, and
+`https://addd.io/build.json`'s `builtAt`). On 11 Dec both tests succeeded
+and the live site rebuilt at 10:33 UTC.
+
 ## Forms (enquiries)
 
 The site's conventional forms, the Contact page's enquiry and the
@@ -335,13 +355,20 @@ enquiries, newest first, to read and answer by email, through
 the reading and the fields' labels: `src/sanity/submissions-map.ts`, tests
 `test/submissions.test.mjs`). It reads Formspark's API, which answers only
 for an upgraded workspace (a one-off payment, checked 7 Dec 2026: $25 with
-50,000 submissions). Until then the section says it isn't connected. To
-switch it on:
+50,000 submissions). Without the API the section says it isn't connected.
 
-1. Upgrade the ADDD workspace in Formspark.
-2. Formspark → Account → API tokens: a token with "Read submissions" only.
-3. Vercel → Environment Variables: `FORMSPARK_API_TOKEN`, **Preview only**,
-   branch `staging`, type Secret; then redeploy staging.
+**Connected since 11 Dec 2026:** the workspace has the 50,000-submission
+bundle, and `FORMSPARK_API_TOKEN` holds a token from the user's Formspark
+account ("ADDD Studio (read submissions)", scope `submissions:read` only,
+**expires December 2027**). It is set in Vercel under **Preview only**, branch
+`staging`, as a Secret. Formspark tokens reach every workspace on the
+account, hence the single read scope. To renew or replace it:
+
+1. Formspark → Account → API tokens: a new token with `submissions:read`
+   only (delete the old one).
+2. Vercel → Environment Variables: edit `FORMSPARK_API_TOKEN` (staging);
+   then redeploy staging (Deployments → the latest staging one → ⋯ →
+   Redeploy). The variable reaches the route only after a redeploy.
 
 The route checks the editor's Sanity session, keeps answers a minute and
 logs no one's details; the Studio keeps nothing once the section closes.

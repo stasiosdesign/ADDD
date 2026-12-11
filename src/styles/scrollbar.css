@@ -11,6 +11,14 @@
    Hidden while the page is still and nobody is on it (.is--shown, set
    while it scrolls, is hovered or dragged), and below 768px, where the
    page scrolls by touch.
+
+   Hidden, it takes no clicks: a press on the track sends the page to
+   that point, and while the bar was invisible but still answered the
+   pointer, a click near the window's right edge (to bring the window
+   forward, say) sent the page gliding to its foot with nothing to show
+   why (found 2026-12-11, a click at its lower end on the homepage: top
+   to bottom, 13,212px, in a second). So it is reached once it shows:
+   the page scrolled, then the bar grabbed while it lingers.
    ============================================================ */
 .scrollbar {
   --bar-h: 11rem;
@@ -26,8 +34,9 @@
   opacity: 0;
   transition: opacity 0.3s ease;
   cursor: pointer;
+  pointer-events: none;
 }
-.scrollbar.is--shown { opacity: 1; }
+.scrollbar.is--shown { opacity: 1; pointer-events: auto; }
 /* a wider reach for the pointer than the bar's 4px */
 .scrollbar::before {
   content: "";
