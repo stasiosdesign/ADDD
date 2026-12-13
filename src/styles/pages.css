@@ -2208,6 +2208,11 @@
   .roadmap__head { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
 }
 
+/* The Blueprint's "Start here" form is the Contact page's (2026-12-13:
+   .contact-form and its fields, "Contact" above), its column's whole
+   width (the column sets its children at their own width) */
+.bp-enquiry .contact-enquiry { align-self: stretch; }
+
 /* The Blueprint's "Start here": a tablet keeps the desktop's two columns,
    the words beside the form, rather than stacking them with the form
    stretched to the whole container (770px at 834, 2026-11-30 audit) */
