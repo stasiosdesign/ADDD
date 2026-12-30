@@ -134,6 +134,7 @@ the package as an option that is off by default, switched on in
 | This site's content model: pages, sections, fields, references | `studio/schemaTypes/` (`pages/` one file per page, `objects/blocks.ts` the repeatable blocks, `documents/` the collections and clients, `shared/fields.ts` the helpers) |
 | This site's Studio setup: pages, collections, routes, brand, Visual editor locations, publishing wording | `studio/project.ts` |
 | A bespoke editor only this site needs | `studio/components/`, used from the schema |
+| A form for this client to fill in (only when the user asks for one) | `studio/forms/`, one file each, listed in its `index.ts` and switched on in `project.ts` (`clientForms`). The first ones are the project's Google Forms, moved with their answers on 30 Dec 2026. This repository is public: nothing confidential in a form, and never a client's answers in a file. A shared form's ids never change |
 | The site's side of publishing and preview: the route, draft mode, the preview script, the readers | `src/sanity/` (the contract: the package's README, "What a website must provide") |
 
 - Sanity project `xqa8b0u9`, two datasets: `staging` (the Studio edits it;

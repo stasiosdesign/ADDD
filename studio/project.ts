@@ -4,6 +4,7 @@ import {defineLocations} from 'sanity/presentation'
 import {vercelProtectionBypassTool} from '@sanity/vercel-protection-bypass'
 import type {CmsProjectConfig} from '@stasiosdesign/sanity-cms'
 import {StudioIcon} from './components/StudioIcon'
+import {FORMS} from './forms'
 import {PAGES, schemaTypes} from './schemaTypes'
 import {SLOTS} from '../src/images/slots'
 
@@ -126,6 +127,16 @@ export const project: CmsProjectConfig = {
   submissions: {
     route: '/sanity/submissions',
     dashboard: {label: 'Open in Formspark', href: 'https://dashboard.formspark.io/workspaces/p3fY2i2lD/forms/5mH7W2tJ4/submissions'},
+  },
+
+  // The forms ADDD fills in, in Collaboration (forms/, one file each, 30 Dec
+  // 2026): the project's Google Forms, moved here with their answers. No
+  // `notify`: submitting one emails nobody; the Studio says so instead.
+  clientForms: {
+    forms: FORMS,
+    // Who asks the questions and reads everyone's answers: Stas. Anyone else
+    // sees only what they filled in themselves.
+    team: ['pd3Yhpnkn'],
   },
 
   schema: {
